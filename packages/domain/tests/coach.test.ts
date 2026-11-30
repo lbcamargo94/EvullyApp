@@ -3,6 +3,7 @@ import {
   buildCoachContext,
   coachConversationTitle,
   coachHistory,
+  COACH_MAX_RECORDS,
   COACH_MODULES,
   openAiChatModels,
   parseLocalDate,
@@ -140,5 +141,49 @@ describe('coach context (README §21.3)', () => {
   it('keeps only the last earlier messages', () => {
     expect(coachHistory([1, 2, 3, 4], 2)).toEqual([3, 4]);
     expect(coachHistory([1, 2], 0)).toEqual([]);
+  });
+});
+
+describe('coach context training records (README §21.3)', () => {
+  it('sends the latest record of each exercise, capped, with the count of all', () => {
+    const exercise = (id: string, weightKg: number) => ({
+      exerciseId: id,
+      name: `Exercício ${id}`,
+      muscleGroup: 'chest' as const,
+      volumeKg: weightKg * 10,
+      completedSets: 1,
+      loadedSets: [{ weightKg, repetitions: 10 }],
+    });
+    // 40 exercises, each heavier on 3 days in a row: 80 records in the window.
+    const ids = Array.from({ length: 40 }, (_, i) => `e${i}`);
+    const sessions = ['2026-11-20', '2026-11-21', '2026-11-22'].map((date, day) => ({
+      date,
+      exercises: ids.map((id) => exercise(id, 20 + day)),
+    }));
+    const context = buildCoachContext(
+      {
+        objective: null,
+        weights: [],
+        measurements: [],
+        sessions,
+        plans: [],
+        nutrition: [],
+        nights: [],
+        sleepTargetMinutes: null,
+        cardio: [],
+        cardioTargetMinutes: null,
+        steps: null,
+        stepsTarget: null,
+        habits: [],
+      },
+      ['training'],
+      30,
+      parseLocalDate('2026-11-30'),
+    );
+    const window = context.training?.current;
+    expect(window?.recordCount).toBe(80);
+    expect(window?.records).toHaveLength(COACH_MAX_RECORDS);
+    expect(window?.records.every((r) => r.date === '2026-11-22')).toBe(true);
+    expect(new Set(window?.records.map((r) => r.exercise)).size).toBe(COACH_MAX_RECORDS);
   });
 });

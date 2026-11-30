@@ -169,6 +169,8 @@ export const coachContextSchema = z.strictObject({
           }),
         )
         .max(20),
+      /** Every record of the window; `records` keeps the latest of each exercise. */
+      recordCount: count,
       records: z
         .array(
           z.strictObject({
@@ -180,7 +182,7 @@ export const coachContextSchema = z.strictObject({
             previous: amount,
           }),
         )
-        .max(50),
+        .max(30),
     }),
   ).optional(),
   nutrition: pair(

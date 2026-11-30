@@ -2383,7 +2383,8 @@ Decidido em 27/11/2026:
   nutrição, sono, cardio e passos, hábitos) e do período (7, 15, 30 ou 60
   dias). O contexto (`coach.context@1`) traz só os números de "Comparar
   períodos" (§20.1) da janela e da janela anterior, sem ids, notas nem
-  exames, e o main o confere de novo com um esquema fechado, que recusa
+  exames (dos recordes pessoais, só o mais recente de cada exercício, até
+  30, e o total), e o main o confere de novo com um esquema fechado, que recusa
   qualquer campo a mais. Com a pergunta vão as instruções fixas
   (`coach.chat@1`: usar só os números do contexto, não dar conselho
   médico, não alterar dados) e as últimas 10 mensagens da conversa, em

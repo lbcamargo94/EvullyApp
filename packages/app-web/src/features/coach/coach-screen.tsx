@@ -24,6 +24,7 @@ import {
   DialogDescription,
   DialogTitle,
   Field,
+  Icon,
   IconButton,
   ScreenHeader,
   SegmentedControl,
@@ -78,6 +79,9 @@ export function CoachScreen() {
 
 function CoachWorkspace({ profileId }: { profileId: string }) {
   const [conversationId, setConversationId] = useState<string | null>(null);
+  // Kept here: starting a conversation remounts the chat, the choice stays.
+  const [modules, setModules] = useState<CoachModule[]>(['body', 'training']);
+  const [period, setPeriod] = useState<Period>('30');
   return (
     <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <ConversationList
@@ -90,6 +94,10 @@ function CoachWorkspace({ profileId }: { profileId: string }) {
         profileId={profileId}
         conversationId={conversationId}
         onStarted={setConversationId}
+        modules={modules}
+        onModulesChange={setModules}
+        period={period}
+        onPeriodChange={setPeriod}
       />
     </div>
   );
@@ -135,7 +143,7 @@ function ConversationList({
                 label={m.deleteConversation(c.title)}
                 onClick={() => setDeleting({ id: c.id, title: c.title })}
               >
-                <Trash2 aria-hidden className="size-4" />
+                <Icon icon={Trash2} />
               </IconButton>
             </li>
           ))}
@@ -168,22 +176,28 @@ function Chat({
   profileId,
   conversationId,
   onStarted,
+  modules,
+  onModulesChange,
+  period,
+  onPeriodChange,
 }: {
   profileId: string;
   conversationId: string | null;
   onStarted: (id: string) => void;
+  modules: CoachModule[];
+  onModulesChange: (modules: CoachModule[]) => void;
+  period: Period;
+  onPeriodChange: (period: Period) => void;
 }) {
   const { data: conversation } = useCoachConversation(profileId, conversationId);
   const sources = useCoachSources(profileId);
   const send = useSendCoachMessage(profileId);
-  const [modules, setModules] = useState<CoachModule[]>(['body', 'training']);
-  const [period, setPeriod] = useState<Period>('30');
   const [question, setQuestion] = useState('');
   const messages = conversation?.messages ?? [];
   const failure = send.data && !send.data.ok ? m.errors[send.data.error] : null;
 
   const toggle = (module: CoachModule, on: boolean) =>
-    setModules((current) => COACH_MODULES.filter((x) => (x === module ? on : current.includes(x))));
+    onModulesChange(COACH_MODULES.filter((x) => (x === module ? on : modules.includes(x))));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -233,7 +247,7 @@ function Chat({
             label={m.periodLabel}
             options={PERIODS.map((p) => ({ value: p, label: m.periods[p] }))}
             value={period}
-            onChange={setPeriod}
+            onChange={onPeriodChange}
           />
         </fieldset>
         <Field id="coach-question" label={m.questionLabel}>

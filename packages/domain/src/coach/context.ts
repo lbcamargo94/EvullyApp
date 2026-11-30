@@ -61,7 +61,23 @@ type Pair<T> = { current: T; previous: T };
 
 const pairOf = <T>({ current, previous }: PeriodComparison<T>): Pair<T> => ({ current, previous });
 
-/** Training without exercise ids: the name says enough to the model. */
+/** At most this many records go with a window (README §21.3: only what is needed). */
+export const COACH_MAX_RECORDS = 30;
+
+/** The latest record of each exercise, newest last, capped. */
+function latestRecords(records: TrainingWindow['records']) {
+  const byExercise = new Map<string, TrainingWindow['records'][number]>();
+  for (const record of records) {
+    byExercise.delete(record.exerciseId);
+    byExercise.set(record.exerciseId, record);
+  }
+  return [...byExercise.values()].slice(-COACH_MAX_RECORDS);
+}
+
+/**
+ * Training without exercise ids: the name says enough to the model. Only the
+ * latest record of each exercise goes, with the count of all of them.
+ */
 function training(window: TrainingWindow) {
   return {
     workouts: window.workouts,
@@ -69,7 +85,8 @@ function training(window: TrainingWindow) {
     volumeKg: window.volumeKg,
     adherence: window.adherence,
     groups: window.groups.map((g) => ({ ...g })),
-    records: window.records.map((r) => ({
+    recordCount: window.records.length,
+    records: latestRecords(window.records).map((r) => ({
       date: r.date as string,
       exercise: r.name,
       kind: r.kind,
