@@ -111,7 +111,8 @@ interface Dependencies {
   /** Dialogs and the PDF viewer for exam documents (README §24.2). */
   healthFiles: HealthDocumentFiles;
   /** Evully Coach AI (README §21.5): the key store and the provider. */
-  coach: { secrets: CoachSecretStore; provider: AIProvider };
+  /** `available` is false until the real-key test (README §21.5): the Coach stays hidden. */
+  coach: { secrets: CoachSecretStore; provider: AIProvider; available: boolean };
   updater: Updater;
   reminders: {
     notifier: Notifier;
@@ -300,6 +301,7 @@ export function buildApp({
       ids,
     }),
     ...coachIpcHandlers({
+      available: coach.available,
       profiles,
       settings,
       secrets: coach.secrets,

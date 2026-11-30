@@ -26,6 +26,11 @@ export const coachModelSchema = z
 
 /** Per profile (README §21.5): the Coach starts off and is experimental. */
 export const coachSettingsSchema = z.object({
+  /**
+   * The Coach exists in this build. It stays hidden until the test with a real
+   * key (README §21.5); while false, `enabled` is false and nothing is called.
+   */
+  available: z.boolean(),
   enabled: z.boolean(),
   /** When the profile accepted the notice about sending data to the provider. */
   consentAcceptedAt: z.string().nullable(),

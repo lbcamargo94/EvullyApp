@@ -50,6 +50,7 @@ export function CoachScreen() {
   const { profileId } = useCurrentProfile();
   const { data: settings } = useCoachSettings(profileId);
   if (!profileId || !settings) return null;
+  if (!settings.available) return <Navigate to="/app/settings" replace />;
   if (!settings.enabled) return <Navigate to="/app/settings?tab=coach" replace />;
 
   return (

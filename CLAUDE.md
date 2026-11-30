@@ -60,6 +60,7 @@ Same for any doc over ~300 lines.
 | Task | Command |
 |---|---|
 | Run app (dev, data in `%APPDATA%\Evully-dev`) | `npm run dev` |
+| Run app with the hidden Coach shown (README §21.5) | `EVULLY_COACH=1 npm run dev` |
 | Demo profile with ~4 months of data in the dev DB (app closed; extend `apps/desktop/seed/demo-seed.ts` with each feature) | `npm run seed` |
 | Lint (incl. architecture boundaries and token-only colors) | `npm run lint` |
 | Typecheck | `npm run typecheck` |

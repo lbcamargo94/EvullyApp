@@ -20,6 +20,8 @@ import type {
 } from '../ports/coach-ports';
 
 export interface CoachDeps {
+  /** The Coach is offered in this build (README §21.5); hidden until the real-key test. */
+  available: boolean;
   profiles: ProfileRepository;
   settings: SettingsRepository;
   secrets: CoachSecretStore;
@@ -46,7 +48,8 @@ async function settingsOf(deps: CoachDeps, profileId: string): Promise<CoachSett
     deps.secrets.has(profileId),
   ]);
   return {
-    enabled: enabled === true,
+    available: deps.available,
+    enabled: deps.available && enabled === true,
     consentAcceptedAt: typeof consent === 'string' ? consent : null,
     provider: deps.provider.id,
     model: typeof model === 'string' ? model : null,
@@ -55,8 +58,15 @@ async function settingsOf(deps: CoachDeps, profileId: string): Promise<CoachSett
   };
 }
 
+function unavailableGuard(deps: CoachDeps): void {
+  if (!deps.available) {
+    throw new ValidationError('coach.unavailable', 'The Coach is not offered in this build');
+  }
+}
+
 export async function enabledProfile(deps: CoachDeps, profileId: string): Promise<CoachSettings> {
   await new GetProfile(deps.profiles).execute({ id: profileId });
+  unavailableGuard(deps);
   const current = await settingsOf(deps, profileId);
   if (!current.enabled) throw new ValidationError('coach.disabled', 'The Coach is turned off');
   return current;
@@ -81,6 +91,7 @@ export class SetCoachEnabled {
 
   async execute({ profileId, enabled }: SetCoachEnabledInput): Promise<CoachSettings> {
     await new GetProfile(this.deps.profiles).execute({ id: profileId });
+    if (enabled) unavailableGuard(this.deps);
     await this.deps.settings.set(profileId, COACH_ENABLED_KEY, enabled);
     const current = await settingsOf(this.deps, profileId);
     if (enabled && current.consentAcceptedAt === null) {

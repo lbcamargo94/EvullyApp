@@ -2361,6 +2361,14 @@ Decidido em 27/11/2026:
 
 - **Experimental:** escondido até o perfil ligar em Configurações › Coach,
   com o selo "Experimental", depois de um consentimento próprio (§27).
+- **Escondido até o teste com chave real (decidido em 30/11/2026):** a
+  1.6.0 sai com o Coach fora do app: sem a aba Configurações › Coach, sem a
+  tela e sem o item no menu, e o main recusa ligar (`coach.unavailable`) e
+  qualquer chamada, mesmo num perfil que já o tinha ligado. O código e os
+  testes continuam. O teste com uma chave real da OpenAI fica para o fim do
+  projeto e é ele que libera o Coach (`COACH_RELEASED` em
+  `apps/desktop/src/main/features.ts`). Fora do app instalado,
+  `EVULLY_COACH=1` mostra o Coach para o desenvolvimento e o e2e.
 - **Provedor:** só a OpenAI, com a chave de API pessoal da pessoa. Outros
   provedores ficam para depois, atrás do mesmo `AIProvider`.
 - **Rede:** as chamadas saem só do processo main; o renderer continua sem
