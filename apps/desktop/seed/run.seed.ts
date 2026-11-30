@@ -13,7 +13,7 @@ import {
   noTransferFiles,
   noUpdates,
 } from '../tests/helpers';
-import { seedClock, seedDemo, seedHealthFiles } from './demo-seed';
+import { seedClock, seedCoach, seedDemo, seedHealthFiles } from './demo-seed';
 
 /**
  * `npm run seed`: adds the demo profile to the development database only
@@ -48,6 +48,7 @@ test('seed the development database', { timeout: 600_000 }, async () => {
       exportFiles: noExportFiles,
       transferFiles: noTransferFiles,
       healthFiles: seedHealthFiles,
+      coach: seedCoach,
       updater: noUpdates,
       reminders: noReminders(),
     });

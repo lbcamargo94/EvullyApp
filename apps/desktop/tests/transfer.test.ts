@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { seedClock, seedDemo, seedHealthFiles } from '../seed/demo-seed';
+import { seedClock, seedCoach, seedDemo, seedHealthFiles } from '../seed/demo-seed';
 import type { ProfileExportDocument } from '../src/modules/exports/application/export-profile';
 import type { ExportFiles } from '../src/modules/exports/ports/export-ports';
 import { readTransferZip, writeTransferZip } from '../src/modules/transfer/adapters/transfer-zip';
@@ -50,6 +50,7 @@ const app = (transfer: TransferFiles, exports: ExportFiles) =>
     exports,
     transfer,
     seedHealthFiles,
+    seedCoach,
   );
 
 async function exportData(

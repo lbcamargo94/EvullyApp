@@ -34,6 +34,9 @@ import {
   KyselySleepTargetRepository,
 } from '../modules/sleep/adapters/kysely-sleep-repository';
 import { sleepIpcHandlers } from '../modules/sleep/adapters/sleep-ipc-handlers';
+import { coachIpcHandlers } from '../modules/coach/adapters/coach-ipc-handlers';
+import { KyselyCoachUsageRepository } from '../modules/coach/adapters/kysely-coach-usage-repository';
+import type { AIProvider, CoachSecretStore } from '../modules/coach/ports/coach-ports';
 import { healthIpcHandlers } from '../modules/health/adapters/health-ipc-handlers';
 import { KyselyHealthDocumentRepository } from '../modules/health/adapters/kysely-health-document-repository';
 import { KyselyHealthExamRepository } from '../modules/health/adapters/kysely-health-repository';
@@ -106,6 +109,8 @@ interface Dependencies {
   transferFiles: TransferFiles;
   /** Dialogs and the PDF viewer for exam documents (README §24.2). */
   healthFiles: HealthDocumentFiles;
+  /** Evully Coach AI (README §21.5): the key store and the provider. */
+  coach: { secrets: CoachSecretStore; provider: AIProvider };
   updater: Updater;
   reminders: {
     notifier: Notifier;
@@ -128,6 +133,7 @@ export function buildApp({
   exportFiles,
   transferFiles,
   healthFiles,
+  coach,
   updater,
   reminders,
 }: Dependencies) {
@@ -292,6 +298,24 @@ export function buildApp({
       clock,
       ids,
     }),
+    ...coachIpcHandlers({
+      profiles,
+      settings,
+      secrets: coach.secrets,
+      provider: coach.provider,
+      usage: new KyselyCoachUsageRepository(db),
+      clock,
+      ids,
+    }),
+  };
+
+  // The API key lives outside the database (SECURITY.md §2.5): deleting the
+  // profile for good removes it too.
+  const deleteProfile = handlers['profiles:delete-permanently'];
+  handlers['profiles:delete-permanently'] = async (input) => {
+    const result = await deleteProfile(input);
+    await coach.secrets.remove(input.id);
+    return result;
   };
 
   return {

@@ -3,6 +3,7 @@ import { ScreenHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@evully/
 import { useSearchParams } from 'react-router';
 import { AboutSection } from './about-section';
 import { BackupSection } from './backup-section';
+import { CoachSection } from './coach-section';
 import { GeneralSection } from './general-section';
 import { HealthSection } from './health-section';
 import { settingsMessages as m } from './messages.pt-BR';
@@ -23,6 +24,7 @@ const TABS = [
   'signals',
   'reminders',
   'health',
+  'coach',
   'profile',
   'general',
   'about',
@@ -72,6 +74,9 @@ export function SettingsScreen() {
         </TabsContent>
         <TabsContent value="health">
           {profileId && <HealthSection profileId={profileId} />}
+        </TabsContent>
+        <TabsContent value="coach">
+          {profileId && <CoachSection profileId={profileId} />}
         </TabsContent>
         <TabsContent value="profile">
           {profileId && <ProfileSection profileId={profileId} />}

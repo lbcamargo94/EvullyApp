@@ -210,6 +210,15 @@ export const ipcEvullyClient: EvullyClient = {
     saveDocument: (profileId, id) => call('health:save-document', { profileId, id }),
     removeDocument: (profileId, id) => call('health:remove-document', { profileId, id }),
   },
+  coach: {
+    settings: (profileId) => call('coach:settings', { profileId }),
+    setEnabled: (profileId, enabled) => call('coach:set-enabled', { profileId, enabled }),
+    saveKey: (profileId, apiKey) => call('coach:save-key', { profileId, apiKey }),
+    removeKey: (profileId) => call('coach:remove-key', { profileId }),
+    setModel: (profileId, model) => call('coach:set-model', { profileId, model }),
+    testConnection: (profileId) => call('coach:test-connection', { profileId }),
+    usage: (profileId) => call('coach:usage', { profileId }),
+  },
   habits: {
     list: (profileId) => call('habits:list', { profileId }),
     create: (input) => call('habits:create', input),

@@ -450,6 +450,23 @@ export interface HealthDocumentsTable {
   deleted_at: string | null;
 }
 
+/** One call to the AI provider, without its content (README §21.4). */
+export interface AiUsageLogsTable {
+  id: string;
+  profile_id: string;
+  provider: 'openai';
+  model: string | null;
+  purpose: 'connection_test' | 'chat' | 'summary' | 'proposal';
+  prompt_version: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  /** 1 when the call succeeded. */
+  ok: number;
+  error: string | null;
+  created_at: string;
+  deleted_at: string | null;
+}
+
 export interface HabitDefinitionsTable {
   id: string;
   profile_id: string;
@@ -563,4 +580,5 @@ export interface DatabaseSchema {
   health_exams: HealthExamsTable;
   health_exam_results: HealthExamResultsTable;
   health_documents: HealthDocumentsTable;
+  ai_usage_logs: AiUsageLogsTable;
 }

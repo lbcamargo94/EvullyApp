@@ -46,3 +46,4 @@ export * from './health/analytes';
 export * from './health/exams';
 export * from './health/markers';
 export * from './health/documents';
+export * from './coach/usage';

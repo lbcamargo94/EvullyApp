@@ -8,6 +8,11 @@ import { buildApp } from '../src/main/composition-root';
 import type { AppRestart, BackupDialogs } from '../src/modules/backup/ports/backup-ports';
 import type { ExportFiles } from '../src/modules/exports/ports/export-ports';
 import type { TransferFiles } from '../src/modules/transfer/ports/transfer-ports';
+import type {
+  AIProvider,
+  CoachConnectionCheck,
+  CoachSecretStore,
+} from '../src/modules/coach/ports/coach-ports';
 import type { HealthDocumentFiles } from '../src/modules/health/ports/health-repository';
 import type { ImportFiles } from '../src/modules/imports/ports/import-ports';
 import type { Updater } from '../src/modules/updates/ports/updater';
@@ -68,6 +73,33 @@ export const noHealthFiles: HealthDocumentFiles = {
   open: async () => undefined,
 };
 
+/**
+ * Coach key store in memory and a provider that answers `check` without any
+ * network; `calls` counts the provider calls and `keys` shows what was saved.
+ */
+export function memoryCoach(
+  check: CoachConnectionCheck = { ok: false, error: 'network' },
+  available = true,
+) {
+  const keys = new Map<string, string>();
+  const state = { check, calls: 0, keys };
+  const secrets: CoachSecretStore = {
+    available: () => available,
+    has: async (id) => keys.has(id),
+    save: async (id, key) => void keys.set(id, key),
+    read: async (id) => keys.get(id) ?? null,
+    remove: async (id) => void keys.delete(id),
+  };
+  const provider: AIProvider = {
+    id: 'openai',
+    checkKey: async () => {
+      state.calls += 1;
+      return state.check;
+    },
+  };
+  return { state, secrets, provider };
+}
+
 /** Reminders that are never shown (seed). */
 export const noReminders = () => ({
   notifier: { show: () => undefined },
@@ -98,6 +130,7 @@ export async function createTestApp(
   exportFiles: ExportFiles = noExportFiles,
   transferFiles: TransferFiles = noTransferFiles,
   healthFiles: HealthDocumentFiles = noHealthFiles,
+  coach: Pick<ReturnType<typeof memoryCoach>, 'secrets' | 'provider'> = memoryCoach(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));
   const db = openDatabase(join(dir, 'evully.db'));
@@ -122,6 +155,7 @@ export async function createTestApp(
     exportFiles,
     transferFiles,
     healthFiles,
+    coach,
     updater: noUpdates,
     reminders: {
       notifier: { show: (notice) => notices.push(notice) },

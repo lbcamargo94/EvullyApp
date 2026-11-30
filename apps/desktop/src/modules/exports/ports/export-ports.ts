@@ -35,6 +35,7 @@ export const PROFILE_EXPORT_TABLES = [
   'health_exams',
   'health_exam_results',
   'health_documents',
+  'ai_usage_logs',
 ] as const satisfies readonly (keyof DatabaseSchema)[];
 
 /** Child tables without `profile_id`, read through their parent row. */

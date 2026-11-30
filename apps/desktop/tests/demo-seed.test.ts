@@ -1,6 +1,6 @@
 import { ConflictError, evolutionSummary, parseLocalDate } from '@evully/domain';
 import { afterEach, describe, expect, it } from 'vitest';
-import { seedClock, seedDemo, seedHealthFiles } from '../seed/demo-seed';
+import { seedClock, seedCoach, seedDemo, seedHealthFiles } from '../seed/demo-seed';
 import { createTestApp, noDialogs, noExportFiles, noImportFiles, noTransferFiles } from './helpers';
 
 const today = parseLocalDate('2026-11-03');
@@ -19,6 +19,7 @@ describe('demo seed (npm run seed)', () => {
       noExportFiles,
       noTransferFiles,
       seedHealthFiles,
+      seedCoach,
     );
     dispose = app.dispose;
     const { handlers } = app;
@@ -39,6 +40,12 @@ describe('demo seed (npm run seed)', () => {
     const exams = await handlers['health:list']({ profileId });
     expect(exams.length).toBe(result.exams);
     expect(exams[0]?.document?.fileName).toBe('laudo-exemplo.pdf');
+    expect(await handlers['coach:settings']({ profileId })).toMatchObject({
+      enabled: true,
+      model: 'gpt-demo-mini',
+    });
+    const usage = await handlers['coach:usage']({ profileId });
+    expect(usage.entries.map((e) => e.ok)).toEqual([true, false]);
     expect((await handlers['measurements:list']({ profileId })).length).toBe(9);
     expect((await handlers['nutrition:history']({ profileId })).length).toBeGreaterThan(100);
     expect((await handlers['cardio:overview']({ profileId })).target?.minutesPerWeek).toBe(150);

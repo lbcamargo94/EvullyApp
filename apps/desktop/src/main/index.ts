@@ -13,6 +13,7 @@ import { readLegalDocuments } from './legal';
 import { openLogFolder } from './logs';
 import { withNativeTheme } from './native-theme';
 import { withStartWithWindows } from './start-with-windows';
+import { electronCoach } from './electron-coach';
 import { electronDialogs } from './electron-dialogs';
 import { electronExportFiles } from './electron-export-files';
 import { electronImportFiles } from './electron-import-files';
@@ -37,6 +38,7 @@ import {
   pendingRestoreFile,
   healthViewerDirectory,
   scratchDirectory,
+  secretsDirectory,
 } from './paths';
 
 configureDataDirectory();
@@ -190,6 +192,7 @@ async function start(): Promise<void> {
     exportFiles: electronExportFiles,
     transferFiles: electronTransferFiles,
     healthFiles: electronHealthFiles(healthViewerDirectory()),
+    coach: electronCoach(secretsDirectory()),
     updater,
     reminders: {
       notifier: electronNotifier(opens, () => showWindow(mainWindow ?? createWindow())),
