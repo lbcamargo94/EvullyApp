@@ -2405,40 +2405,6 @@ Decidido em 27/11/2026:
     histórico;
   - 1.6.0.
 
-### 21.5 Escopo da V1.6
-
-Decidido em 27/11/2026:
-
-- **Experimental:** escondido até o perfil ligar em Configurações › Coach,
-  com o selo "Experimental", depois de um consentimento próprio (§27).
-- **Provedor:** só a OpenAI, com a chave de API pessoal da pessoa. Outros
-  provedores ficam para depois, atrás do mesmo `AIProvider`.
-- **Rede:** as chamadas saem só do processo main; o renderer continua sem
-  rede e a CSP não muda ([SECURITY.md](SECURITY.md), §2.1).
-- **Contexto:** a pessoa escolhe os módulos enviados; os números vêm das
-  funções da V1.2 e da V1.3, calculados no computador. **Exames de saúde
-  (§24) nunca são enviados na V1.6.**
-- **Transparência:** cada resposta tem "ver o que foi enviado".
-- **Conversas:** ficam no SQLite do perfil; o backup e a transferência
-  levam as conversas, a exportação de dados não.
-- **Chave de API:** uma por perfil, num arquivo cifrado pelo Windows
-  (`safeStorage`) fora do banco; por isso o backup e a transferência não a
-  levam, e no outro computador é preciso salvar a chave de novo. Apagar o
-  perfil definitivamente apaga a chave.
-- **Testar conexão:** lista os modelos da conta (`GET /v1/models`), sem
-  gastar tokens; a pessoa escolhe o modelo nessa lista. Cada chamada entra
-  em `ai_usage_logs` (§21.4), sem o conteúdo.
-- **Entregas:**
-  - 1.6.0-alpha.1: Configurações › Coach, consentimento, chave guardada
-    com `safeStorage`, "Testar conexão" e registro de uso;
-  - 1.6.0-alpha.2: chat com contexto por módulo e período (7, 15, 30 e
-    60 dias);
-  - 1.6.0-alpha.3: resumo semanal e mensal, só quando pedido;
-  - 1.6.0-alpha.4: propostas de meta nutricional e de treino com
-    `Aceitar`, `Editar` e `Rejeitar`, aplicadas pelos fluxos normais com
-    histórico;
-  - 1.6.0.
-
 ---
 
 ## 22. Evully Nutrition Intelligence
@@ -2972,7 +2938,6 @@ recursos futuros é coletado pelos passos 6 e 7 e pelo uso real (§33.1).
 | Prioridade das fotos de progresso. | após conversa |
 | Registro de bioimpedância antes da V1.2, se houver balança. | após conversa |
 | PIN opcional por perfil (candidato à V0.2). | após conversa |
-| Custo estimado do Coach (§21.4): os preços da OpenAI mudam com frequência, então não há tabela fixa no código; a alpha.1 registra só os tokens. | 1.6.0-alpha.2 |
 
 ### 33.1 Descoberta com o segundo perfil
 
