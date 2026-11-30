@@ -72,6 +72,7 @@ export const settingsMessages = {
     signals: 'Sinais',
     reminders: 'Lembretes',
     health: 'Saúde',
+    coach: 'Coach',
     profile: 'Perfil',
     general: 'Geral e backup',
     about: 'Sobre',
@@ -226,6 +227,65 @@ export const healthSettingsMessages = {
     'O Evully guarda e organiza os seus exames, mas não diagnostica, não indica tratamento e não substitui a avaliação de um profissional de saúde. Leve os resultados a quem acompanha você.',
   noticeConfirm: 'Entendi, ligar',
   cancel: 'Cancelar',
+} as const;
+
+export const coachSettingsMessages = {
+  title: 'Evully Coach',
+  experimental: 'Experimental',
+  description:
+    'Conversa com IA sobre os seus registros, usando a sua própria chave da OpenAI. Começa desligado em cada perfil.',
+  enable: 'Ligar o Coach',
+  enableHint: 'Desligar não apaga a chave nem o registro de uso.',
+  consentTitle: 'Antes de ligar o Coach',
+  consentBody:
+    'Quando você usar o Coach, um resumo dos registros que você escolher será enviado à OpenAI, com a sua chave e na sua conta (o uso é cobrado por ela). Os números são calculados no seu computador; a IA só explica e pode errar. Exames de saúde nunca são enviados. Cada resposta mostra o que foi enviado, e nada muda nos seus dados sem você aceitar. O Coach não diagnostica nem substitui um profissional.',
+  consentConfirm: 'Concordo, ligar',
+  cancel: 'Cancelar',
+  provider: 'Provedor: OpenAI',
+  keyLabel: 'Chave de API da OpenAI',
+  keyHint: 'fica guardada protegida pelo Windows, só neste computador',
+  keyPlaceholder: 'sk-…',
+  saveKey: 'Salvar chave',
+  keySaved: 'Chave salva neste computador.',
+  keyNotInBackup: 'A chave não vai para o backup nem para a transferência de perfil.',
+  removeKey: 'Remover chave',
+  removeTitle: 'Remover a chave deste perfil?',
+  removeBody: 'O Coach para de funcionar até você salvar outra chave. O registro de uso continua.',
+  removeConfirm: 'Remover',
+  encryptionUnavailable:
+    'Este computador não consegue proteger a chave agora, então ela não pode ser salva.',
+  test: 'Testar conexão',
+  testHint: 'Confere a chave sem gastar tokens.',
+  testOk: (models: number) =>
+    models === 1
+      ? 'Conexão funcionando. 1 modelo disponível.'
+      : `Conexão funcionando. ${models} modelos disponíveis.`,
+  model: 'Modelo',
+  modelHint: 'teste a conexão para ver os modelos da sua conta',
+  noModel: 'Escolha um modelo',
+  usageTitle: 'Registro de uso',
+  usageHint: 'Cada chamada à OpenAI, sem o conteúdo enviado.',
+  usageTotals: (calls: number, tokens: number) =>
+    `Últimos 30 dias: ${calls} ${calls === 1 ? 'chamada' : 'chamadas'}, ${tokens.toLocaleString('pt-BR')} tokens.`,
+  usageEmpty: 'Nenhuma chamada ainda.',
+  usageEntry: (iso: string, purpose: string, ok: boolean) =>
+    `${dateTime.format(new Date(iso))} · ${purpose} · ${ok ? 'ok' : 'falhou'}`,
+  purposes: {
+    connection_test: 'Teste de conexão',
+    chat: 'Conversa',
+    summary: 'Resumo',
+    proposal: 'Proposta',
+  },
+  errors: {
+    invalid_key: 'A OpenAI recusou a chave. Confira se ela foi copiada inteira.',
+    no_access: 'A chave não tem acesso aos modelos. Confira as permissões no painel da OpenAI.',
+    rate_limited:
+      'A OpenAI limitou as chamadas agora. Espere um pouco ou confira os créditos da conta.',
+    network: 'Não foi possível falar com a OpenAI. Confira a internet e tente de novo.',
+    provider_error: 'A OpenAI respondeu com um erro. Tente de novo mais tarde.',
+    no_key: 'Salve uma chave antes de testar.',
+  },
+  genericError: 'Não foi possível salvar. Tente novamente.',
 } as const;
 
 export const aboutMessages = {

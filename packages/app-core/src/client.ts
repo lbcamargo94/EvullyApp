@@ -91,6 +91,9 @@ import type {
   HealthExamDto,
   HealthExamInput,
   HealthSettings,
+  CoachConnection,
+  CoachSettings,
+  CoachUsage,
   UpdateHealthExamInput,
   UpdateSleepInput,
   UpdateStatus,
@@ -326,6 +329,16 @@ export interface EvullyClient {
     /** False when the save dialog is cancelled. */
     saveDocument(profileId: string, id: string): Promise<boolean>;
     removeDocument(profileId: string, id: string): Promise<null>;
+  };
+  /** Evully Coach AI (README §21.5): experimental, off by default; the key never comes back. */
+  coach: {
+    settings(profileId: string): Promise<CoachSettings>;
+    setEnabled(profileId: string, enabled: boolean): Promise<CoachSettings>;
+    saveKey(profileId: string, apiKey: string): Promise<CoachSettings>;
+    removeKey(profileId: string): Promise<CoachSettings>;
+    setModel(profileId: string, model: string): Promise<CoachSettings>;
+    testConnection(profileId: string): Promise<CoachConnection>;
+    usage(profileId: string): Promise<CoachUsage>;
   };
   mealTemplates: {
     list(profileId: string): Promise<MealTemplateDto[]>;

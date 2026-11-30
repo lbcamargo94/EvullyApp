@@ -19,3 +19,4 @@ export * from './updates';
 export * from './recommendations';
 export * from './reminders';
 export * from './health';
+export * from './coach';

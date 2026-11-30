@@ -7,7 +7,9 @@ todo código deve seguir. Ele complementa a especificação no
 ## 1. Modelo de ameaças (Fase 1 — desktop local)
 
 O Evully é um aplicativo offline que guarda dados pessoais e de saúde no
-computador do usuário. As proteções têm três objetivos:
+computador do usuário. As únicas exceções são a busca por atualizações
+(§2.8) e, só no perfil que ligar, o Evully Coach (V1.6), que chama a API
+da OpenAI a partir do processo main (§2.1). As proteções têm três objetivos:
 
 | Objetivo | Ameaças consideradas |
 |---|---|
@@ -29,6 +31,13 @@ Fora de escopo na Fase 1:
 - `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`.
 - Content Security Policy restrita: apenas recursos locais do app; sem
   `unsafe-eval`; nenhuma origem remota.
+- **Evully Coach (V1.6):** o renderer continua sem rede e a CSP não muda.
+  Só o processo main chama o provedor, com `net.fetch`, para um endereço
+  fixo no código (`https://api.openai.com/v1`), com tempo limite e resposta
+  validada por zod. A chave vai só no cabeçalho `Authorization`. Nenhuma
+  chamada acontece sem o perfil ter ligado o Coach e aceitado o
+  consentimento, e exames de saúde nunca entram no que é enviado
+  ([README.md](README.md), §21.5).
 - Navegação bloqueada (`will-navigate`) e abertura de janelas negada
   (`setWindowOpenHandler`). Links externos, quando existirem, abrem no
   navegador padrão somente após validação da URL.
@@ -123,7 +132,14 @@ Fora de escopo na Fase 1:
 
 - Nenhum segredo no repositório. Arquivos `.env*` são ignorados pelo git.
 - Chaves de API (V1.6) são guardadas com `safeStorage` do Electron e
-  nunca chegam ao renderer, ao SQLite em texto puro ou aos logs.
+  nunca chegam ao renderer, ao SQLite em texto puro ou aos logs. Cada
+  perfil tem um arquivo cifrado em `%APPDATA%\Evully\secrets`, fora do
+  banco: backups e transferências não levam a chave, e a cópia do arquivo
+  não abre em outra conta do Windows. O nome do arquivo usa só o UUID do
+  perfil, conferido antes de montar o caminho. Sem cifragem disponível, a
+  chave não é salva. Apagar o perfil definitivamente apaga o arquivo. A
+  chave digitada sai da tela assim que o main a recebe e nenhum canal IPC
+  a devolve.
 
 ### 2.6 Logs
 

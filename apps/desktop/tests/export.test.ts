@@ -1,7 +1,7 @@
 import { parseCsv, parseLocalDate } from '@evully/domain';
 import { sql } from 'kysely';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { seedClock, seedDemo, seedHealthFiles } from '../seed/demo-seed';
+import { seedClock, seedCoach, seedDemo, seedHealthFiles } from '../seed/demo-seed';
 import type { ProfileExportDocument } from '../src/modules/exports/application/export-profile';
 import {
   CHILD_EXPORT_TABLES,
@@ -42,6 +42,7 @@ async function seededApp(files: ExportFiles, csvToImport?: () => string) {
     files,
     undefined,
     seedHealthFiles,
+    seedCoach,
   );
   const { handlers } = app;
   const ana = await handlers['profiles:create']({

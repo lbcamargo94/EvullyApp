@@ -6,6 +6,25 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.6.0-alpha.1
+
+Início da V1.6, Evully Coach (experimental): configuração, sem conversa
+ainda.
+
+- **Configurações › Coach**, desligado em cada perfil e com o selo
+  "Experimental"; para ligar, a pessoa aceita um consentimento que diz o
+  que vai à OpenAI, que o uso é cobrado na conta dela e que exames de saúde
+  nunca são enviados;
+- **chave de API da OpenAI** por perfil, guardada protegida pelo Windows,
+  fora do banco: não vai para o backup nem para a transferência, e nunca
+  volta para a tela; "Remover chave" com confirmação;
+- **Testar conexão** confere a chave sem gastar tokens e lista os modelos
+  da conta para escolher;
+- **registro de uso** com cada chamada (data, finalidade, resultado e
+  tokens), sem o conteúdo, e o total dos últimos 30 dias;
+- o perfil de demonstração tem o Coach ligado, com dois testes de conexão
+  no registro e nenhuma chave.
+
 ## [1.5.0] - 2026-11-27
 
 V1.5, Evully Health: exames laboratoriais digitados à mão, comparados só com

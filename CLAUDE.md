@@ -2,7 +2,7 @@
 
 Local-first fitness app (Electron + React + TS + SQLite), multi-profile,
 growing to web (NestJS API + React SPA/PWA + Next.js site) and native
-mobile (Expo). **Current phase: V1.5 complete; 1.5.0 released. Next: V1.6 per README §4 (not started).**
+mobile (Expo). **Current phase: V1.6 (Evully Coach, README §21.5) in progress; alpha.1 done. Next: 1.6.0-alpha.2.**
 
 ## Language
 - Talk to the user in **Portuguese (pt-BR)**. UI text in pt-BR.

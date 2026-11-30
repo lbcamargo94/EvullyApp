@@ -10,6 +10,7 @@ import type { HealthDocumentFiles } from '../src/modules/health/ports/health-rep
 import type { Clock } from '../src/modules/shared/ports';
 import { localParts } from '../src/modules/shared/system-adapters';
 import type { IpcHandlers } from '../src/shared/ipc-channels';
+import { memoryCoach } from '../tests/helpers';
 
 /**
  * Demo history for the development database: a new profile with about four
@@ -531,6 +532,7 @@ export async function seedDemo(
     if (day % SIGNAL_REVIEW_DAYS === 0) await reviewSignals(ctx, date);
   }
   await healthExams(ctx, today);
+  await coach(ctx, today);
   // Today's evaluation leaves the current signals open on the Dashboard.
   await handlers['recommendations:list']({ profileId: ctx.profileId });
   return ctx.result;
@@ -590,6 +592,29 @@ async function healthExams(ctx: Context, today: LocalDate) {
   if (lastExamId) await handlers['health:attach-document']({ profileId, examId: lastExamId });
   ctx.result.exams = exams.length;
 }
+
+/**
+ * The Coach is on (README §21.5) with the consent, a model and two
+ * connection tests in the usage log: one refused key, then one that works.
+ * The key exists only in the seed's memory (seedCoach), so the app shows the
+ * profile without a key and nothing is sent anywhere.
+ */
+async function coach(ctx: Context, today: LocalDate) {
+  const { handlers, profileId } = ctx;
+  ctx.clock.set(today, '12:30');
+  await handlers['coach:set-enabled']({ profileId, enabled: true });
+  await handlers['coach:save-key']({ profileId, apiKey: 'demo-key-not-real-0000000000' });
+  SEED_COACH.state.check = { ok: false, error: 'invalid_key' };
+  await handlers['coach:test-connection']({ profileId });
+  ctx.clock.set(today, '12:35');
+  SEED_COACH.state.check = { ok: true, modelIds: ['gpt-demo', 'gpt-demo-mini'] };
+  await handlers['coach:test-connection']({ profileId });
+  await handlers['coach:set-model']({ profileId, model: 'gpt-demo-mini' });
+}
+
+/** Coach adapters of the seed: the key stays in memory and the provider never uses the network. */
+const SEED_COACH = memoryCoach();
+export const seedCoach = { secrets: SEED_COACH.secrets, provider: SEED_COACH.provider };
 
 /** Days between the seed's looks at Sinais, so the history has decisions. */
 const SIGNAL_REVIEW_DAYS = 7;
