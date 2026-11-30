@@ -218,6 +218,12 @@ export const ipcEvullyClient: EvullyClient = {
     setModel: (profileId, model) => call('coach:set-model', { profileId, model }),
     testConnection: (profileId) => call('coach:test-connection', { profileId }),
     usage: (profileId) => call('coach:usage', { profileId }),
+    send: (input) => call('coach:send', input),
+    conversations: (profileId) => call('coach:conversations', { profileId }),
+    conversation: (profileId, conversationId) =>
+      call('coach:conversation', { profileId, conversationId }),
+    deleteConversation: (profileId, conversationId) =>
+      call('coach:delete-conversation', { profileId, conversationId }),
   },
   habits: {
     list: (profileId) => call('habits:list', { profileId }),

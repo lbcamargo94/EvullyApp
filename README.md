@@ -2352,8 +2352,8 @@ quando aceita, gera histórico.
 ### 21.4 Auditoria e custos
 
 Registrar, sem conteúdo sensível desnecessário: provedor/modelo, data,
-finalidade, tokens quando fornecidos, custo estimado, versão do prompt e
-decisão do usuário quando relevante.
+finalidade, tokens quando fornecidos, custo estimado (na V1.6, só os
+tokens; §21.5), versão do prompt e decisão do usuário quando relevante.
 
 ### 21.5 Escopo da V1.6
 
@@ -2378,6 +2378,22 @@ Decidido em 27/11/2026:
 - **Testar conexão:** lista os modelos da conta (`GET /v1/models`), sem
   gastar tokens; a pessoa escolhe o modelo nessa lista. Cada chamada entra
   em `ai_usage_logs` (§21.4), sem o conteúdo.
+- **Chat (decidido em 30/11/2026):** a tela Coach, no menu só com o Coach
+  ligado, tem as conversas, a escolha dos módulos (peso e medidas, treinos,
+  nutrição, sono, cardio e passos, hábitos) e do período (7, 15, 30 ou 60
+  dias). O contexto (`coach.context@1`) traz só os números de "Comparar
+  períodos" (§20.1) da janela e da janela anterior, sem ids, notas nem
+  exames (dos recordes pessoais, só o mais recente de cada exercício, até
+  30, e o total), e o main o confere de novo com um esquema fechado, que recusa
+  qualquer campo a mais. Com a pergunta vão as instruções fixas
+  (`coach.chat@1`: usar só os números do contexto, não dar conselho
+  médico, não alterar dados) e as últimas 10 mensagens da conversa, em
+  texto. A chamada usa `POST /v1/responses` com `store: false` e a resposta
+  chega inteira, sem streaming. Só a resposta que deu certo é guardada,
+  com a pergunta e exatamente o que foi enviado; a falha deixa só a linha
+  do registro de uso. Apagar uma conversa é soft delete, com confirmação.
+- **Custo:** o registro mostra só os tokens, sem valor em dinheiro, porque
+  os preços da OpenAI mudam com frequência.
 - **Entregas:**
   - 1.6.0-alpha.1: Configurações › Coach, consentimento, chave guardada
     com `safeStorage`, "Testar conexão" e registro de uso;
@@ -2922,7 +2938,6 @@ recursos futuros é coletado pelos passos 6 e 7 e pelo uso real (§33.1).
 | Prioridade das fotos de progresso. | após conversa |
 | Registro de bioimpedância antes da V1.2, se houver balança. | após conversa |
 | PIN opcional por perfil (candidato à V0.2). | após conversa |
-| Custo estimado do Coach (§21.4): os preços da OpenAI mudam com frequência, então não há tabela fixa no código; a alpha.1 registra só os tokens. | 1.6.0-alpha.2 |
 
 ### 33.1 Descoberta com o segundo perfil
 

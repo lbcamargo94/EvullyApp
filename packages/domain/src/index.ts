@@ -47,3 +47,5 @@ export * from './health/exams';
 export * from './health/markers';
 export * from './health/documents';
 export * from './coach/usage';
+export * from './coach/context';
+export * from './coach/prompt';

@@ -2,6 +2,7 @@ import {
   useAppInfo,
   useAppSettings,
   useCurrentProfile,
+  useCoachSettings,
   useHealthSettings,
   useProfile,
   useTrackingState,
@@ -33,6 +34,7 @@ export function AppShell() {
   const { data: info } = useAppInfo();
   const { data: tracking } = useTrackingState(profileId);
   const { data: health } = useHealthSettings(profileId);
+  const { data: coach } = useCoachSettings(profileId);
   const navigate = useNavigate();
   const catalog = useCatalogAvailable();
   const mainRef = useRef<HTMLElement>(null);
@@ -75,7 +77,10 @@ export function AppShell() {
           <Logo />
         </div>
         <div className="flex flex-col gap-1">
-          {MODULES.filter((mod) => mod.key !== 'health' || health?.enabled).map((mod) => (
+          {MODULES.filter(
+            (mod) =>
+              (mod.key !== 'health' || health?.enabled) && (mod.key !== 'coach' || coach?.enabled),
+          ).map((mod) => (
             <NavLink key={mod.key} to={mod.to} end={mod.to === '/app'} className={navItem}>
               <Icon icon={mod.icon} size="md" />
               {mod.label}

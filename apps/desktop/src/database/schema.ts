@@ -467,6 +467,34 @@ export interface AiUsageLogsTable {
   deleted_at: string | null;
 }
 
+export interface CoachConversationsTable {
+  id: string;
+  profile_id: string;
+  /** The first question, shortened. */
+  title: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CoachMessagesTable {
+  id: string;
+  profile_id: string;
+  conversation_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  /** On the person's messages: what went with it (README §21.5). */
+  prompt_version: string | null;
+  context_json: string | null;
+  earlier_messages: number | null;
+  /** On the answers: the model and the tokens it reported. */
+  model: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  created_at: string;
+  deleted_at: string | null;
+}
+
 export interface HabitDefinitionsTable {
   id: string;
   profile_id: string;
@@ -581,4 +609,6 @@ export interface DatabaseSchema {
   health_exam_results: HealthExamResultsTable;
   health_documents: HealthDocumentsTable;
   ai_usage_logs: AiUsageLogsTable;
+  coach_conversations: CoachConversationsTable;
+  coach_messages: CoachMessagesTable;
 }

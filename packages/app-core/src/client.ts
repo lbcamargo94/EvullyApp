@@ -92,6 +92,10 @@ import type {
   HealthExamInput,
   HealthSettings,
   CoachConnection,
+  CoachConversation,
+  CoachConversationSummary,
+  CoachSendResult,
+  SendCoachMessageInput,
   CoachSettings,
   CoachUsage,
   UpdateHealthExamInput,
@@ -339,6 +343,10 @@ export interface EvullyClient {
     setModel(profileId: string, model: string): Promise<CoachSettings>;
     testConnection(profileId: string): Promise<CoachConnection>;
     usage(profileId: string): Promise<CoachUsage>;
+    send(input: SendCoachMessageInput): Promise<CoachSendResult>;
+    conversations(profileId: string): Promise<CoachConversationSummary[]>;
+    conversation(profileId: string, conversationId: string): Promise<CoachConversation>;
+    deleteConversation(profileId: string, conversationId: string): Promise<null>;
   };
   mealTemplates: {
     list(profileId: string): Promise<MealTemplateDto[]>;

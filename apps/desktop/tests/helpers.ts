@@ -10,6 +10,8 @@ import type { ExportFiles } from '../src/modules/exports/ports/export-ports';
 import type { TransferFiles } from '../src/modules/transfer/ports/transfer-ports';
 import type {
   AIProvider,
+  CoachChatRequest,
+  CoachChatResult,
   CoachConnectionCheck,
   CoachSecretStore,
 } from '../src/modules/coach/ports/coach-ports';
@@ -82,7 +84,18 @@ export function memoryCoach(
   available = true,
 ) {
   const keys = new Map<string, string>();
-  const state = { check, calls: 0, keys };
+  const state = {
+    check,
+    calls: 0,
+    keys,
+    answer: {
+      ok: true,
+      text: 'Resposta de teste.',
+      inputTokens: 120,
+      outputTokens: 30,
+    } as CoachChatResult,
+    chats: [] as CoachChatRequest[],
+  };
   const secrets: CoachSecretStore = {
     available: () => available,
     has: async (id) => keys.has(id),
@@ -95,6 +108,10 @@ export function memoryCoach(
     checkKey: async () => {
       state.calls += 1;
       return state.check;
+    },
+    chat: async (request) => {
+      state.chats.push(request);
+      return state.answer;
     },
   };
   return { state, secrets, provider };

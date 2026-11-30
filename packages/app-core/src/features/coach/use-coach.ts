@@ -1,4 +1,4 @@
-import type { CoachSettings } from '@evully/contracts';
+import type { CoachSettings, SendCoachMessageInput } from '@evully/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEvullyClient } from '../../client-context';
 
@@ -67,5 +67,60 @@ export function useCoachUsage(profileId: string | null) {
     queryKey: usageKey(profileId ?? ''),
     queryFn: () => client.coach.usage(profileId ?? ''),
     enabled: profileId !== null,
+  });
+}
+
+const conversationsKey = (profileId: string) => ['coach-conversations', profileId] as const;
+const conversationKey = (profileId: string, id: string) =>
+  ['coach-conversation', profileId, id] as const;
+
+/** The profile's conversations, newest first. */
+export function useCoachConversations(profileId: string) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: conversationsKey(profileId),
+    queryFn: () => client.coach.conversations(profileId),
+  });
+}
+
+export function useCoachConversation(profileId: string, conversationId: string | null) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: conversationKey(profileId, conversationId ?? ''),
+    queryFn: () => client.coach.conversation(profileId, conversationId ?? ''),
+    enabled: conversationId !== null,
+  });
+}
+
+/**
+ * Sends a question with its context. A failure comes back as a result (the
+ * text stays in the field); every call adds a row to the usage log.
+ */
+export function useSendCoachMessage(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Omit<SendCoachMessageInput, 'profileId'>) =>
+      client.coach.send({ ...input, profileId }),
+    onSuccess: (result) => {
+      if (!result.ok) return;
+      queryClient.setQueryData(
+        conversationKey(profileId, result.conversation.id),
+        result.conversation,
+      );
+      void queryClient.invalidateQueries({ queryKey: conversationsKey(profileId) });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: usageKey(profileId) }),
+  });
+}
+
+/** Soft delete, after the screen's confirmation. */
+export function useDeleteCoachConversation(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conversationId: string) =>
+      client.coach.deleteConversation(profileId, conversationId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: conversationsKey(profileId) }),
   });
 }

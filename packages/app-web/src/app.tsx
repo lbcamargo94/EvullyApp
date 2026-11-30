@@ -47,6 +47,9 @@ const SleepScreen = lazy(() =>
 const HealthScreen = lazy(() =>
   import('./features/health/health-screen').then((m) => ({ default: m.HealthScreen })),
 );
+const CoachScreen = lazy(() =>
+  import('./features/coach/coach-screen').then((m) => ({ default: m.CoachScreen })),
+);
 const CardioScreen = lazy(() =>
   import('./features/cardio/cardio-screen').then((m) => ({ default: m.CardioScreen })),
 );
@@ -196,6 +199,14 @@ function AppRoutes({ Catalog }: { Catalog?: ComponentType | undefined }) {
           element={
             <Suspense fallback={null}>
               <HealthScreen />
+            </Suspense>
+          }
+        />
+        <Route
+          path="coach"
+          element={
+            <Suspense fallback={null}>
+              <CoachScreen />
             </Suspense>
           }
         />

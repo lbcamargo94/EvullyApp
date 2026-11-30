@@ -6,6 +6,24 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.6.0-alpha.2
+
+Chat do Evully Coach com o contexto escolhido pela pessoa.
+
+- **tela Coach** no menu, só com o Coach ligado: conversas guardadas no
+  perfil, "Nova conversa" e apagar com confirmação;
+- em cada pergunta, a pessoa escolhe os módulos (peso e medidas, treinos,
+  nutrição, sono, cardio e passos, hábitos) e o período (7, 15, 30 ou 60
+  dias); vão só os números de "Comparar períodos", calculados no
+  computador, e exames de saúde nunca;
+- **"Ver o que foi enviado"** em cada pergunta mostra o contexto exato, as
+  instruções fixas e quantas mensagens anteriores foram junto;
+- a resposta mostra o modelo e os tokens; uma falha não guarda nada além
+  do registro de uso, e a pergunta continua no campo;
+- a transferência de perfil leva as conversas; a exportação de dados não;
+- o perfil de demonstração tem uma conversa respondida pelo seed, sem
+  chamar a OpenAI.
+
 ### 1.6.0-alpha.1
 
 Início da V1.6, Evully Coach (experimental): configuração, sem conversa

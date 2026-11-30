@@ -165,6 +165,20 @@ describe('profile transfer between computers (README §14.4)', () => {
     expect(copied).toEqual(await pdfOf(source.db));
     const [exam] = await handlers['health:list']({ profileId: demo.profileId });
     expect(exam?.document?.fileName).toBe('laudo-exemplo.pdf');
+    // Coach conversations travel with the transfer (README §21.5); the key does not.
+    const talks = await handlers['coach:conversations']({ profileId: demo.profileId });
+    expect(talks).toHaveLength(1);
+    expect(
+      await handlers['coach:conversation']({
+        profileId: demo.profileId,
+        conversationId: talks[0]?.id ?? '',
+      }),
+    ).toEqual(
+      await source.handlers['coach:conversation']({
+        profileId: demo.profileId,
+        conversationId: talks[0]?.id ?? '',
+      }),
+    );
   });
 
   it('replaces the profile with the same id only after a backup', async () => {

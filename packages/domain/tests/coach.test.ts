@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { openAiChatModels, usageTotals } from '../src';
+import {
+  buildCoachContext,
+  coachConversationTitle,
+  coachHistory,
+  COACH_MAX_RECORDS,
+  COACH_MODULES,
+  openAiChatModels,
+  parseLocalDate,
+  usageTotals,
+  type CoachContextSources,
+} from '../src';
 
 describe('coach models (README §21.5)', () => {
   it('keeps only chat models, without dated snapshots, sorted', () => {
@@ -53,5 +63,127 @@ describe('coach usage (README §21.4)', () => {
       inputTokens: 0,
       outputTokens: 0,
     });
+  });
+});
+
+describe('coach context (README §21.3)', () => {
+  const today = parseLocalDate('2026-11-30');
+  const sources: CoachContextSources = {
+    objective: 'fat_loss',
+    weights: [
+      { date: '2026-11-20', value: 81 },
+      { date: '2026-11-25', value: 80.6 },
+      { date: '2026-11-29', value: 80.2 },
+    ],
+    measurements: [
+      { name: 'Cintura', points: [{ date: '2026-11-28', value: 88 }] },
+      { name: 'Coxa', points: [{ date: '2025-01-01', value: 60 }] },
+    ],
+    sessions: [
+      {
+        date: '2026-11-27',
+        exercises: [
+          {
+            exerciseId: 'e1',
+            name: 'Supino reto',
+            muscleGroup: 'chest',
+            volumeKg: 1200,
+            completedSets: 3,
+            loadedSets: [{ weightKg: 40, repetitions: 10 }],
+          },
+        ],
+      },
+    ],
+    plans: [],
+    nutrition: [],
+    nights: [{ date: '2026-11-29', value: 420 }],
+    sleepTargetMinutes: 480,
+    cardio: [],
+    cardioTargetMinutes: null,
+    steps: null,
+    stepsTarget: null,
+    habits: [{ name: 'Água', type: 'boolean', targetValue: null, history: [] }],
+  };
+
+  it('sends only the chosen modules, with the two windows', () => {
+    const context = buildCoachContext(sources, ['body', 'sleep'], 7, today);
+    expect(Object.keys(context).sort()).toEqual(
+      ['body', 'days', 'objective', 'ranges', 'sleep', 'today', 'version'].sort(),
+    );
+    expect(context.ranges).toEqual({
+      current: { from: '2026-11-24', to: '2026-11-30' },
+      previous: { from: '2026-11-17', to: '2026-11-23' },
+    });
+    expect(context.sleep?.current).toEqual({ nights: 1, averageMinutes: 420, targetPercent: 88 });
+  });
+
+  it('leaves out measurements without records in either window', () => {
+    const context = buildCoachContext(sources, ['body'], 7, today);
+    expect(context.body?.measurements.map((m) => m.name)).toEqual(['Cintura']);
+  });
+
+  it('sends training without exercise ids', () => {
+    const context = buildCoachContext(sources, ['training'], 7, today);
+    expect(context.training?.current.workouts).toBe(1);
+    expect(JSON.stringify(context)).not.toContain('e1');
+  });
+
+  it('never carries health exams, whatever is chosen', () => {
+    const context = buildCoachContext(sources, COACH_MODULES, 30, today);
+    expect(JSON.stringify(context)).not.toMatch(/exam|analyte|marker/i);
+  });
+
+  it('titles a conversation from its first question', () => {
+    expect(coachConversationTitle('  Como   foi\nmeu treino?  ')).toBe('Como foi meu treino?');
+    expect(coachConversationTitle('a'.repeat(80))).toHaveLength(60);
+  });
+
+  it('keeps only the last earlier messages', () => {
+    expect(coachHistory([1, 2, 3, 4], 2)).toEqual([3, 4]);
+    expect(coachHistory([1, 2], 0)).toEqual([]);
+  });
+});
+
+describe('coach context training records (README §21.3)', () => {
+  it('sends the latest record of each exercise, capped, with the count of all', () => {
+    const exercise = (id: string, weightKg: number) => ({
+      exerciseId: id,
+      name: `Exercício ${id}`,
+      muscleGroup: 'chest' as const,
+      volumeKg: weightKg * 10,
+      completedSets: 1,
+      loadedSets: [{ weightKg, repetitions: 10 }],
+    });
+    // 40 exercises, each heavier on 3 days in a row: 80 records in the window.
+    const ids = Array.from({ length: 40 }, (_, i) => `e${i}`);
+    const sessions = ['2026-11-20', '2026-11-21', '2026-11-22'].map((date, day) => ({
+      date,
+      exercises: ids.map((id) => exercise(id, 20 + day)),
+    }));
+    const context = buildCoachContext(
+      {
+        objective: null,
+        weights: [],
+        measurements: [],
+        sessions,
+        plans: [],
+        nutrition: [],
+        nights: [],
+        sleepTargetMinutes: null,
+        cardio: [],
+        cardioTargetMinutes: null,
+        steps: null,
+        stepsTarget: null,
+        habits: [],
+      },
+      ['training'],
+      30,
+      parseLocalDate('2026-11-30'),
+    );
+    const window = context.training?.current;
+    expect(window?.recordCount).toBe(80);
+    expect(window?.records).toHaveLength(COACH_MAX_RECORDS);
+    expect(window?.records.every((r) => r.date === '2026-11-22')).toBe(true);
+    expect(new Set(window?.records.map((r) => r.exercise)).size).toBe(COACH_MAX_RECORDS);
   });
 });

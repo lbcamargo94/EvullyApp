@@ -31,6 +31,7 @@ export const shellMessages = {
   health: 'Saúde',
   stats: 'Progresso',
   signals: 'Sinais',
+  coach: 'Coach',
   catalog: 'Catálogo de componentes (dev)',
   measurements: 'Medidas',
   settings: 'Configurações',

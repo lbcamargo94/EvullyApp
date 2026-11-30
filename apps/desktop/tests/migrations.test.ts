@@ -47,6 +47,7 @@ describe('database', () => {
       '0023_health',
       '0024_health_documents',
       '0025_coach_usage',
+      '0026_coach_conversations',
     ]);
     expect(await migrateToLatest(db)).toEqual([]);
     await db.destroy();

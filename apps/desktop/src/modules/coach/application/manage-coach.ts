@@ -13,6 +13,7 @@ import type { SettingsRepository } from '../../settings/ports/settings-repositor
 import type { Clock, IdGenerator } from '../../shared/ports';
 import type {
   AIProvider,
+  CoachConversationRepository,
   CoachSecretStore,
   CoachUsageRecord,
   CoachUsageRepository,
@@ -24,6 +25,7 @@ export interface CoachDeps {
   secrets: CoachSecretStore;
   provider: AIProvider;
   usage: CoachUsageRepository;
+  conversations: CoachConversationRepository;
   clock: Clock;
   ids: IdGenerator;
 }
@@ -53,7 +55,7 @@ async function settingsOf(deps: CoachDeps, profileId: string): Promise<CoachSett
   };
 }
 
-async function enabledProfile(deps: CoachDeps, profileId: string): Promise<CoachSettings> {
+export async function enabledProfile(deps: CoachDeps, profileId: string): Promise<CoachSettings> {
   await new GetProfile(deps.profiles).execute({ id: profileId });
   const current = await settingsOf(deps, profileId);
   if (!current.enabled) throw new ValidationError('coach.disabled', 'The Coach is turned off');
