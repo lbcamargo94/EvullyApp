@@ -167,7 +167,7 @@ describe('profile transfer between computers (README §14.4)', () => {
     expect(exam?.document?.fileName).toBe('laudo-exemplo.pdf');
     // Coach conversations travel with the transfer (README §21.5); the key does not.
     const talks = await handlers['coach:conversations']({ profileId: demo.profileId });
-    expect(talks).toHaveLength(1);
+    expect(talks.map((t) => t.kind)).toEqual(['summary', 'chat']);
     expect(
       await handlers['coach:conversation']({
         profileId: demo.profileId,

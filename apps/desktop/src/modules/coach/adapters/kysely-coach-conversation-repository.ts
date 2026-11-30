@@ -26,7 +26,7 @@ export class KyselyCoachConversationRepository implements CoachConversationRepos
   async list(profileId: string) {
     const rows = await this.db
       .selectFrom('coach_conversations')
-      .select(['id', 'title', 'created_at', 'updated_at'])
+      .select(['id', 'title', 'kind', 'created_at', 'updated_at'])
       .where('profile_id', '=', profileId)
       .where('deleted_at', 'is', null)
       .orderBy('updated_at', 'desc')
@@ -35,6 +35,7 @@ export class KyselyCoachConversationRepository implements CoachConversationRepos
     return rows.map((r) => ({
       id: r.id,
       title: r.title,
+      kind: r.kind,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     }));
@@ -43,7 +44,7 @@ export class KyselyCoachConversationRepository implements CoachConversationRepos
   async get(profileId: string, conversationId: string) {
     const conversation = await this.db
       .selectFrom('coach_conversations')
-      .select(['id', 'title', 'created_at', 'updated_at'])
+      .select(['id', 'title', 'kind', 'created_at', 'updated_at'])
       .where('profile_id', '=', profileId)
       .where('id', '=', conversationId)
       .where('deleted_at', 'is', null)
@@ -61,6 +62,7 @@ export class KyselyCoachConversationRepository implements CoachConversationRepos
     return {
       id: conversation.id,
       title: conversation.title,
+      kind: conversation.kind,
       createdAt: conversation.created_at,
       updatedAt: conversation.updated_at,
       messages: messages.map(toRecord),
@@ -76,6 +78,7 @@ export class KyselyCoachConversationRepository implements CoachConversationRepos
             id: exchange.conversationId,
             profile_id: profileId,
             title: exchange.newConversation.title,
+            kind: exchange.newConversation.kind,
             created_at: exchange.at,
             updated_at: exchange.at,
             deleted_at: null,

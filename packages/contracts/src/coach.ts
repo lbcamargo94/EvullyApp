@@ -242,6 +242,17 @@ export const sendCoachMessageInputSchema = z.object({
   context: coachContextSchema,
 });
 
+/** A summary on request (README §21.5): the week is the last 7 days, the month the last 30. */
+export const coachSummaryPeriodSchema = z.enum(['week', 'month']);
+
+export const requestCoachSummaryInputSchema = z.object({
+  profileId: z.uuid(),
+  period: coachSummaryPeriodSchema,
+  context: coachContextSchema,
+});
+
+export const coachConversationKindSchema = z.enum(['chat', 'summary']);
+
 export const coachConversationInputSchema = z.object({
   profileId: z.uuid(),
   conversationId: z.uuid(),
@@ -269,6 +280,8 @@ export const coachMessageSchema = z.object({
 export const coachConversationSummarySchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** A summary starts with the summary request; questions can follow it. */
+  kind: coachConversationKindSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -286,6 +299,9 @@ export const coachSendResultSchema = z.discriminatedUnion('ok', [
 export type CoachModule = z.infer<typeof coachModuleSchema>;
 export type CoachContext = z.infer<typeof coachContextSchema>;
 export type SendCoachMessageInput = z.infer<typeof sendCoachMessageInputSchema>;
+export type CoachSummaryPeriod = z.infer<typeof coachSummaryPeriodSchema>;
+export type RequestCoachSummaryInput = z.infer<typeof requestCoachSummaryInputSchema>;
+export type CoachConversationKind = z.infer<typeof coachConversationKindSchema>;
 export type CoachConversationInput = z.infer<typeof coachConversationInputSchema>;
 export type CoachMessage = z.infer<typeof coachMessageSchema>;
 export type CoachConversationSummary = z.infer<typeof coachConversationSummarySchema>;

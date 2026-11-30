@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCoachContext,
+  COACH_CHAT_INSTRUCTIONS,
+  COACH_SUMMARY_DAYS,
+  COACH_SUMMARY_INSTRUCTIONS,
   coachConversationTitle,
   coachHistory,
+  coachInstructionsFor,
+  coachSummaryQuestion,
+  coachSummaryTitle,
   COACH_MAX_RECORDS,
   COACH_MODULES,
   openAiChatModels,
@@ -10,6 +16,27 @@ import {
   usageTotals,
   type CoachContextSources,
 } from '../src';
+
+describe('coach summaries (README §21.5)', () => {
+  it('covers the last 7 or 30 days and names the days in the title', () => {
+    expect(COACH_SUMMARY_DAYS).toEqual({ week: 7, month: 30 });
+    expect(coachSummaryTitle('week', { from: '2026-11-24', to: '2026-11-30' })).toBe(
+      'Resumo da semana · 24/11 a 30/11',
+    );
+    expect(coachSummaryTitle('month', { from: '2026-11-01', to: '2026-11-30' })).toBe(
+      'Resumo do mês · 01/11 a 30/11',
+    );
+    expect(coachSummaryQuestion('month')).toBe('Faça o resumo do meu mês.');
+  });
+
+  it('keeps the chat rules and finds the instructions of each recorded version', () => {
+    expect(COACH_SUMMARY_INSTRUCTIONS.startsWith(COACH_CHAT_INSTRUCTIONS)).toBe(true);
+    expect(COACH_SUMMARY_INSTRUCTIONS).toContain('O que faltou registrar');
+    expect(coachInstructionsFor('coach.chat@1')).toBe(COACH_CHAT_INSTRUCTIONS);
+    expect(coachInstructionsFor('coach.summary@1')).toBe(COACH_SUMMARY_INSTRUCTIONS);
+    expect(coachInstructionsFor('coach.other@9')).toBeNull();
+  });
+});
 
 describe('coach models (README §21.5)', () => {
   it('keeps only chat models, without dated snapshots, sorted', () => {

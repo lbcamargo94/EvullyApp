@@ -29,6 +29,7 @@ const sources: CoachContextSources = {
   habits: [],
 };
 const context = buildCoachContext(sources, ['body', 'sleep'], 7, parseLocalDate('2026-11-27'));
+const month = buildCoachContext(sources, ['body'], 30, parseLocalDate('2026-11-27'));
 
 describe('coach chat (README §21.5)', () => {
   let dispose: () => Promise<void> = async () => {};
@@ -187,6 +188,111 @@ describe('coach chat (README §21.5)', () => {
     const rows = await db.selectFrom('coach_messages').select('deleted_at').execute();
     expect(rows).toHaveLength(2);
     expect(rows.every((r) => r.deleted_at !== null)).toBe(true);
+  });
+});
+
+describe('coach summaries (README §21.5)', () => {
+  let dispose: () => Promise<void> = async () => {};
+  afterEach(() => dispose());
+
+  const setup = async (available = true) => {
+    const coach = memoryCoach({ ok: true, modelIds: ['gpt-x'] });
+    const app = await createTestApp(
+      fixedClock('2026-11-27T12:00:00.000Z', '2026-11-27'),
+      noDialogs,
+      noImportFiles,
+      undefined,
+      noExportFiles,
+      undefined,
+      undefined,
+      { ...coach, available },
+    );
+    dispose = app.dispose;
+    const lucas = await app.handlers['profiles:create']({ ...person, name: 'Lucas' });
+    const ana = await app.handlers['profiles:create']({ ...person, name: 'Ana' });
+    if (available) {
+      await app.handlers['coach:set-enabled']({ profileId: lucas.id, enabled: true });
+      await app.handlers['coach:save-key']({ profileId: lucas.id, apiKey: KEY });
+      await app.handlers['coach:set-model']({ profileId: lucas.id, model: 'gpt-x' });
+    }
+    return { ...app, coach, lucas, ana };
+  };
+
+  it('starts a summary conversation with its own instructions and usage purpose', async () => {
+    const { handlers, lucas, coach } = await setup();
+    const result = await handlers['coach:summary']({
+      profileId: lucas.id,
+      period: 'month',
+      context: month,
+    });
+    if (!result.ok) throw new Error('expected a summary');
+    expect(result.conversation).toMatchObject({
+      kind: 'summary',
+      title: 'Resumo do mês · 29/10 a 27/11',
+    });
+    expect(result.conversation.messages[0]).toMatchObject({
+      role: 'user',
+      content: 'Faça o resumo do meu mês.',
+      sent: { promptVersion: 'coach.summary@1', context: month, earlierMessages: 0 },
+    });
+    expect(coach.state.chats[0]?.instructions).toContain('O que faltou registrar');
+    expect(coach.state.chats[0]?.messages[0]?.content).toContain(JSON.stringify(month));
+    const usage = await handlers['coach:usage']({ profileId: lucas.id });
+    expect(usage.entries[0]).toMatchObject({
+      purpose: 'summary',
+      promptVersion: 'coach.summary@1',
+      ok: true,
+    });
+
+    // A question can follow the summary; it goes with the chat instructions.
+    const next = await handlers['coach:send']({
+      profileId: lucas.id,
+      conversationId: result.conversation.id,
+      message: 'E o peso?',
+      context: month,
+    });
+    if (!next.ok) throw new Error('expected an answer');
+    expect(next.conversation.kind).toBe('summary');
+    expect(next.conversation.messages[2]?.sent?.promptVersion).toBe('coach.chat@1');
+    expect(coach.state.chats[1]?.instructions).not.toContain('O que faltou registrar');
+    expect(await handlers['coach:conversations']({ profileId: lucas.id })).toMatchObject([
+      { kind: 'summary' },
+    ]);
+  });
+
+  it('refuses a context that does not cover the period, and sends nothing', async () => {
+    const { handlers, lucas, coach } = await setup();
+    await expect(
+      handlers['coach:summary']({ profileId: lucas.id, period: 'week', context: month }),
+    ).rejects.toMatchObject({ code: 'coach.summary_period' });
+    expect(coach.state.chats).toHaveLength(0);
+  });
+
+  it('keeps nothing but the usage row when the call fails', async () => {
+    const { handlers, lucas, coach } = await setup();
+    coach.state.answer = { ok: false, error: 'network' };
+    expect(
+      await handlers['coach:summary']({ profileId: lucas.id, period: 'week', context }),
+    ).toEqual({ ok: false, error: 'network' });
+    expect(await handlers['coach:conversations']({ profileId: lucas.id })).toEqual([]);
+    const usage = await handlers['coach:usage']({ profileId: lucas.id });
+    expect(usage.entries[0]).toMatchObject({ purpose: 'summary', ok: false, error: 'network' });
+  });
+
+  it('isolates profiles and stays off while the Coach is hidden (README §6.1)', async () => {
+    const { handlers, lucas, ana } = await setup();
+    await handlers['coach:summary']({ profileId: lucas.id, period: 'week', context });
+    expect(await handlers['coach:conversations']({ profileId: ana.id })).toEqual([]);
+    await expect(
+      handlers['coach:summary']({ profileId: ana.id, period: 'week', context }),
+    ).rejects.toMatchObject({ code: 'coach.disabled' });
+    await dispose();
+
+    const hidden = await setup(false);
+    await expect(
+      hidden.handlers['coach:summary']({ profileId: hidden.lucas.id, period: 'week', context }),
+    ).rejects.toMatchObject({ code: 'coach.unavailable' });
+    expect(hidden.coach.state.chats).toHaveLength(0);
   });
 });
 

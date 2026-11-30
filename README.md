@@ -2400,6 +2400,16 @@ Decidido em 27/11/2026:
   chega inteira, sem streaming. Só a resposta que deu certo é guardada,
   com a pergunta e exatamente o que foi enviado; a falha deixa só a linha
   do registro de uso. Apagar uma conversa é soft delete, com confirmação.
+- **Resumos (decidido em 30/11/2026):** na tela Coach, numa conversa nova,
+  "Resumo da semana" (últimos 7 dias) e "Resumo do mês" (últimos 30), cada
+  um comparado com o período igual logo antes, com os módulos marcados.
+  Nada é gerado sozinho: só quando a pessoa pede. O resumo é uma conversa
+  marcada como resumo, com título "Resumo da semana · 24/11 a 30/11",
+  instruções fixas próprias (`coach.summary@1`: "O que melhorou", "O que
+  piorou" e "O que faltou registrar", só com os números do contexto) e
+  finalidade `summary` no registro de uso; "Ver o que foi enviado" e as
+  perguntas depois do resumo funcionam como no chat. O main recusa um
+  contexto que não cubra os dias do período.
 - **Custo:** o registro mostra só os tokens, sem valor em dinheiro, porque
   os preços da OpenAI mudam com frequência.
 - **Entregas:**

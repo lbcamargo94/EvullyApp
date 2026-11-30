@@ -174,6 +174,30 @@ export function coachConversationTitle(message: string): string {
   return line.length <= 60 ? line : `${line.slice(0, 59).trimEnd()}…`;
 }
 
+/** The summaries the person can ask for (README §21.5): the last 7 or 30 days. */
+export type CoachSummaryPeriod = 'week' | 'month';
+export const COACH_SUMMARY_DAYS: Record<CoachSummaryPeriod, 7 | 30> = { week: 7, month: 30 };
+
+const SUMMARY_NAMES: Record<CoachSummaryPeriod, string> = {
+  week: 'Resumo da semana',
+  month: 'Resumo do mês',
+};
+
+/** The request stored as the person's message of a summary. */
+export function coachSummaryQuestion(period: CoachSummaryPeriod): string {
+  return period === 'week' ? 'Faça o resumo da minha semana.' : 'Faça o resumo do meu mês.';
+}
+
+const dayMonth = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+
+/** Title of a summary: its name and its days, such as "Resumo da semana · 24/11 a 30/11". */
+export function coachSummaryTitle(
+  period: CoachSummaryPeriod,
+  range: { from: string; to: string },
+): string {
+  return `${SUMMARY_NAMES[period]} · ${dayMonth(range.from)} a ${dayMonth(range.to)}`;
+}
+
 /** How many earlier messages go with a new one (README §21.3: only what is needed). */
 export const COACH_HISTORY_MESSAGES = 10;
 

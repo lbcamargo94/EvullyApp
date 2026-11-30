@@ -51,6 +51,14 @@ export const coachMessages = {
   instructionsTitle: 'Instruções fixas do Coach',
   close: 'Fechar',
   emptyChat: 'Escolha o que enviar e faça uma pergunta.',
+  summariesTitle: 'Resumos',
+  summariesHint:
+    'Só quando você pedir. Vão os módulos marcados abaixo, dos últimos 7 ou 30 dias, comparados com o período anterior.',
+  weekSummary: 'Resumo da semana',
+  monthSummary: 'Resumo do mês',
+  summaryNeedsModules: 'Marque ao menos um módulo para pedir um resumo.',
+  summaryBadge: 'Resumo',
+  summaryErrorTitle: 'O resumo não foi pedido',
   errors: {
     invalid_key: 'A OpenAI recusou a chave. Confira em Configurações › Coach.',
     no_access: 'A chave não tem acesso a este modelo. Escolha outro em Configurações › Coach.',
@@ -62,4 +70,5 @@ export const coachMessages = {
   } satisfies Record<CoachError, string>,
   errorTitle: 'A pergunta não foi enviada',
   unexpected: 'Algo deu errado. Sua pergunta continua no campo; tente de novo.',
+  summaryUnexpected: 'Algo deu errado. Tente pedir o resumo de novo.',
 };

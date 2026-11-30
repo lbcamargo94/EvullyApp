@@ -56,6 +56,7 @@ describe('demo seed (npm run seed)', () => {
     });
     const usage = await handlers['coach:usage']({ profileId });
     expect(usage.entries.map((e) => [e.purpose, e.ok])).toEqual([
+      ['summary', true],
       ['chat', true],
       ['connection_test', true],
       ['connection_test', false],

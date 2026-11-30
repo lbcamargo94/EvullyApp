@@ -26,6 +26,7 @@ import * as m0023 from './migrations/0023_health';
 import * as m0024 from './migrations/0024_health_documents';
 import * as m0025 from './migrations/0025_coach_usage';
 import * as m0026 from './migrations/0026_coach_conversations';
+import * as m0027 from './migrations/0027_coach_conversation_kind';
 
 // Migrations are imported statically so they are bundled into the app.
 // Never edit a published migration; add a new one (README §6.4).
@@ -56,6 +57,7 @@ const migrations: Record<string, Migration> = {
   '0024_health_documents': m0024,
   '0025_coach_usage': m0025,
   '0026_coach_conversations': m0026,
+  '0027_coach_conversation_kind': m0027,
 };
 
 /** Latest migration of this app: a backup with a newer one cannot be restored (README §14.2). */
