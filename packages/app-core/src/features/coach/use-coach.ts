@@ -1,4 +1,9 @@
-import type { CoachSettings, SendCoachMessageInput } from '@evully/contracts';
+import type {
+  CoachSendResult,
+  CoachSettings,
+  RequestCoachSummaryInput,
+  SendCoachMessageInput,
+} from '@evully/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEvullyClient } from '../../client-context';
 
@@ -92,16 +97,11 @@ export function useCoachConversation(profileId: string, conversationId: string |
   });
 }
 
-/**
- * Sends a question with its context. A failure comes back as a result (the
- * text stays in the field); every call adds a row to the usage log.
- */
-export function useSendCoachMessage(profileId: string) {
-  const client = useEvullyClient();
+/** Caches the conversation an answer returned and refreshes the list and the usage log. */
+function useCoachAnswer<T>(profileId: string, call: (input: T) => Promise<CoachSendResult>) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<SendCoachMessageInput, 'profileId'>) =>
-      client.coach.send({ ...input, profileId }),
+    mutationFn: call,
     onSuccess: (result) => {
       if (!result.ok) return;
       queryClient.setQueryData(
@@ -112,6 +112,25 @@ export function useSendCoachMessage(profileId: string) {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: usageKey(profileId) }),
   });
+}
+
+/**
+ * Sends a question with its context. A failure comes back as a result (the
+ * text stays in the field); every call adds a row to the usage log.
+ */
+export function useSendCoachMessage(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<SendCoachMessageInput, 'profileId'>) =>
+    client.coach.send({ ...input, profileId }),
+  );
+}
+
+/** Asks for the weekly or monthly summary (README §21.5); it starts a new conversation. */
+export function useRequestCoachSummary(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<RequestCoachSummaryInput, 'profileId'>) =>
+    client.coach.summary({ ...input, profileId }),
+  );
 }
 
 /** Soft delete, after the screen's confirmation. */

@@ -470,8 +470,9 @@ export interface AiUsageLogsTable {
 export interface CoachConversationsTable {
   id: string;
   profile_id: string;
-  /** The first question, shortened. */
+  /** The first question, shortened, or the summary's name and days. */
   title: string;
+  kind: 'chat' | 'summary';
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

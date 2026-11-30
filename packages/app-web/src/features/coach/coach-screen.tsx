@@ -2,16 +2,20 @@ import {
   buildCoachContext,
   COACH_CHAT_INSTRUCTIONS,
   COACH_MODULES,
+  COACH_SUMMARY_DAYS,
+  coachInstructionsFor,
   localToday,
   useCoachConversation,
   useCoachConversations,
   useCoachSettings,
   useCurrentProfile,
   useDeleteCoachConversation,
+  useRequestCoachSummary,
   useSendCoachMessage,
+  type CoachContextSources,
   type CoachModule,
 } from '@evully/app-core';
-import type { CoachMessage } from '@evully/contracts';
+import type { CoachMessage, CoachSummaryPeriod } from '@evully/contracts';
 import {
   Alert,
   Badge,
@@ -137,8 +141,11 @@ function ConversationList({
                 onClick={() => onSelect(c.id)}
                 className="flex min-h-11 min-w-0 flex-1 flex-col rounded-sm px-2 py-1 text-left hover:bg-surface-muted aria-[current=true]:bg-brand-soft"
               >
-                <span className="truncate text-body">{c.title}</span>
-                <span className="text-caption text-text-muted">{formatCoachDate(c.updatedAt)}</span>
+                <span className="line-clamp-2 text-body">{c.title}</span>
+                <span className="flex flex-wrap items-center gap-x-2 text-caption whitespace-nowrap text-text-muted">
+                  {c.kind === 'summary' && <Badge size="sm">{m.summaryBadge}</Badge>}
+                  {formatCoachDate(c.updatedAt)}
+                </span>
               </button>
               <IconButton
                 label={m.deleteConversation(c.title)}
@@ -220,7 +227,15 @@ function Chat({
   return (
     <Card aria-label={conversation?.title ?? m.newConversation} className="gap-5">
       {messages.length === 0 ? (
-        <p className="text-text-muted">{m.emptyChat}</p>
+        <div className="flex flex-col gap-4">
+          <p className="text-text-muted">{m.emptyChat}</p>
+          <SummaryActions
+            profileId={profileId}
+            sources={sources}
+            modules={modules}
+            onStarted={onStarted}
+          />
+        </div>
       ) : (
         <ol className="flex flex-col gap-4" aria-live="polite">
           {messages.map((message) => (
@@ -276,6 +291,61 @@ function Chat({
   );
 }
 
+const SUMMARY_PERIODS: readonly CoachSummaryPeriod[] = ['week', 'month'];
+
+/** "Resumo da semana" and "Resumo do mês" (README §21.5): only when the person asks. */
+function SummaryActions({
+  profileId,
+  sources,
+  modules,
+  onStarted,
+}: {
+  profileId: string;
+  sources: CoachContextSources;
+  modules: CoachModule[];
+  onStarted: (id: string) => void;
+}) {
+  const summary = useRequestCoachSummary(profileId);
+  const failure = summary.data && !summary.data.ok ? m.errors[summary.data.error] : null;
+  const ask = (period: CoachSummaryPeriod) => {
+    if (summary.isPending) return;
+    const context = buildCoachContext(sources, modules, COACH_SUMMARY_DAYS[period], localToday());
+    summary.mutate(
+      { period, context },
+      { onSuccess: (result) => result.ok && onStarted(result.conversation.id) },
+    );
+  };
+
+  return (
+    <section aria-labelledby="coach-summaries-title" className="flex flex-col gap-2">
+      <h2 id="coach-summaries-title" className="text-body font-medium">
+        {m.summariesTitle}
+      </h2>
+      <p className="text-caption text-text-muted">
+        {modules.length === 0 ? m.summaryNeedsModules : m.summariesHint}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {SUMMARY_PERIODS.map((period) => (
+          <Button
+            key={period}
+            variant="secondary"
+            disabled={modules.length === 0 || summary.isPending}
+            busy={summary.isPending && summary.variables.period === period}
+            onClick={() => ask(period)}
+          >
+            {period === 'week' ? m.weekSummary : m.monthSummary}
+          </Button>
+        ))}
+      </div>
+      {(failure || summary.isError) && (
+        <Alert tone="danger" title={m.summaryErrorTitle}>
+          {failure ?? m.summaryUnexpected}
+        </Alert>
+      )}
+    </section>
+  );
+}
+
 function ChatMessage({ message }: { message: CoachMessage }) {
   const [showing, setShowing] = useState(false);
   const mine = message.role === 'user';
@@ -313,7 +383,7 @@ function ChatMessage({ message }: { message: CoachMessage }) {
               <details>
                 <summary className="cursor-pointer text-caption">{m.instructionsTitle}</summary>
                 <p className="mt-2 whitespace-pre-wrap text-caption text-text-muted">
-                  {COACH_CHAT_INSTRUCTIONS}
+                  {coachInstructionsFor(message.sent.promptVersion) ?? COACH_CHAT_INSTRUCTIONS}
                 </p>
               </details>
               <Button variant="secondary" className="self-end" onClick={() => setShowing(false)}>

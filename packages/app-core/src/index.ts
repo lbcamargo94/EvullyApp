@@ -58,6 +58,8 @@ export {
   COACH_CHAT_INSTRUCTIONS,
   COACH_CHAT_PROMPT_VERSION,
   COACH_MODULES,
+  COACH_SUMMARY_DAYS,
+  coachInstructionsFor,
   type CoachContextSources,
   type CoachModule,
   ANALYTES,

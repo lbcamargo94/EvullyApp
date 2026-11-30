@@ -86,7 +86,7 @@ export interface CoachMessageRecord {
 export interface CoachExchange {
   conversationId: string;
   /** Set when the exchange starts the conversation. */
-  newConversation: { title: string } | null;
+  newConversation: { title: string; kind: 'chat' | 'summary' } | null;
   at: string;
   messages: [CoachMessageRecord, CoachMessageRecord];
 }

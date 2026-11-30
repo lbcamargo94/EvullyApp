@@ -96,6 +96,7 @@ import type {
   CoachConversationSummary,
   CoachSendResult,
   SendCoachMessageInput,
+  RequestCoachSummaryInput,
   CoachSettings,
   CoachUsage,
   UpdateHealthExamInput,
@@ -344,6 +345,8 @@ export interface EvullyClient {
     testConnection(profileId: string): Promise<CoachConnection>;
     usage(profileId: string): Promise<CoachUsage>;
     send(input: SendCoachMessageInput): Promise<CoachSendResult>;
+    /** Weekly or monthly summary, only on request (README §21.5). */
+    summary(input: RequestCoachSummaryInput): Promise<CoachSendResult>;
     conversations(profileId: string): Promise<CoachConversationSummary[]>;
     conversation(profileId: string, conversationId: string): Promise<CoachConversation>;
     deleteConversation(profileId: string, conversationId: string): Promise<null>;

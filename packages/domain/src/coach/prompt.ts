@@ -4,7 +4,8 @@
  */
 export const COACH_CHAT_PROMPT_VERSION = 'coach.chat@1';
 
-export const COACH_CHAT_INSTRUCTIONS = [
+/** Rules shared by every Coach prompt; changing one changes every version below. */
+const COACH_RULES = [
   'Você é o Evully Coach, um assistente de um app de acompanhamento de treino, dieta e corpo.',
   'Responda sempre em português do Brasil, de forma curta, clara e gentil.',
   'Cada pergunta vem com um contexto em JSON calculado pelo app no computador da pessoa:',
@@ -14,7 +15,27 @@ export const COACH_CHAT_INSTRUCTIONS = [
   'Os módulos que não aparecem no contexto não foram enviados pela pessoa; não suponha nada sobre eles.',
   'Você não dá diagnóstico, não fala sobre doenças, exames ou remédios e não dá conselho médico; nesses casos, sugira procurar um profissional de saúde.',
   'Você não altera nenhum dado do app. Qualquer sugestão é só uma ideia; quem decide e registra é a pessoa.',
+];
+
+export const COACH_CHAT_INSTRUCTIONS = COACH_RULES.join('\n');
+
+/** Fixed instructions of the weekly and monthly summary (README §21.5, alpha.3). */
+export const COACH_SUMMARY_PROMPT_VERSION = 'coach.summary@1';
+
+export const COACH_SUMMARY_INSTRUCTIONS = [
+  ...COACH_RULES,
+  'Nesta mensagem a pessoa pediu um resumo do período, comparando "current" com "previous".',
+  'Escreva três partes curtas, com estes títulos: "O que melhorou", "O que piorou" e "O que faltou registrar".',
+  'Em cada parte, fale só dos módulos enviados e cite os números do contexto; se uma parte não tiver nada, escreva "Nada a destacar."',
+  'Termine com uma frase curta de incentivo, sem metas novas nem números novos.',
 ].join('\n');
+
+/** The fixed instructions of a recorded prompt version ("ver o que foi enviado"). */
+export function coachInstructionsFor(promptVersion: string): string | null {
+  if (promptVersion === COACH_CHAT_PROMPT_VERSION) return COACH_CHAT_INSTRUCTIONS;
+  if (promptVersion === COACH_SUMMARY_PROMPT_VERSION) return COACH_SUMMARY_INSTRUCTIONS;
+  return null;
+}
 
 /** The person's message as sent: the context first, then the question. */
 export function coachUserMessage(contextJson: string, question: string): string {

@@ -56,6 +56,11 @@ test.describe('with the Coach shown', () => {
       page.getByRole('alert').filter({ hasText: 'A pergunta não foi enviada' }),
     ).toContainText('Escolha um modelo');
     await expect(page.getByLabel('Sua pergunta')).toHaveValue('Como foi meu mês?');
+    // The summaries go through the same checks: no model, nothing sent.
+    await page.getByRole('button', { name: 'Resumo da semana' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'O resumo não foi pedido' }),
+    ).toContainText('Escolha um modelo');
     await go(page, 'Configurações');
     await page.getByRole('tab', { name: 'Coach' }).click();
 

@@ -660,6 +660,19 @@ async function coachConversation(ctx: Context, today: LocalDate) {
     message: 'Como foi meu último mês?',
     context,
   });
+  // A monthly summary of the same 30 days (alpha.3), asked a few minutes later.
+  ctx.clock.set(today, '12:50');
+  SEED_COACH.state.answer = {
+    ok: true,
+    text:
+      'O que melhorou\nResumo de demonstração, escrito pelo seed.\n\n' +
+      'O que piorou\nNada a destacar.\n\n' +
+      'O que faltou registrar\nNada a destacar.\n\n' +
+      'Nada foi enviado à OpenAI: o perfil demo não tem chave.',
+    inputTokens: 700,
+    outputTokens: 60,
+  };
+  await handlers['coach:summary']({ profileId, period: 'month', context });
 }
 
 /** Coach adapters of the seed: the key stays in memory and the provider never uses the network. */

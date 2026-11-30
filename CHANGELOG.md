@@ -8,11 +8,18 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ### 1.6.0-alpha.3
 
+- **Resumo da semana e do mês** na tela Coach, só quando pedido: os
+  últimos 7 ou 30 dias dos módulos marcados, comparados com o período
+  anterior, em "O que melhorou", "O que piorou" e "O que faltou
+  registrar". O resumo fica na lista de conversas com o selo "Resumo",
+  mostra o que foi enviado e aceita perguntas depois;
+- as janelas (como "Ver o que foi enviado") ficam dentro da altura da tela
+  e rolam por dentro;
 - **Evully Coach escondido** até o teste com uma chave real, que fica para
   o fim do projeto: a aba Configurações › Coach, a tela e o item do menu
   somem, e o app recusa ligar o Coach ou chamar a OpenAI. Fora do app
   instalado, `EVULLY_COACH=1` mostra o Coach para o desenvolvimento;
-- o perfil Demo prepara o Coach (modelo, registro de uso e uma conversa) e
+- o perfil Demo prepara o Coach (modelo, registro de uso, uma conversa e um resumo do mês) e
   o deixa desligado.
 
 ### 1.6.0-alpha.2
