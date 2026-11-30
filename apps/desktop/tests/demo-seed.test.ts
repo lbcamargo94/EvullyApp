@@ -49,8 +49,9 @@ describe('demo seed (npm run seed)', () => {
     const exams = await handlers['health:list']({ profileId });
     expect(exams.length).toBe(result.exams);
     expect(exams[0]?.document?.fileName).toBe('laudo-exemplo.pdf');
+    // Prepared, then turned off: the Coach stays hidden until the real-key test.
     expect(await handlers['coach:settings']({ profileId })).toMatchObject({
-      enabled: true,
+      enabled: false,
       model: 'gpt-demo-mini',
     });
     const usage = await handlers['coach:usage']({ profileId });

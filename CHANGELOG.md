@@ -6,6 +6,15 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.6.0-alpha.3
+
+- **Evully Coach escondido** até o teste com uma chave real, que fica para
+  o fim do projeto: a aba Configurações › Coach, a tela e o item do menu
+  somem, e o app recusa ligar o Coach ou chamar a OpenAI. Fora do app
+  instalado, `EVULLY_COACH=1` mostra o Coach para o desenvolvimento;
+- o perfil Demo prepara o Coach (modelo, registro de uso e uma conversa) e
+  o deixa desligado.
+
 ### 1.6.0-alpha.2
 
 Chat do Evully Coach com o contexto escolhido pela pessoa.

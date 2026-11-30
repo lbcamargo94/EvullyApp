@@ -40,6 +40,8 @@ Fora de escopo na Fase 1:
   ([README.md](README.md), §21.5). O contexto do chat é conferido no main
   por um esquema fechado (campos a mais são recusados), cada pergunta
   guarda exatamente o que foi enviado, e a chamada pede `store: false`.
+  Até o teste com chave real, o app instalado não oferece o Coach: o main
+  recusa ligar e chamar, e `EVULLY_COACH=1` só vale fora do app instalado.
 - Navegação bloqueada (`will-navigate`) e abertura de janelas negada
   (`setWindowOpenHandler`). Links externos, quando existirem, abrem no
   navegador padrão somente após validação da URL.

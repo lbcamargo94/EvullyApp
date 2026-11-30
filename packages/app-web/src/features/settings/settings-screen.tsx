@@ -1,4 +1,4 @@
-import { useCurrentProfile } from '@evully/app-core';
+import { useCoachSettings, useCurrentProfile } from '@evully/app-core';
 import { ScreenHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@evully/ui';
 import { useSearchParams } from 'react-router';
 import { AboutSection } from './about-section';
@@ -31,12 +31,25 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number];
 
-/** Settings (README §8.7). The tab lives in the URL so links can open one (`?tab=general`). */
-export function SettingsScreen() {
-  const { profileId } = useCurrentProfile();
+/** The visible tabs and the one in the URL; an unknown or hidden tab opens the first. */
+function useSettingsTab(profileId: string | null) {
+  const coachAvailable = useCoachSettings(profileId).data?.available === true;
+  const tabs = TABS.filter((t) => t !== 'coach' || coachAvailable);
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const tab: Tab = TABS.find((t) => t === requested) ?? 'tracking';
+  const tab: Tab = tabs.find((t) => t === requested) ?? 'tracking';
+  return { tabs, tab, setParams };
+}
+
+/**
+ * Settings (README §8.7). The tab lives in the URL so links can open one
+ * (`?tab=general`). The Coach tab exists only while the Coach is offered
+ * (README §21.5).
+ */
+export function SettingsScreen() {
+  const { profileId } = useCurrentProfile();
+  const { tabs, tab, setParams } = useSettingsTab(profileId);
+  const coachAvailable = tabs.includes('coach');
 
   return (
     <>
@@ -47,7 +60,7 @@ export function SettingsScreen() {
         className="flex flex-col gap-6"
       >
         <TabsList aria-label={m.title}>
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <TabsTrigger key={t} value={t}>
               {m.tabs[t]}
             </TabsTrigger>
@@ -75,9 +88,11 @@ export function SettingsScreen() {
         <TabsContent value="health">
           {profileId && <HealthSection profileId={profileId} />}
         </TabsContent>
-        <TabsContent value="coach">
-          {profileId && <CoachSection profileId={profileId} />}
-        </TabsContent>
+        {coachAvailable && (
+          <TabsContent value="coach">
+            {profileId && <CoachSection profileId={profileId} />}
+          </TabsContent>
+        )}
         <TabsContent value="profile">
           {profileId && <ProfileSection profileId={profileId} />}
         </TabsContent>

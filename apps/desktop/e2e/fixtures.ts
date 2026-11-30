@@ -18,12 +18,19 @@ export interface Running {
   page: Page;
 }
 
-/** Starts the built app on `dataDir` (EVULLY_DATA_DIR, honored only outside the installed app). */
-export async function launch(dataDir: string): Promise<Running> {
+/**
+ * Starts the built app on `dataDir` (EVULLY_DATA_DIR, honored only outside the
+ * installed app). `extraEnv` adds switches such as `EVULLY_COACH=1`.
+ */
+export async function launch(
+  dataDir: string,
+  extraEnv: Record<string, string> = {},
+): Promise<Running> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (value !== undefined && key !== 'ELECTRON_RUN_AS_NODE') env[key] = value;
   }
+  Object.assign(env, extraEnv);
   env['EVULLY_DATA_DIR'] = dataDir;
   const app = await electron.launch({ args: ['.'], cwd: desktopDir, env });
   // Native file dialogs are cancelled unless a test answers them, so a run
@@ -43,16 +50,24 @@ export async function launch(dataDir: string): Promise<Running> {
   return { app, page };
 }
 
-/** A fresh, empty data folder per test, removed afterwards. */
-export const test = base.extend<{ dataDir: string; evully: Running }>({
+/**
+ * A fresh, empty data folder per test, removed afterwards. `appEnv` is set
+ * with `test.use` to start the app with extra switches.
+ */
+export const test = base.extend<{
+  appEnv: Record<string, string>;
+  dataDir: string;
+  evully: Running;
+}>({
+  appEnv: [{}, { option: true }],
   // eslint-disable-next-line no-empty-pattern
   dataDir: async ({}, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'evully-e2e-'));
     await use(dir);
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   },
-  evully: async ({ dataDir }, use, testInfo) => {
-    const running = await launch(dataDir);
+  evully: async ({ dataDir, appEnv }, use, testInfo) => {
+    const running = await launch(dataDir, appEnv);
     const tracing = running.app.context().tracing;
     await tracing.start({ screenshots: true, snapshots: true });
     await use(running);

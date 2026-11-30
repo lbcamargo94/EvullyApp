@@ -595,10 +595,11 @@ async function healthExams(ctx: Context, today: LocalDate) {
 }
 
 /**
- * The Coach is on (README §21.5) with the consent, a model and two
- * connection tests in the usage log: one refused key, then one that works.
- * The key exists only in the seed's memory (seedCoach), so the app shows the
- * profile without a key and nothing is sent anywhere.
+ * The Coach (README §21.5) gets the consent, a model, two connection tests in
+ * the usage log (one refused key, then one that works) and a conversation.
+ * Then it is turned off again: the Coach stays hidden until the test with a
+ * real key, and the data is ready for when it comes back. The key exists only
+ * in the seed's memory (seedCoach), so nothing is sent anywhere.
  */
 async function coach(ctx: Context, today: LocalDate) {
   const { handlers, profileId } = ctx;
@@ -612,6 +613,7 @@ async function coach(ctx: Context, today: LocalDate) {
   await handlers['coach:test-connection']({ profileId });
   await handlers['coach:set-model']({ profileId, model: 'gpt-demo-mini' });
   await coachConversation(ctx, today);
+  await handlers['coach:set-enabled']({ profileId, enabled: false });
 }
 
 /**
@@ -662,7 +664,11 @@ async function coachConversation(ctx: Context, today: LocalDate) {
 
 /** Coach adapters of the seed: the key stays in memory and the provider never uses the network. */
 const SEED_COACH = memoryCoach();
-export const seedCoach = { secrets: SEED_COACH.secrets, provider: SEED_COACH.provider };
+export const seedCoach = {
+  secrets: SEED_COACH.secrets,
+  provider: SEED_COACH.provider,
+  available: true,
+};
 
 /** Days between the seed's looks at Sinais, so the history has decisions. */
 const SIGNAL_REVIEW_DAYS = 7;

@@ -14,6 +14,7 @@ import { openLogFolder } from './logs';
 import { withNativeTheme } from './native-theme';
 import { withStartWithWindows } from './start-with-windows';
 import { electronCoach } from './electron-coach';
+import { coachAvailable } from './features';
 import { electronDialogs } from './electron-dialogs';
 import { electronExportFiles } from './electron-export-files';
 import { electronImportFiles } from './electron-import-files';
@@ -192,7 +193,7 @@ async function start(): Promise<void> {
     exportFiles: electronExportFiles,
     transferFiles: electronTransferFiles,
     healthFiles: electronHealthFiles(healthViewerDirectory()),
-    coach: electronCoach(secretsDirectory()),
+    coach: { ...electronCoach(secretsDirectory()), available: coachAvailable() },
     updater,
     reminders: {
       notifier: electronNotifier(opens, () => showWindow(mainWindow ?? createWindow())),

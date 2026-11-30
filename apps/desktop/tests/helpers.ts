@@ -147,7 +147,9 @@ export async function createTestApp(
   exportFiles: ExportFiles = noExportFiles,
   transferFiles: TransferFiles = noTransferFiles,
   healthFiles: HealthDocumentFiles = noHealthFiles,
-  coach: Pick<ReturnType<typeof memoryCoach>, 'secrets' | 'provider'> = memoryCoach(),
+  coach: Pick<ReturnType<typeof memoryCoach>, 'secrets' | 'provider'> & {
+    available?: boolean;
+  } = memoryCoach(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));
   const db = openDatabase(join(dir, 'evully.db'));
@@ -172,7 +174,7 @@ export async function createTestApp(
     exportFiles,
     transferFiles,
     healthFiles,
-    coach,
+    coach: { available: true, ...coach },
     updater: noUpdates,
     reminders: {
       notifier: { show: (notice) => notices.push(notice) },

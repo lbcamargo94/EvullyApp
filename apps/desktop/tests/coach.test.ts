@@ -21,7 +21,12 @@ describe('coach settings and connection (README §21.5)', () => {
   let dispose: () => Promise<void> = async () => {};
   afterEach(() => dispose());
 
-  const setup = async (coach = memoryCoach({ ok: true, modelIds: ['gpt-x', 'whisper-1'] })) => {
+  const setup = async (
+    coach: ReturnType<typeof memoryCoach> & { available?: boolean } = memoryCoach({
+      ok: true,
+      modelIds: ['gpt-x', 'whisper-1'],
+    }),
+  ) => {
     const app = await createTestApp(
       fixedClock('2026-11-27T12:00:00.000Z', '2026-11-27'),
       noDialogs,
@@ -41,6 +46,7 @@ describe('coach settings and connection (README §21.5)', () => {
   it('starts off; turning it on records the consent once', async () => {
     const { handlers, lucas } = await setup();
     expect(await handlers['coach:settings']({ profileId: lucas.id })).toEqual({
+      available: true,
       enabled: false,
       consentAcceptedAt: null,
       provider: 'openai',
@@ -106,6 +112,26 @@ describe('coach settings and connection (README §21.5)', () => {
     expect(model.model).toBe('gpt-x');
     const removed = await handlers['coach:remove-key']({ profileId: lucas.id });
     expect(removed.hasKey).toBe(false);
+  });
+
+  it('stays hidden while not offered: nothing turns it on or calls out', async () => {
+    const { handlers, lucas, coach } = await setup({
+      ...memoryCoach({ ok: true, modelIds: ['gpt-x'] }),
+      available: false,
+    });
+    expect(await handlers['coach:settings']({ profileId: lucas.id })).toMatchObject({
+      available: false,
+      enabled: false,
+    });
+    await expect(
+      handlers['coach:set-enabled']({ profileId: lucas.id, enabled: true }),
+    ).rejects.toMatchObject({ code: 'coach.unavailable' });
+    await expect(handlers['coach:test-connection']({ profileId: lucas.id })).rejects.toMatchObject({
+      code: 'coach.unavailable',
+    });
+    // Turning it off is always allowed.
+    await handlers['coach:set-enabled']({ profileId: lucas.id, enabled: false });
+    expect(coach.state.calls).toBe(0);
   });
 
   it('refuses to save a key when Windows cannot protect it', async () => {
