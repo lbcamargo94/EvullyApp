@@ -37,7 +37,9 @@ Fora de escopo na Fase 1:
   validada por zod. A chave vai só no cabeçalho `Authorization`. Nenhuma
   chamada acontece sem o perfil ter ligado o Coach e aceitado o
   consentimento, e exames de saúde nunca entram no que é enviado
-  ([README.md](README.md), §21.5).
+  ([README.md](README.md), §21.5). O contexto do chat é conferido no main
+  por um esquema fechado (campos a mais são recusados), cada pergunta
+  guarda exatamente o que foi enviado, e a chamada pede `store: false`.
 - Navegação bloqueada (`will-navigate`) e abertura de janelas negada
   (`setWindowOpenHandler`). Links externos, quando existirem, abrem no
   navegador padrão somente após validação da URL.

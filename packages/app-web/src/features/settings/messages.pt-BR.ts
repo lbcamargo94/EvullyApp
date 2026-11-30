@@ -284,6 +284,7 @@ export const coachSettingsMessages = {
     network: 'Não foi possível falar com a OpenAI. Confira a internet e tente de novo.',
     provider_error: 'A OpenAI respondeu com um erro. Tente de novo mais tarde.',
     no_key: 'Salve uma chave antes de testar.',
+    no_model: 'Escolha um modelo em Configurações › Coach.',
   },
   genericError: 'Não foi possível salvar. Tente novamente.',
 } as const;

@@ -44,9 +44,19 @@ export class ExportProfile {
   }): Promise<ExportResult> {
     const full = await this.document(profileId);
     // Health exams leave the device only when asked (README §27) and the exam
-    // PDFs never do in a data export; the transfer keeps both (§24.2).
+    // PDFs never do in a data export; the transfer keeps both (§24.2). Coach
+    // conversations stay out of the data export too (§21.5).
     const health = includeHealth ? {} : { health_exams: [], health_exam_results: [] };
-    const document = { ...full, data: { ...full.data, ...health, health_documents: [] } };
+    const document = {
+      ...full,
+      data: {
+        ...full.data,
+        ...health,
+        health_documents: [],
+        coach_conversations: [],
+        coach_messages: [],
+      },
+    };
     const name = exportFileName(document.profile.name, this.deps.clock.today(), format);
     const saved =
       format === 'json'

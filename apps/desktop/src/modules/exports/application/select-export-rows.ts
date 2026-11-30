@@ -53,6 +53,7 @@ export function selectExportRows(all: ProfileTables): ProfileTables {
   const measurements = live(all.body_measurements);
   const templates = live(all.meal_templates);
   const exams = live(all.health_exams);
+  const conversations = live(all.coach_conversations);
 
   return {
     ...all,
@@ -94,6 +95,12 @@ export function selectExportRows(all: ProfileTables): ProfileTables {
     health_exams: exams,
     health_exam_results: withParent(live(all.health_exam_results), (r) => r.exam_id, idsOf(exams)),
     health_documents: withParent(live(all.health_documents), (d) => d.exam_id, idsOf(exams)),
+    coach_conversations: conversations,
+    coach_messages: withParent(
+      live(all.coach_messages),
+      (m) => m.conversation_id,
+      idsOf(conversations),
+    ),
   };
 }
 

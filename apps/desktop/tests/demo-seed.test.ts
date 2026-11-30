@@ -1,9 +1,18 @@
 import { ConflictError, evolutionSummary, parseLocalDate } from '@evully/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import { seedClock, seedCoach, seedDemo, seedHealthFiles } from '../seed/demo-seed';
+import type { IpcHandlers } from '../src/shared/ipc-channels';
 import { createTestApp, noDialogs, noExportFiles, noImportFiles, noTransferFiles } from './helpers';
 
 const today = parseLocalDate('2026-11-03');
+
+/** Days with a weighing in the context sent with the demo Coach question. */
+async function sentWeighings(handlers: IpcHandlers, profileId: string) {
+  const [talk] = await handlers['coach:conversations']({ profileId });
+  if (!talk) return 0;
+  const { messages } = await handlers['coach:conversation']({ profileId, conversationId: talk.id });
+  return messages[0]?.sent?.context.body?.weight?.current.days ?? 0;
+}
 
 describe('demo seed (npm run seed)', () => {
   let dispose: () => Promise<void> = async () => {};
@@ -45,7 +54,12 @@ describe('demo seed (npm run seed)', () => {
       model: 'gpt-demo-mini',
     });
     const usage = await handlers['coach:usage']({ profileId });
-    expect(usage.entries.map((e) => e.ok)).toEqual([true, false]);
+    expect(usage.entries.map((e) => [e.purpose, e.ok])).toEqual([
+      ['chat', true],
+      ['connection_test', true],
+      ['connection_test', false],
+    ]);
+    expect(await sentWeighings(handlers, profileId)).toBeGreaterThan(0);
     expect((await handlers['measurements:list']({ profileId })).length).toBe(9);
     expect((await handlers['nutrition:history']({ profileId })).length).toBeGreaterThan(100);
     expect((await handlers['cardio:overview']({ profileId })).target?.minutesPerWeek).toBe(150);

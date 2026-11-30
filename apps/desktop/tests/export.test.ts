@@ -121,6 +121,9 @@ describe('profile export (README §14.3)', () => {
     expect(doc.data.health_exam_results.length).toBeGreaterThan(demo.exams);
     // The exam PDF never leaves in a data export (README §24.2), only in a transfer.
     expect(doc.data.health_documents).toEqual([]);
+    // Coach conversations stay out of the data export (README §21.5).
+    expect(doc.data.coach_conversations).toEqual([]);
+    expect(doc.data.coach_messages).toEqual([]);
     await handlers['exports:create']({ profileId, format: 'csv', includeHealth: true });
     const health = parseCsv(must(must(saved.zip, 'zip')['health.csv'], 'health'));
     expect(health.header).toEqual([

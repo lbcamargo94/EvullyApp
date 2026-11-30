@@ -2,24 +2,12 @@ import {
   formatCm,
   formatKg,
   inPeriod,
-  isStepsHabit,
   localToday,
   parseLocalDate,
   periodStart,
   useActiveProject,
-  useCardioOverview,
   useCurrentProfile,
-  useHabitHistory,
-  useHabitHistories,
-  useHabits,
-  useMeasurementSummary,
-  useNutritionHistory,
-  useSleepLogs,
   useSleepTarget,
-  useWeightSummary,
-  useWorkoutPlans,
-  useWorkoutStats,
-  localDateOf,
   weeklyAverages,
   weeklyRates,
   STATS_PERIODS,
@@ -31,7 +19,6 @@ import type {
   NutritionHistory,
   SleepLogDto,
   WeightSummary,
-  WorkoutStats,
 } from '@evully/contracts';
 import { NativeSelect, ScreenHeader, SegmentedControl } from '@evully/ui';
 import { useState } from 'react';
@@ -39,8 +26,7 @@ import { formatDuration } from '../sleep/messages.pt-BR';
 import { CardioChart, StepsChart, WorkoutCharts } from './activity-charts';
 import { formatRate, formatWhole, statsMessages as m } from './messages.pt-BR';
 import { PeriodComparison } from './period-comparison';
-import type { RoutineData } from './routine-comparison';
-import type { TrainingData } from './training-comparison';
+import { useRoutineData, useStatsData } from './use-stats-data';
 import { StatChart, type From } from './stat-chart';
 
 const kg = formatKg;
@@ -76,84 +62,6 @@ export function StatsScreen() {
       <StatsCharts profileId={profileId} from={from} today={today} />
     </>
   );
-}
-
-function useBodyData(profileId: string) {
-  const { data: weight } = useWeightSummary(profileId);
-  const { data: measurements } = useMeasurementSummary(profileId);
-  return {
-    weighed: weight?.series.length ? weight : null,
-    measured: measurements?.items.filter((i) => i.series.length > 0) ?? [],
-    objective: weight?.objective ?? measurements?.objective ?? null,
-  };
-}
-
-function useActivityData(profileId: string) {
-  const { data: cardio } = useCardioOverview(profileId);
-  const { data: habits = [] } = useHabits(profileId);
-  const stepsHabit = habits.find(isStepsHabit);
-  const { data: steps = [] } = useHabitHistory(profileId, stepsHabit?.id ?? null);
-  return {
-    cardioSessions: cardio?.weeks.flatMap((w) => w.sessions) ?? [],
-    cardioTarget: cardio?.target?.minutesPerWeek ?? null,
-    stepsHabit,
-    steps,
-  };
-}
-
-/** What each module has recorded; every chart is built only from its own part. */
-function useStatsData(profileId: string) {
-  const { data: nutrition = [] } = useNutritionHistory(profileId);
-  const { data: nights = [] } = useSleepLogs(profileId);
-  const { data: workouts = [] } = useWorkoutStats(profileId);
-  return {
-    ...useBodyData(profileId),
-    ...useActivityData(profileId),
-    training: useTrainingData(profileId, workouts),
-    nutrition,
-    nights,
-    workouts,
-  };
-}
-
-/** The records "Comparar períodos" reads for nutrition, sleep, cardio, steps and habits. */
-function useRoutineData(profileId: string, data: ReturnType<typeof useStatsData>): RoutineData {
-  const { data: sleepTarget = null } = useSleepTarget(profileId);
-  const { data: habits = [] } = useHabits(profileId);
-  const others = habits.filter((h) => h.id !== data.stepsHabit?.id);
-  const histories = useHabitHistories(
-    profileId,
-    others.map((h) => h.id),
-  );
-  return {
-    weights: (data.weighed?.series ?? []).map((p) => ({ date: p.date, value: p.weightKg })),
-    nutrition: data.nutrition,
-    nights: data.nights.map((n) => ({ date: n.sleepDate, value: n.durationMinutes })),
-    sleepTargetMinutes: sleepTarget?.minutesPerNight ?? null,
-    cardio: data.cardioSessions.map((s) => ({
-      date: s.sessionDate,
-      minutes: s.durationMinutes,
-      distanceKm: s.distanceKm,
-    })),
-    cardioTargetMinutes: data.cardioTarget,
-    steps: data.steps,
-    stepsTarget: data.stepsHabit?.targetValue ?? null,
-    habits: others.map((h, i) => ({ ...h, history: histories[i] ?? [] })),
-  };
-}
-
-/** Finished workouts by local date, and the weekdays of the active plans since their creation. */
-function useTrainingData(profileId: string, workouts: WorkoutStats): TrainingData {
-  const { data: plans = [] } = useWorkoutPlans(profileId);
-  return {
-    sessions: workouts.map((w) => ({ date: localDateOf(w.startedAt), exercises: w.exercises })),
-    plans: plans
-      .filter((p) => p.status === 'active')
-      .map((p) => ({
-        weekdays: p.days.flatMap((d) => (d.weekday === null ? [] : [d.weekday])),
-        since: localDateOf(p.createdAt),
-      })),
-  };
 }
 
 /** A chart only for the modules with records; a hint when there is nothing at all. */

@@ -1,5 +1,11 @@
 import type { IpcHandlers } from '../../../shared/ipc-channels';
 import {
+  DeleteCoachConversation,
+  GetCoachConversation,
+  ListCoachConversations,
+  SendCoachMessage,
+} from '../application/chat-coach';
+import {
   GetCoachSettings,
   GetCoachUsage,
   RemoveCoachKey,
@@ -17,7 +23,11 @@ type CoachChannels =
   | 'coach:remove-key'
   | 'coach:set-model'
   | 'coach:test-connection'
-  | 'coach:usage';
+  | 'coach:usage'
+  | 'coach:send'
+  | 'coach:conversations'
+  | 'coach:conversation'
+  | 'coach:delete-conversation';
 
 export function coachIpcHandlers(deps: CoachDeps): Pick<IpcHandlers, CoachChannels> {
   return {
@@ -28,5 +38,9 @@ export function coachIpcHandlers(deps: CoachDeps): Pick<IpcHandlers, CoachChanne
     'coach:set-model': (input) => new SetCoachModel(deps).execute(input),
     'coach:test-connection': (input) => new TestCoachConnection(deps).execute(input),
     'coach:usage': (input) => new GetCoachUsage(deps).execute(input),
+    'coach:send': (input) => new SendCoachMessage(deps).execute(input),
+    'coach:conversations': (input) => new ListCoachConversations(deps).execute(input),
+    'coach:conversation': (input) => new GetCoachConversation(deps).execute(input),
+    'coach:delete-conversation': (input) => new DeleteCoachConversation(deps).execute(input),
   };
 }

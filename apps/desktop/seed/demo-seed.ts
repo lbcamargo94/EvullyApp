@@ -1,5 +1,6 @@
 import {
   addDaysToLocalDate,
+  buildCoachContext,
   isoWeekday,
   isStepsHabit,
   ConflictError,
@@ -610,6 +611,53 @@ async function coach(ctx: Context, today: LocalDate) {
   SEED_COACH.state.check = { ok: true, modelIds: ['gpt-demo', 'gpt-demo-mini'] };
   await handlers['coach:test-connection']({ profileId });
   await handlers['coach:set-model']({ profileId, model: 'gpt-demo-mini' });
+  await coachConversation(ctx, today);
+}
+
+/**
+ * One demo conversation, answered by the seed's fake provider, so the Coach
+ * screen and "ver o que foi enviado" have something to show. The context is
+ * the real one of the demo profile (body and sleep, last 30 days).
+ */
+async function coachConversation(ctx: Context, today: LocalDate) {
+  const { handlers, profileId } = ctx;
+  const weights = await handlers['weights:list']({ profileId });
+  const nights = await handlers['sleep:list']({ profileId });
+  const context = buildCoachContext(
+    {
+      objective: 'fat_loss',
+      weights: weights.map((w) => ({ date: w.measuredOn, value: w.weightKg })),
+      measurements: [],
+      sessions: [],
+      plans: [],
+      nutrition: [],
+      nights: nights.map((n) => ({ date: n.sleepDate, value: n.durationMinutes })),
+      sleepTargetMinutes: 480,
+      cardio: [],
+      cardioTargetMinutes: null,
+      steps: null,
+      stepsTarget: null,
+      habits: [],
+    },
+    ['body', 'sleep'],
+    30,
+    today,
+  );
+  ctx.clock.set(today, '12:40');
+  SEED_COACH.state.answer = {
+    ok: true,
+    text:
+      'Esta é uma resposta de demonstração, escrita pelo seed: o perfil demo não tem chave ' +
+      'e nada foi enviado à OpenAI. Abra "Ver o que foi enviado" para ver o contexto.',
+    inputTokens: 640,
+    outputTokens: 70,
+  };
+  await handlers['coach:send']({
+    profileId,
+    conversationId: null,
+    message: 'Como foi meu último mês?',
+    context,
+  });
 }
 
 /** Coach adapters of the seed: the key stays in memory and the provider never uses the network. */

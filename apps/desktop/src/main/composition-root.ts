@@ -35,6 +35,7 @@ import {
 } from '../modules/sleep/adapters/kysely-sleep-repository';
 import { sleepIpcHandlers } from '../modules/sleep/adapters/sleep-ipc-handlers';
 import { coachIpcHandlers } from '../modules/coach/adapters/coach-ipc-handlers';
+import { KyselyCoachConversationRepository } from '../modules/coach/adapters/kysely-coach-conversation-repository';
 import { KyselyCoachUsageRepository } from '../modules/coach/adapters/kysely-coach-usage-repository';
 import type { AIProvider, CoachSecretStore } from '../modules/coach/ports/coach-ports';
 import { healthIpcHandlers } from '../modules/health/adapters/health-ipc-handlers';
@@ -304,6 +305,7 @@ export function buildApp({
       secrets: coach.secrets,
       provider: coach.provider,
       usage: new KyselyCoachUsageRepository(db),
+      conversations: new KyselyCoachConversationRepository(db),
       clock,
       ids,
     }),

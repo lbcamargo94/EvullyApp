@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   ListChecks,
+  MessageSquareText,
   Moon,
   Ruler,
   Scale,
@@ -32,6 +33,8 @@ export const MODULES = [
   { key: 'health', to: '/app/health', label: m.health, icon: HeartPulse },
   { key: 'stats', to: '/app/stats', label: m.stats, icon: ChartLine },
   { key: 'signals', to: '/app/signals', label: m.signals, icon: Lightbulb },
+  // Only for profiles that turned the Coach on (README §21.5).
+  { key: 'coach', to: '/app/coach', label: m.coach, icon: MessageSquareText },
   { key: 'settings', to: '/app/settings', label: m.settings, icon: Settings },
 ] as const satisfies readonly { key: string; to: string; label: string; icon: LucideIcon }[];
 
