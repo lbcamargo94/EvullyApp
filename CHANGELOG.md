@@ -6,78 +6,44 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
-### 1.6.0-alpha.5
+## [1.6.0] - 2026-12-01
 
-- **Proposta de ajuste no plano de treino** na tela Coach: o app calcula
-  opções para cada exercício do plano (uma série a mais ou a menos, uma
-  faixa de repetições de uma lista fixa e a troca por outro exercício do
-  mesmo grupo na biblioteca) e o Coach escolhe até três mudanças e explica.
-  Cada mudança aparece como "antes → depois", com **Aceitar**, **Editar**
-  (escolher quais aplicar) e **Rejeitar**;
-- o perfil Demo ganha uma proposta de treino aguardando decisão.
-
-### 1.6.0-alpha.4
-
-- **Proposta de meta nutricional** na tela Coach: o app calcula as opções
-  a partir da sua meta atual (calorias de −300 a +300 kcal e proteína de
-  1,6, 2,0 ou 2,2 g por kg do peso médio) e o Coach escolhe uma e explica.
-  A proposta mostra a meta atual e a proposta lado a lado, com
-  **Aceitar**, **Editar** e **Rejeitar**; aceitar ou editar grava uma nova
-  meta a partir de hoje, com a origem "Evully Coach" no histórico;
-- o perfil Demo ganha uma proposta rejeitada e uma aceita.
-
-### 1.6.0-alpha.3
-
-- **Resumo da semana e do mês** na tela Coach, só quando pedido: os
-  últimos 7 ou 30 dias dos módulos marcados, comparados com o período
-  anterior, em "O que melhorou", "O que piorou" e "O que faltou
-  registrar". O resumo fica na lista de conversas com o selo "Resumo",
-  mostra o que foi enviado e aceita perguntas depois;
-- as janelas (como "Ver o que foi enviado") ficam dentro da altura da tela
-  e rolam por dentro;
-- **Evully Coach escondido** até o teste com uma chave real, que fica para
-  o fim do projeto: a aba Configurações › Coach, a tela e o item do menu
-  somem, e o app recusa ligar o Coach ou chamar a OpenAI. Fora do app
-  instalado, `EVULLY_COACH=1` mostra o Coach para o desenvolvimento;
-- o perfil Demo prepara o Coach (modelo, registro de uso, uma conversa e um resumo do mês) e
-  o deixa desligado.
-
-### 1.6.0-alpha.2
-
-Chat do Evully Coach com o contexto escolhido pela pessoa.
-
-- **tela Coach** no menu, só com o Coach ligado: conversas guardadas no
-  perfil, "Nova conversa" e apagar com confirmação;
-- em cada pergunta, a pessoa escolhe os módulos (peso e medidas, treinos,
-  nutrição, sono, cardio e passos, hábitos) e o período (7, 15, 30 ou 60
-  dias); vão só os números de "Comparar períodos", calculados no
-  computador, e exames de saúde nunca;
-- **"Ver o que foi enviado"** em cada pergunta mostra o contexto exato, as
-  instruções fixas e quantas mensagens anteriores foram junto;
-- a resposta mostra o modelo e os tokens; uma falha não guarda nada além
-  do registro de uso, e a pergunta continua no campo;
-- a transferência de perfil leva as conversas; a exportação de dados não;
-- o perfil de demonstração tem uma conversa respondida pelo seed, sem
-  chamar a OpenAI.
-
-### 1.6.0-alpha.1
-
-Início da V1.6, Evully Coach (experimental): configuração, sem conversa
-ainda.
+V1.6, Evully Coach (experimental): explicações e propostas de uma IA da
+OpenAI, com a chave de API da própria pessoa, sobre os números calculados no
+computador. **O Coach vem escondido nesta versão** e só será liberado depois
+do teste com uma chave real, que fica para o fim do projeto; fora do app
+instalado, `EVULLY_COACH=1` o mostra para o desenvolvimento.
 
 - **Configurações › Coach**, desligado em cada perfil e com o selo
-  "Experimental"; para ligar, a pessoa aceita um consentimento que diz o
-  que vai à OpenAI, que o uso é cobrado na conta dela e que exames de saúde
+  "Experimental"; para ligar, a pessoa aceita um consentimento que diz o que
+  vai à OpenAI, que o uso é cobrado na conta dela e que exames de saúde
   nunca são enviados;
-- **chave de API da OpenAI** por perfil, guardada protegida pelo Windows,
-  fora do banco: não vai para o backup nem para a transferência, e nunca
-  volta para a tela; "Remover chave" com confirmação;
-- **Testar conexão** confere a chave sem gastar tokens e lista os modelos
-  da conta para escolher;
+- **chave de API** por perfil, guardada protegida pelo Windows fora do
+  banco: não vai para o backup nem para a transferência, e nunca volta para
+  a tela; **Testar conexão** confere a chave sem gastar tokens e lista os
+  modelos da conta;
 - **registro de uso** com cada chamada (data, finalidade, resultado e
   tokens), sem o conteúdo, e o total dos últimos 30 dias;
-- o perfil de demonstração tem o Coach ligado, com dois testes de conexão
-  no registro e nenhuma chave.
+- **tela Coach** com conversas guardadas no perfil: em cada pergunta, a
+  pessoa escolhe os módulos e o período (7, 15, 30 ou 60 dias); vão só os
+  números de "Comparar períodos", e **"Ver o que foi enviado"** mostra o
+  contexto exato e as instruções fixas;
+- **Resumo da semana e do mês**, só quando pedido, em "O que melhorou", "O
+  que piorou" e "O que faltou registrar";
+- **propostas de meta nutricional** e **de ajuste no plano de treino**: o
+  app calcula as opções (calorias e proteína; séries, faixa de repetições e
+  troca por exercício do mesmo grupo) e a IA só escolhe e explica; nada muda
+  sem **Aceitar**, **Editar** ou **Rejeitar**, e aceitar usa o fluxo normal
+  (a meta ganha a origem "Evully Coach" no histórico);
+- **dados:** tabelas `ai_usage_logs`, `coach_conversations`,
+  `coach_messages` e `coach_proposals` (migrations 0025 a 0028); a
+  transferência de perfil leva conversas e propostas, a exportação de dados
+  não;
+- as janelas ficam dentro da altura da tela e rolam por dentro;
+- o perfil Demo prepara o Coach (modelo, registro de uso, uma conversa, um
+  resumo e propostas respondidas pelo seed, sem chamar a OpenAI) e o deixa
+  desligado;
+- react-router 7.18.7 (correções de segurança).
 
 ## [1.5.0] - 2026-11-27
 
