@@ -16,6 +16,11 @@ import {
   TestCoachConnection,
   type CoachDeps,
 } from '../application/manage-coach';
+import {
+  DecideCoachProposal,
+  ListCoachProposals,
+  RequestCoachProposal,
+} from '../application/propose-coach';
 
 type CoachChannels =
   | 'coach:settings'
@@ -29,7 +34,10 @@ type CoachChannels =
   | 'coach:conversations'
   | 'coach:conversation'
   | 'coach:delete-conversation'
-  | 'coach:summary';
+  | 'coach:summary'
+  | 'coach:propose-target'
+  | 'coach:proposals'
+  | 'coach:decide';
 
 export function coachIpcHandlers(deps: CoachDeps): Pick<IpcHandlers, CoachChannels> {
   return {
@@ -42,6 +50,9 @@ export function coachIpcHandlers(deps: CoachDeps): Pick<IpcHandlers, CoachChanne
     'coach:usage': (input) => new GetCoachUsage(deps).execute(input),
     'coach:send': (input) => new SendCoachMessage(deps).execute(input),
     'coach:summary': (input) => new RequestCoachSummary(deps).execute(input),
+    'coach:propose-target': (input) => new RequestCoachProposal(deps).execute(input),
+    'coach:proposals': (input) => new ListCoachProposals(deps).execute(input),
+    'coach:decide': (input) => new DecideCoachProposal(deps).execute(input),
     'coach:conversations': (input) => new ListCoachConversations(deps).execute(input),
     'coach:conversation': (input) => new GetCoachConversation(deps).execute(input),
     'coach:delete-conversation': (input) => new DeleteCoachConversation(deps).execute(input),

@@ -1256,7 +1256,7 @@ carbohydrate_g   nulo
 fat_g            nulo
 water_ml         nulo
 reason           nulo
-source           manual | recommendation
+source           manual | recommendation | coach (§21.5)
 ```
 
 A meta vigente em uma data D é a de maior `effective_from` ≤ D. Mudar uma
@@ -2410,6 +2410,22 @@ Decidido em 27/11/2026:
   finalidade `summary` no registro de uso; "Ver o que foi enviado" e as
   perguntas depois do resumo funcionam como no chat. O main recusa um
   contexto que não cubra os dias do período.
+- **Propostas de meta nutricional (decidido em 01/12/2026):** "Propor meta
+  nutricional", numa conversa nova, com o módulo Nutrição marcado e uma
+  meta vigente (sem meta, não há proposta: o app nunca cria a primeira,
+  §9.6). Os números vêm do app, não da IA (§22): o app calcula as opções a
+  partir da meta vigente, calorias de −300 a +300 kcal em passos de 100
+  (além de manter) e proteína de 1,6, 2,0 ou 2,2 g por kg do peso médio do
+  contexto (além de manter). A IA só escolhe uma opção de cada, por id, numa
+  resposta estruturada e estrita (`coach.proposal@1`), e explica o motivo;
+  uma resposta fora do formato ou com uma opção que não existe não é
+  guardada. Carboidratos e gorduras ficam como estão. A proposta fica na
+  conversa (marcada como proposta) com a meta atual e a proposta lado a lado
+  e `Aceitar`, `Editar` ou `Rejeitar`, decidida uma vez só: aceitar ou
+  editar grava uma nova meta a partir de hoje pelo fluxo normal (§9.6), com
+  origem `coach` e o motivo; rejeitar não muda nada. Se a meta mudou depois
+  da proposta, "Aceitar" pede confirmação. As propostas ficam em
+  `coach_proposals`: a transferência as leva, a exportação de dados não.
 - **Custo:** o registro mostra só os tokens, sem valor em dinheiro, porque
   os preços da OpenAI mudam com frequência.
 - **Entregas:**
@@ -2418,9 +2434,12 @@ Decidido em 27/11/2026:
   - 1.6.0-alpha.2: chat com contexto por módulo e período (7, 15, 30 e
     60 dias);
   - 1.6.0-alpha.3: resumo semanal e mensal, só quando pedido;
-  - 1.6.0-alpha.4: propostas de meta nutricional e de treino com
-    `Aceitar`, `Editar` e `Rejeitar`, aplicadas pelos fluxos normais com
-    histórico;
+  - 1.6.0-alpha.4: propostas de meta nutricional com `Aceitar`, `Editar`
+    e `Rejeitar`, aplicadas pelo fluxo normal com histórico;
+  - 1.6.0-alpha.5: propostas de ajuste num plano de treino existente
+    (séries ±1, faixa de repetições entre opções fixas, trocar um exercício
+    por outro do mesmo grupo no catálogo), aplicadas pelo fluxo normal de
+    planos;
   - 1.6.0.
 
 ---
@@ -2435,7 +2454,8 @@ tendência de peso versus ingestão.
 Com histórico suficiente, o sistema pode estimar a resposta energética
 individual, sempre indicando que é estimativa.
 
-Mudanças de meta criam histórico:
+Mudanças de meta criam histórico (uma proposta aceita do Evully Coach
+grava a origem `coach` e o motivo, §21.5):
 
 ```text
 2400 kcal → 2300 kcal

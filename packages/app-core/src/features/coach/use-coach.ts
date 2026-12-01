@@ -1,4 +1,6 @@
 import type {
+  DecideCoachProposalInput,
+  RequestCoachProposalInput,
   CoachSendResult,
   CoachSettings,
   RequestCoachSummaryInput,
@@ -131,6 +133,43 @@ export function useRequestCoachSummary(profileId: string) {
   return useCoachAnswer(profileId, (input: Omit<RequestCoachSummaryInput, 'profileId'>) =>
     client.coach.summary({ ...input, profileId }),
   );
+}
+
+const proposalsKey = (profileId: string, conversationId: string) =>
+  ['coach-proposals', profileId, conversationId] as const;
+
+/** Asks for a nutrition target proposal (README §21.5); it starts a new conversation. */
+export function useRequestCoachProposal(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<RequestCoachProposalInput, 'profileId'>) =>
+    client.coach.proposeTarget({ ...input, profileId }),
+  );
+}
+
+/** The proposals of a conversation; only proposal conversations have any. */
+export function useCoachProposals(profileId: string, conversationId: string | null) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: proposalsKey(profileId, conversationId ?? ''),
+    queryFn: () => client.coach.proposals(profileId, conversationId ?? ''),
+    enabled: conversationId !== null,
+  });
+}
+
+/** Aceitar, Editar or Rejeitar; an accepted proposal changes the target in force. */
+export function useDecideCoachProposal(profileId: string, conversationId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Omit<DecideCoachProposalInput, 'profileId'>) =>
+      client.coach.decide({ ...input, profileId }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: proposalsKey(profileId, conversationId) }),
+        queryClient.invalidateQueries({ queryKey: ['nutrition-target', profileId] }),
+        queryClient.invalidateQueries({ queryKey: ['nutrition', profileId] }),
+      ]),
+  });
 }
 
 /** Soft delete, after the screen's confirmation. */

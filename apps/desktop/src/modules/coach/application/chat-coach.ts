@@ -4,6 +4,7 @@ import {
   type CoachConversation,
   type CoachConversationInput,
   type CoachConversationSummary,
+  type CoachError,
   type CoachMessage,
   type CoachPurpose,
   type CoachSendResult,
@@ -25,7 +26,12 @@ import {
   ValidationError,
 } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
-import type { CoachExchange, CoachMessageRecord } from '../ports/coach-ports';
+import type {
+  CoachChatRequest,
+  CoachChatResult,
+  CoachExchange,
+  CoachMessageRecord,
+} from '../ports/coach-ports';
 import { enabledProfile, type CoachDeps } from './manage-coach';
 
 const notFound = () => new NotFoundError('coach.conversation_not_found', 'Conversation not found');
@@ -61,32 +67,111 @@ async function conversationOf(
   return { ...found, messages: found.messages.map(toMessage) };
 }
 
-/** One call to the provider: a question, or the request of a summary. */
-interface CoachTurn {
+/** One call to the provider: a question, a summary or a proposal. */
+export interface CoachTurn {
   profileId: string;
   /** Null starts a new conversation. */
   conversationId: string | null;
+  /** What is saved and shown as the person's message. */
   question: string;
+  /** What goes to the provider after the context, when more than the question. */
+  request?: string;
   context: CoachContext;
-  purpose: Extract<CoachPurpose, 'chat' | 'summary'>;
+  purpose: Exclude<CoachPurpose, 'connection_test'>;
   instructions: string;
   promptVersion: string;
   newConversation: NonNullable<CoachExchange['newConversation']>;
+  /** Structured output asked of the provider. */
+  format?: CoachChatRequest['format'];
+  /** Turns the answer into the text saved; null when it is not as asked. */
+  interpret?: (text: string) => string | null;
+  /** Runs after the exchange is saved, with the answer's message id. */
+  onSaved?: (conversationId: string, answerId: string) => Promise<void>;
+}
+
+/** The answer as it will be saved, or why nothing is saved. */
+type Outcome =
+  { saved: string; text: CoachChatResult & { ok: true } } | { saved: null; error: CoachError };
+
+function outcomeOf(answer: CoachChatResult, turn: CoachTurn): Outcome {
+  if (!answer.ok) return { saved: null, error: answer.error };
+  const saved = turn.interpret ? turn.interpret(answer.text) : answer.text;
+  return saved === null ? { saved: null, error: 'provider_error' } : { saved, text: answer };
+}
+
+/** Every call enters the usage log, failed or not (README §21.4). */
+async function recordUsage(
+  deps: CoachDeps,
+  turn: CoachTurn,
+  model: string,
+  answer: CoachChatResult,
+  outcome: Outcome,
+  at: string,
+) {
+  await deps.usage.insert({
+    id: deps.ids.next(),
+    profileId: turn.profileId,
+    provider: deps.provider.id,
+    model,
+    purpose: turn.purpose,
+    promptVersion: turn.promptVersion,
+    inputTokens: answer.ok ? answer.inputTokens : null,
+    outputTokens: answer.ok ? answer.outputTokens : null,
+    ok: outcome.saved !== null,
+    error: outcome.saved === null ? outcome.error : null,
+    createdAt: at,
+  });
+}
+
+/** The question with exactly what was sent, and the answer, written together. */
+function exchangeMessages(
+  turn: CoachTurn,
+  ids: { question: string; answer: string },
+  sent: { contextJson: string; earlierMessages: number; askedAt: string },
+  answer: { content: string; model: string; result: CoachChatResult & { ok: true }; at: string },
+): CoachExchange['messages'] {
+  return [
+    {
+      id: ids.question,
+      role: 'user',
+      content: turn.question,
+      promptVersion: turn.promptVersion,
+      contextJson: sent.contextJson,
+      earlierMessages: sent.earlierMessages,
+      model: null,
+      inputTokens: null,
+      outputTokens: null,
+      createdAt: sent.askedAt,
+    },
+    {
+      id: ids.answer,
+      role: 'assistant',
+      content: answer.content,
+      promptVersion: null,
+      contextJson: null,
+      earlierMessages: null,
+      model: answer.model,
+      inputTokens: answer.result.inputTokens,
+      outputTokens: answer.result.outputTokens,
+      createdAt: answer.at,
+    },
+  ];
 }
 
 /**
- * The shared path of the chat and the summaries (README §21.5). The context
- * is checked again against the strict schema, so nothing outside it (an exam,
- * a note) can leave. Only a successful answer is saved, with the question and
- * exactly what was sent; every call, failed or not, enters the usage log.
+ * The shared path of the chat, the summaries and the proposals (README
+ * §21.5). The context is checked again against the strict schema, so nothing
+ * outside it (an exam, a note) can leave. Only a successful answer is saved,
+ * with the question and exactly what was sent.
  */
-async function exchange(deps: CoachDeps, turn: CoachTurn): Promise<CoachSendResult> {
+export async function exchange(deps: CoachDeps, turn: CoachTurn): Promise<CoachSendResult> {
   const current = await enabledProfile(deps, turn.profileId);
   const context = coachContextSchema.parse(turn.context);
   const earlier = turn.conversationId
     ? (await conversationOf(deps, turn.profileId, turn.conversationId)).messages
     : [];
-  if (!current.model) return { ok: false, error: 'no_model' };
+  const model = current.model;
+  if (!model) return { ok: false, error: 'no_model' };
   const apiKey = await deps.secrets.read(turn.profileId);
   if (!apiKey) return { ok: false, error: 'no_key' };
 
@@ -95,61 +180,33 @@ async function exchange(deps: CoachDeps, turn: CoachTurn): Promise<CoachSendResu
   const askedAt = deps.clock.nowIso();
   const answer = await deps.provider.chat({
     apiKey,
-    model: current.model,
+    model,
     instructions: turn.instructions,
     messages: [
       ...history.map((m) => ({ role: m.role, content: m.content })),
-      { role: 'user', content: coachUserMessage(contextJson, turn.question) },
+      { role: 'user', content: coachUserMessage(contextJson, turn.request ?? turn.question) },
     ],
+    ...(turn.format ? { format: turn.format } : {}),
   });
   const answeredAt = deps.clock.nowIso();
-  await deps.usage.insert({
-    id: deps.ids.next(),
-    profileId: turn.profileId,
-    provider: current.provider,
-    model: current.model,
-    purpose: turn.purpose,
-    promptVersion: turn.promptVersion,
-    inputTokens: answer.ok ? answer.inputTokens : null,
-    outputTokens: answer.ok ? answer.outputTokens : null,
-    ok: answer.ok,
-    error: answer.ok ? null : answer.error,
-    createdAt: answeredAt,
-  });
-  if (!answer.ok) return { ok: false, error: answer.error };
+  const outcome = outcomeOf(answer, turn);
+  await recordUsage(deps, turn, model, answer, outcome, answeredAt);
+  if (outcome.saved === null) return { ok: false, error: outcome.error };
 
   const conversationId = turn.conversationId ?? deps.ids.next();
+  const ids = { question: deps.ids.next(), answer: deps.ids.next() };
   await deps.conversations.append(turn.profileId, {
     conversationId,
     newConversation: turn.conversationId ? null : turn.newConversation,
     at: answeredAt,
-    messages: [
-      {
-        id: deps.ids.next(),
-        role: 'user',
-        content: turn.question,
-        promptVersion: turn.promptVersion,
-        contextJson,
-        earlierMessages: history.length,
-        model: null,
-        inputTokens: null,
-        outputTokens: null,
-        createdAt: askedAt,
-      },
-      {
-        id: deps.ids.next(),
-        role: 'assistant',
-        content: answer.text,
-        promptVersion: null,
-        contextJson: null,
-        earlierMessages: null,
-        model: current.model,
-        inputTokens: answer.inputTokens,
-        outputTokens: answer.outputTokens,
-        createdAt: answeredAt,
-      },
-    ],
+    messages: exchangeMessages(
+      turn,
+      ids,
+      { contextJson, earlierMessages: history.length, askedAt },
+      { content: outcome.saved, model, result: outcome.text, at: answeredAt },
+    ),
   });
+  await turn.onSaved?.(conversationId, ids.answer);
   return { ok: true, conversation: await conversationOf(deps, turn.profileId, conversationId) };
 }
 

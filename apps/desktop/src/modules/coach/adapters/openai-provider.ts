@@ -91,6 +91,9 @@ export class OpenAIProvider implements AIProvider {
           input: request.messages,
           store: false,
           max_output_tokens: MAX_OUTPUT_TOKENS,
+          ...(request.format
+            ? { text: { format: { type: 'json_schema', strict: true, ...request.format } } }
+            : {}),
         }),
         signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
       });

@@ -50,7 +50,7 @@ describe('backup', () => {
       appVersion: '0.0.0-test',
       kind: 'pre-migration',
       createdAt: '2026-10-14T10:00:00.000Z',
-      schemaVersion: '0027_coach_conversation_kind',
+      schemaVersion: '0028_coach_proposals',
       sha256: createHash('sha256').update(db).digest('hex'),
     });
 

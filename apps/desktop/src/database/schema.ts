@@ -165,7 +165,7 @@ export interface NutritionTargetsTable {
   fat_g: number | null;
   water_ml: number | null;
   reason: string | null;
-  source: 'manual' | 'recommendation';
+  source: 'manual' | 'recommendation' | 'coach';
   created_at: string;
 }
 
@@ -467,12 +467,31 @@ export interface AiUsageLogsTable {
   deleted_at: string | null;
 }
 
+/** A Coach proposal and its decision (README §21.5); JSON columns are checked by zod. */
+export interface CoachProposalsTable {
+  id: string;
+  profile_id: string;
+  conversation_id: string;
+  message_id: string;
+  kind: 'nutrition_target';
+  prompt_version: string;
+  base_target_id: string;
+  base_json: string;
+  options_json: string;
+  proposed_json: string;
+  status: 'open' | 'accepted' | 'edited' | 'rejected';
+  applied_json: string | null;
+  target_id: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
 export interface CoachConversationsTable {
   id: string;
   profile_id: string;
   /** The first question, shortened, or the summary's name and days. */
   title: string;
-  kind: 'chat' | 'summary';
+  kind: 'chat' | 'summary' | 'proposal';
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -612,4 +631,5 @@ export interface DatabaseSchema {
   ai_usage_logs: AiUsageLogsTable;
   coach_conversations: CoachConversationsTable;
   coach_messages: CoachMessagesTable;
+  coach_proposals: CoachProposalsTable;
 }

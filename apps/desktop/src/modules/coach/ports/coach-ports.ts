@@ -1,10 +1,14 @@
 import type {
   CoachConversation,
+  CoachConversationKind,
   CoachConversationSummary,
   CoachError,
   CoachProvider,
+  CoachProposalStatus,
   CoachPurpose,
+  CoachTargetValues,
 } from '@evully/contracts';
+import type { CoachTargetOptions } from '@evully/domain';
 
 /**
  * The profile's API key (README §21.3), encrypted by the operating system and
@@ -39,6 +43,8 @@ export interface CoachChatRequest {
   instructions: string;
   /** Earlier messages and the new one, oldest first. */
   messages: { role: 'user' | 'assistant'; content: string }[];
+  /** A strict JSON Schema the answer must follow (structured output). */
+  format?: { name: string; schema: Record<string, unknown> };
 }
 
 export type CoachChatResult =
@@ -86,9 +92,43 @@ export interface CoachMessageRecord {
 export interface CoachExchange {
   conversationId: string;
   /** Set when the exchange starts the conversation. */
-  newConversation: { title: string; kind: 'chat' | 'summary' } | null;
+  newConversation: { title: string; kind: CoachConversationKind } | null;
   at: string;
   messages: [CoachMessageRecord, CoachMessageRecord];
+}
+
+/** A nutrition target proposal and its decision (README §21.5). */
+export interface CoachProposalRecord {
+  id: string;
+  profileId: string;
+  conversationId: string;
+  messageId: string;
+  promptVersion: string;
+  baseTargetId: string;
+  base: CoachTargetValues;
+  options: CoachTargetOptions;
+  proposed: CoachTargetValues;
+  status: CoachProposalStatus;
+  applied: CoachTargetValues | null;
+  targetId: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface CoachProposalDecision {
+  status: Exclude<CoachProposalStatus, 'open'>;
+  applied: CoachTargetValues | null;
+  targetId: string | null;
+  decidedAt: string;
+}
+
+/** Proposals of one profile (README §6.1); a decision is written once. */
+export interface CoachProposalRepository {
+  insert(record: CoachProposalRecord): Promise<void>;
+  get(profileId: string, id: string): Promise<CoachProposalRecord | null>;
+  listByConversation(profileId: string, conversationId: string): Promise<CoachProposalRecord[]>;
+  /** Records the decision only while the proposal is open; false when it was not. */
+  decide(profileId: string, id: string, decision: CoachProposalDecision): Promise<boolean>;
 }
 
 /** Conversations of one profile (README §6.1); soft delete only. */

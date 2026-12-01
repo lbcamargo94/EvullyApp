@@ -9,6 +9,11 @@ import {
   coachInstructionsFor,
   coachSummaryQuestion,
   coachSummaryTitle,
+  COACH_PROPOSAL_INSTRUCTIONS,
+  coachProposalFormat,
+  coachProposalTitle,
+  coachTargetOptions,
+  pickCoachTarget,
   COACH_MAX_RECORDS,
   COACH_MODULES,
   openAiChatModels,
@@ -16,6 +21,54 @@ import {
   usageTotals,
   type CoachContextSources,
 } from '../src';
+
+describe('coach target proposals (README §21.5, §22)', () => {
+  it('offers fixed calorie steps and protein per kg of the average weight', () => {
+    const options = coachTargetOptions({ caloriesKcal: 2200, proteinG: 150 }, 81.4);
+    expect(options.calories).toEqual([
+      { id: 'minus_300', value: 1900 },
+      { id: 'minus_200', value: 2000 },
+      { id: 'minus_100', value: 2100 },
+      { id: 'keep', value: 2200 },
+      { id: 'plus_100', value: 2300 },
+      { id: 'plus_200', value: 2400 },
+      { id: 'plus_300', value: 2500 },
+    ]);
+    expect(options.protein).toEqual([
+      { id: 'keep', value: 150 },
+      { id: 'per_kg_1_6', value: 130 },
+      { id: 'per_kg_2_0', value: 163 },
+      { id: 'per_kg_2_2', value: 179 },
+    ]);
+  });
+
+  it('keeps only valid options: no weight means only "keep" for protein', () => {
+    const options = coachTargetOptions({ caloriesKcal: 250, proteinG: 0 }, null);
+    expect(options.calories.map((o) => o.value)).toEqual([50, 150, 250, 350, 450, 550]);
+    expect(options.protein).toEqual([{ id: 'keep', value: 0 }]);
+  });
+
+  it('turns the chosen ids into values and refuses anything else', () => {
+    const options = coachTargetOptions({ caloriesKcal: 2200, proteinG: 150 }, 80);
+    expect(pickCoachTarget(options, { calories: 'minus_200', protein: 'per_kg_2_0' })).toEqual({
+      caloriesKcal: 2000,
+      proteinG: 160,
+    });
+    expect(() => pickCoachTarget(options, { calories: 'minus_500', protein: 'keep' })).toThrow(
+      expect.objectContaining({ code: 'coach.proposal_option' }),
+    );
+  });
+
+  it('asks for a strict answer with only the offered ids', () => {
+    const options = coachTargetOptions({ caloriesKcal: 2200, proteinG: 150 }, null);
+    const format = coachProposalFormat(options);
+    expect(format.schema.additionalProperties).toBe(false);
+    expect(format.schema.properties.protein.enum).toEqual(['keep']);
+    expect(coachProposalTitle('2026-12-01')).toBe('Proposta de meta · 01/12');
+    expect(COACH_PROPOSAL_INSTRUCTIONS.startsWith(COACH_CHAT_INSTRUCTIONS)).toBe(true);
+    expect(coachInstructionsFor('coach.proposal@1')).toBe(COACH_PROPOSAL_INSTRUCTIONS);
+  });
+});
 
 describe('coach summaries (README §21.5)', () => {
   it('covers the last 7 or 30 days and names the days in the title', () => {

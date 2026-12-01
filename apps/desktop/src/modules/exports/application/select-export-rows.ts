@@ -101,6 +101,11 @@ export function selectExportRows(all: ProfileTables): ProfileTables {
       (m) => m.conversation_id,
       idsOf(conversations),
     ),
+    coach_proposals: withParent(
+      all.coach_proposals,
+      (p) => p.conversation_id,
+      idsOf(conversations),
+    ),
   };
 }
 

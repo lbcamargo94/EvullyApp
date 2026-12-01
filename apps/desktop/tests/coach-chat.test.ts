@@ -332,6 +332,21 @@ describe('OpenAI chat (README §21.3)', () => {
     });
   });
 
+  it('asks for a strict structured answer when the request has a format', async () => {
+    let body: unknown = null;
+    const provider = new OpenAIProvider(async (_url, init) => {
+      body = JSON.parse(String(init.body));
+      return reply(200, {
+        output: [{ type: 'message', content: [{ type: 'output_text', text: '{}' }] }],
+      })();
+    });
+    const schema = { type: 'object', properties: {}, additionalProperties: false };
+    await provider.chat({ ...request, format: { name: 'pick', schema } });
+    expect(body).toMatchObject({
+      text: { format: { type: 'json_schema', name: 'pick', strict: true, schema } },
+    });
+  });
+
   it('turns failures and empty answers into stable codes', async () => {
     expect(await new OpenAIProvider(reply(429, {})).chat(request)).toEqual({
       ok: false,

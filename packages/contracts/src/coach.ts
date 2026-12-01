@@ -251,7 +251,7 @@ export const requestCoachSummaryInputSchema = z.object({
   context: coachContextSchema,
 });
 
-export const coachConversationKindSchema = z.enum(['chat', 'summary']);
+export const coachConversationKindSchema = z.enum(['chat', 'summary', 'proposal']);
 
 export const coachConversationInputSchema = z.object({
   profileId: z.uuid(),
@@ -296,6 +296,73 @@ export const coachSendResultSchema = z.discriminatedUnion('ok', [
   z.object({ ok: z.literal(false), error: coachErrorSchema }),
 ]);
 
+// ------------------------------------------------- proposals (README §21.5, alpha.4)
+
+const wholeGrams = z.number().int().nonnegative().max(2000);
+
+/** A nutrition target as the proposal shows it; water stays as it is. */
+export const coachTargetValuesSchema = z.object({
+  caloriesKcal: z.number().int().positive().max(10_000),
+  proteinG: wholeGrams,
+  carbohydrateG: wholeGrams.nullable(),
+  fatG: wholeGrams.nullable(),
+});
+
+const targetOptionSchema = z.object({ id: z.string().max(40), value: z.number() });
+
+/** The options the app computed; the AI only picked one of each. */
+export const coachTargetOptionsSchema = z.object({
+  calories: z.array(targetOptionSchema).max(20),
+  protein: z.array(targetOptionSchema).max(20),
+});
+
+export const coachProposalStatusSchema = z.enum(['open', 'accepted', 'edited', 'rejected']);
+
+export const coachProposalSchema = z.object({
+  id: z.string(),
+  conversationId: z.string(),
+  /** The answer that carries the proposal. */
+  messageId: z.string(),
+  status: coachProposalStatusSchema,
+  /** The target in force when the proposal was made. */
+  base: coachTargetValuesSchema,
+  options: coachTargetOptionsSchema,
+  proposed: coachTargetValuesSchema,
+  /** What was saved when accepted or edited. */
+  applied: coachTargetValuesSchema.nullable(),
+  /** Open, but the target changed since it was made. */
+  stale: z.boolean(),
+  createdAt: z.string(),
+  decidedAt: z.string().nullable(),
+});
+
+/** The structured answer a proposal asks of the provider (README §21.5). */
+export const coachProposalAnswerSchema = z.object({
+  calories: z.string().max(40),
+  protein: z.string().max(40),
+  explanation: z.string().trim().min(1).max(3000),
+});
+
+export const requestCoachProposalInputSchema = z.object({
+  profileId: z.uuid(),
+  context: coachContextSchema,
+});
+
+export const decideCoachProposalInputSchema = z.object({
+  profileId: z.uuid(),
+  proposalId: z.uuid(),
+  decision: z.discriminatedUnion('action', [
+    z.object({ action: z.literal('accept') }),
+    z.object({ action: z.literal('edit'), values: coachTargetValuesSchema }),
+    z.object({ action: z.literal('reject') }),
+  ]),
+});
+
+export type CoachTargetValues = z.infer<typeof coachTargetValuesSchema>;
+export type CoachProposal = z.infer<typeof coachProposalSchema>;
+export type CoachProposalStatus = z.infer<typeof coachProposalStatusSchema>;
+export type RequestCoachProposalInput = z.infer<typeof requestCoachProposalInputSchema>;
+export type DecideCoachProposalInput = z.infer<typeof decideCoachProposalInputSchema>;
 export type CoachModule = z.infer<typeof coachModuleSchema>;
 export type CoachContext = z.infer<typeof coachContextSchema>;
 export type SendCoachMessageInput = z.infer<typeof sendCoachMessageInputSchema>;

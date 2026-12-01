@@ -45,8 +45,8 @@ export class KyselyNutritionTargetRepository implements NutritionTargetRepositor
         carbohydrate_g: t.carbohydrateG,
         fat_g: t.fatG,
         water_ml: t.waterMl,
-        reason: null,
-        source: 'manual',
+        reason: t.reason ?? null,
+        source: t.source ?? 'manual',
         created_at: t.createdAt,
       })
       .execute();
