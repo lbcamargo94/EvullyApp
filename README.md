@@ -230,7 +230,7 @@ Este é o **único** roadmap do projeto.
 | **V1.3** ✓ 1.3.0 (24/11/2026) | Recommendation Engine determinístico: sinais com regra e versão, tela Sinais e decisão do usuário (§20.2) |
 | **V1.4** ✓ 1.4.0 (25/11/2026) | Notificações locais / Evully Reminders: lembretes por perfil, horário silencioso e bandeja (§25) |
 | **V1.5** ✓ 1.5.0 (27/11/2026) | Evully Health: exames manuais com a faixa do laboratório, marcadores, comparação e PDF do laudo (§24) |
-| V1.6 | Evully Coach AI opcional (desenvolvimento/testes) |
+| **V1.6** ✓ 1.6.0 (01/12/2026) | Evully Coach AI opcional: chat com contexto escolhido, resumos e propostas de meta e de treino; escondido até o teste com chave real (§21.5) |
 | V2.0 | API NestJS + PostgreSQL + conta e login (e-mail, Google, Apple) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
 | V2.1 | App Android (React Native com Expo) na Google Play: dados locais com sincronização |
 | V2.2 | App iPhone na App Store (o mesmo app) |
@@ -2461,7 +2461,7 @@ Decidido em 27/11/2026:
     (séries ±1, faixa de repetições entre opções fixas, trocar um exercício
     por outro do mesmo grupo no catálogo), aplicadas pelo fluxo normal de
     planos;
-  - 1.6.0.
+  - 1.6.0 (lançado em 01/12/2026, com o Coach escondido).
 
 ---
 
