@@ -88,7 +88,7 @@ const decidedLabels: Record<Exclude<CoachProposalStatus, 'open'>, string> = {
 };
 
 export const proposalMessages = {
-  title: 'Propostas',
+  title: 'Meta nutricional',
   hint: 'O app calcula algumas opções a partir da sua meta atual e o Coach escolhe uma e explica. Nada muda sem você aceitar.',
   needsTarget: 'Defina uma meta em Configurações › Nutrição para pedir uma proposta.',
   needsNutrition: 'Marque Nutrição abaixo para pedir uma proposta de meta.',
@@ -133,4 +133,31 @@ export const proposalMessages = {
   invalid: 'Confira os valores: calorias e proteína são obrigatórias, em números inteiros.',
   decideErrorTitle: 'A decisão não foi salva',
   decideError: 'Algo deu errado. Tente de novo.',
+};
+
+const repsText = (min: number | null, max: number | null) =>
+  min === null ? '' : min === max ? ` × ${min}` : ` × ${min}–${max}`;
+
+export const workoutProposalMessages = {
+  title: 'Plano de treino',
+  hint: 'O app calcula opções para cada exercício do plano (séries, faixa de repetições e troca por outro do mesmo grupo) e o Coach escolhe até três mudanças. Nada muda sem você aceitar.',
+  plan: 'Plano',
+  needsPlan: 'Crie um plano com exercícios em Treinos para pedir uma proposta.',
+  needsTraining: 'Marque Treinos abaixo para pedir uma proposta de treino.',
+  proposeWorkout: 'Propor ajuste de treino',
+  errorTitle: 'A proposta não foi pedida',
+  unexpected: 'Algo deu errado. Tente pedir a proposta de novo.',
+  cardTitle: (plan: string) => `Proposta para o plano ${plan}`,
+  state: (s: { exercise: string; sets: number; minReps: number | null; maxReps: number | null }) =>
+    `${s.exercise} · ${s.sets} ${s.sets === 1 ? 'série' : 'séries'}${repsText(s.minReps, s.maxReps)}`,
+  changeLabel: (day: string, exercise: string) => `${day}: ${exercise}`,
+  notApplied: 'Não aplicada: o exercício saiu do plano ou da biblioteca.',
+  stale:
+    'O plano mudou depois desta proposta. As mudanças em exercícios que saíram do plano são puladas.',
+  staleTitle: 'Aceitar uma proposta antiga?',
+  staleBody:
+    'O plano mudou depois desta proposta. Aceitar aplica as mudanças aos exercícios que ainda estão no plano, com os valores da proposta.',
+  editHint: 'Desmarque as mudanças que você não quer aplicar.',
+  keepOne: 'Marque pelo menos uma mudança.',
+  saveEdited: 'Aplicar as marcadas',
 };

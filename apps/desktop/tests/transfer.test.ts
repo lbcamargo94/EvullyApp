@@ -167,7 +167,13 @@ describe('profile transfer between computers (README §14.4)', () => {
     expect(exam?.document?.fileName).toBe('laudo-exemplo.pdf');
     // Coach conversations travel with the transfer (README §21.5); the key does not.
     const talks = await handlers['coach:conversations']({ profileId: demo.profileId });
-    expect(talks.map((t) => t.kind)).toEqual(['proposal', 'proposal', 'summary', 'chat']);
+    expect(talks.map((t) => t.kind)).toEqual([
+      'proposal',
+      'proposal',
+      'proposal',
+      'summary',
+      'chat',
+    ]);
     // Proposals and their decisions travel too.
     const decisions = async (h: typeof handlers) =>
       (
@@ -181,6 +187,11 @@ describe('profile transfer between computers (README §14.4)', () => {
         .map((p) => p.status);
     expect(await decisions(handlers)).toEqual(['accepted', 'rejected']);
     expect(await decisions(source.handlers)).toEqual(['accepted', 'rejected']);
+    const [workout] = await handlers['coach:workout-proposals']({
+      profileId: demo.profileId,
+      conversationId: talks[0]?.id ?? '',
+    });
+    expect(workout).toMatchObject({ status: 'open', stale: false });
     expect(
       await handlers['coach:conversation']({
         profileId: demo.profileId,

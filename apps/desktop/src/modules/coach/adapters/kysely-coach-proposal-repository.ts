@@ -59,6 +59,7 @@ export class KyselyCoachProposalRepository implements CoachProposalRepository {
       .selectAll()
       .where('profile_id', '=', profileId)
       .where('id', '=', id)
+      .where('kind', '=', 'nutrition_target')
       .executeTakeFirst();
     return row ? toRecord(row) : null;
   }
@@ -69,6 +70,7 @@ export class KyselyCoachProposalRepository implements CoachProposalRepository {
       .selectAll()
       .where('profile_id', '=', profileId)
       .where('conversation_id', '=', conversationId)
+      .where('kind', '=', 'nutrition_target')
       .orderBy('created_at')
       .orderBy('id')
       .execute();
@@ -86,6 +88,7 @@ export class KyselyCoachProposalRepository implements CoachProposalRepository {
       })
       .where('profile_id', '=', profileId)
       .where('id', '=', id)
+      .where('kind', '=', 'nutrition_target')
       .where('status', '=', 'open')
       .executeTakeFirst();
     return Number(result.numUpdatedRows) > 0;

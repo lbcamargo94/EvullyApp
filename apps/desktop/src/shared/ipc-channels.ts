@@ -74,6 +74,9 @@ import {
   coachProposalSchema,
   decideCoachProposalInputSchema,
   requestCoachProposalInputSchema,
+  requestCoachWorkoutProposalInputSchema,
+  decideCoachWorkoutProposalInputSchema,
+  coachWorkoutProposalSchema,
   coachUsageSchema,
   saveCoachKeyInputSchema,
   setCoachEnabledInputSchema,
@@ -370,6 +373,18 @@ export const ipcChannels = {
     output: z.array(coachProposalSchema),
   },
   'coach:decide': { input: decideCoachProposalInputSchema, output: coachProposalSchema },
+  'coach:propose-workout': {
+    input: requestCoachWorkoutProposalInputSchema,
+    output: coachSendResultSchema,
+  },
+  'coach:workout-proposals': {
+    input: coachConversationInputSchema,
+    output: z.array(coachWorkoutProposalSchema),
+  },
+  'coach:decide-workout': {
+    input: decideCoachWorkoutProposalInputSchema,
+    output: coachWorkoutProposalSchema,
+  },
   'coach:conversations': {
     input: profileScopedInputSchema,
     output: z.array(coachConversationSummarySchema),

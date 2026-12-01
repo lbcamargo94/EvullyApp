@@ -50,3 +50,4 @@ export * from './coach/usage';
 export * from './coach/context';
 export * from './coach/prompt';
 export * from './coach/proposals';
+export * from './coach/workout-proposals';

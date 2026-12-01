@@ -82,6 +82,13 @@ export interface WorkoutPlanRepository {
     prescription: Prescription,
     now: string,
   ): Promise<void>;
+  /** Swaps the exercise of a plan item; the prescription stays (README §21.5). */
+  replacePlanExercise(
+    profileId: string,
+    id: string,
+    exerciseId: string,
+    now: string,
+  ): Promise<void>;
   /** Soft delete of a day (with its exercises) or of one plan exercise. */
   removeDay(profileId: string, id: string, now: string): Promise<void>;
   removePlanExercise(profileId: string, id: string, now: string): Promise<void>;

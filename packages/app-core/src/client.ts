@@ -100,6 +100,9 @@ import type {
   RequestCoachProposalInput,
   DecideCoachProposalInput,
   CoachProposal,
+  RequestCoachWorkoutProposalInput,
+  DecideCoachWorkoutProposalInput,
+  CoachWorkoutProposal,
   CoachSettings,
   CoachUsage,
   UpdateHealthExamInput,
@@ -354,6 +357,10 @@ export interface EvullyClient {
     proposeTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
     proposals(profileId: string, conversationId: string): Promise<CoachProposal[]>;
     decide(input: DecideCoachProposalInput): Promise<CoachProposal>;
+    /** A workout plan proposal; the plan only changes when the person decides. */
+    proposeWorkout(input: RequestCoachWorkoutProposalInput): Promise<CoachSendResult>;
+    workoutProposals(profileId: string, conversationId: string): Promise<CoachWorkoutProposal[]>;
+    decideWorkout(input: DecideCoachWorkoutProposalInput): Promise<CoachWorkoutProposal>;
     conversations(profileId: string): Promise<CoachConversationSummary[]>;
     conversation(profileId: string, conversationId: string): Promise<CoachConversation>;
     deleteConversation(profileId: string, conversationId: string): Promise<null>;

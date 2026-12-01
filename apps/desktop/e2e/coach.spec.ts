@@ -64,6 +64,9 @@ test.describe('with the Coach shown', () => {
     // Without a nutrition target there is nothing to propose from (README §9.6).
     await expect(page.getByText('Defina uma meta em Configurações › Nutrição')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Propor meta nutricional' })).toBeDisabled();
+    // Without a plan with exercises there is nothing to adjust (alpha.5).
+    await expect(page.getByText('Crie um plano com exercícios em Treinos')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Propor ajuste de treino' })).toBeDisabled();
     await go(page, 'Configurações');
     await page.getByRole('tab', { name: 'Coach' }).click();
 

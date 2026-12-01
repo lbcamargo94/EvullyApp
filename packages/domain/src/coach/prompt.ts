@@ -42,7 +42,21 @@ export const COACH_PROPOSAL_INSTRUCTIONS = [
   'A pessoa decide: ela pode aceitar, editar ou rejeitar a proposta.',
 ].join('\n');
 
+/** Fixed instructions of the workout plan proposal (README §21.5, alpha.5). */
+export const COACH_WORKOUT_PROMPT_VERSION = 'coach.workout_proposal@1';
+
+export const COACH_WORKOUT_INSTRUCTIONS = [
+  ...COACH_RULES,
+  'Nesta mensagem a pessoa pediu ajustes no plano de treino dela.',
+  'Depois da pergunta vêm o plano, com cada exercício por "ref", e as opções calculadas pelo app para cada exercício: séries ("sets"), faixa de repetições ("reps") e troca por outro exercício do mesmo grupo muscular ("swaps").',
+  'Escolha no máximo três exercícios para mudar. Para cada um, informe "item" com a ref e, em "sets", "reps" e "swap", o id de uma opção daquele exercício, ou "keep" para manter. Não crie valores nem exercícios fora das opções.',
+  'Responda só com o JSON pedido: "changes" com as mudanças e "explanation" com o motivo em até seis frases, citando os números do contexto.',
+  'Se os dados não bastarem para mudar o plano, responda "changes" vazio e diga o que falta registrar.',
+  'A pessoa decide: ela pode aceitar, escolher quais mudanças aplicar ou rejeitar a proposta.',
+].join('\n');
+
 const INSTRUCTIONS: Record<string, string> = {
+  [COACH_WORKOUT_PROMPT_VERSION]: COACH_WORKOUT_INSTRUCTIONS,
   [COACH_CHAT_PROMPT_VERSION]: COACH_CHAT_INSTRUCTIONS,
   [COACH_SUMMARY_PROMPT_VERSION]: COACH_SUMMARY_INSTRUCTIONS,
   [COACH_PROPOSAL_PROMPT_VERSION]: COACH_PROPOSAL_INSTRUCTIONS,

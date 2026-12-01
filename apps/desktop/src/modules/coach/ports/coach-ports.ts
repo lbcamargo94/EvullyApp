@@ -7,8 +7,9 @@ import type {
   CoachProposalStatus,
   CoachPurpose,
   CoachTargetValues,
+  CoachWorkoutChange,
 } from '@evully/contracts';
-import type { CoachTargetOptions } from '@evully/domain';
+import type { CoachItemOptions, CoachPlanSnapshot, CoachTargetOptions } from '@evully/domain';
 
 /**
  * The profile's API key (README §21.3), encrypted by the operating system and
@@ -129,6 +130,41 @@ export interface CoachProposalRepository {
   listByConversation(profileId: string, conversationId: string): Promise<CoachProposalRecord[]>;
   /** Records the decision only while the proposal is open; false when it was not. */
   decide(profileId: string, id: string, decision: CoachProposalDecision): Promise<boolean>;
+}
+
+/** A workout plan proposal (README §21.5, alpha.5); the plan id is its base. */
+export interface CoachWorkoutProposalRecord {
+  id: string;
+  profileId: string;
+  conversationId: string;
+  messageId: string;
+  promptVersion: string;
+  planId: string;
+  base: CoachPlanSnapshot;
+  options: CoachItemOptions[];
+  proposed: CoachWorkoutChange[];
+  status: CoachProposalStatus;
+  applied: CoachWorkoutChange[] | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface CoachWorkoutDecision {
+  status: Exclude<CoachProposalStatus, 'open'>;
+  applied: CoachWorkoutChange[] | null;
+  decidedAt: string;
+}
+
+/** Workout proposals of one profile (README §6.1); a decision is written once. */
+export interface CoachWorkoutProposalRepository {
+  insert(record: CoachWorkoutProposalRecord): Promise<void>;
+  get(profileId: string, id: string): Promise<CoachWorkoutProposalRecord | null>;
+  listByConversation(
+    profileId: string,
+    conversationId: string,
+  ): Promise<CoachWorkoutProposalRecord[]>;
+  /** Records the decision only while the proposal is open; false when it was not. */
+  decide(profileId: string, id: string, decision: CoachWorkoutDecision): Promise<boolean>;
 }
 
 /** Conversations of one profile (README §6.1); soft delete only. */

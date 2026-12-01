@@ -6,6 +6,16 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.6.0-alpha.5
+
+- **Proposta de ajuste no plano de treino** na tela Coach: o app calcula
+  opções para cada exercício do plano (uma série a mais ou a menos, uma
+  faixa de repetições de uma lista fixa e a troca por outro exercício do
+  mesmo grupo na biblioteca) e o Coach escolhe até três mudanças e explica.
+  Cada mudança aparece como "antes → depois", com **Aceitar**, **Editar**
+  (escolher quais aplicar) e **Rejeitar**;
+- o perfil Demo ganha uma proposta de treino aguardando decisão.
+
 ### 1.6.0-alpha.4
 
 - **Proposta de meta nutricional** na tela Coach: o app calcula as opções

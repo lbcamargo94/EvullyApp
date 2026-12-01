@@ -672,6 +672,37 @@ async function coachConversation(ctx: Context, today: LocalDate) {
   };
   await handlers['coach:summary']({ profileId, period: 'month', context });
   await coachProposals(ctx, today, buildCoachContext(sources, ['body', 'nutrition'], 30, today));
+  await coachWorkoutProposal(
+    ctx,
+    today,
+    buildCoachContext(sources, ['body', 'training'], 30, today),
+  );
+}
+
+/**
+ * One workout plan proposal (alpha.5), left open so the card shows its
+ * buttons: one more set on the first exercise of the first active plan. The
+ * plan itself does not change.
+ */
+async function coachWorkoutProposal(ctx: Context, today: LocalDate, context: CoachContextDraft) {
+  const { handlers, profileId } = ctx;
+  const plans = await handlers['workout-plans:list']({ profileId });
+  const plan = plans.find((p) => p.status === 'active' && p.days.some((d) => d.exercises.length));
+  if (!plan) throw new Error('The demo profile has no active plan');
+  ctx.clock.set(today, '13:05');
+  SEED_COACH.state.answer = {
+    ok: true,
+    text: JSON.stringify({
+      changes: [{ item: 'e1', sets: 'plus_1', reps: 'keep', swap: 'keep' }],
+      explanation:
+        'Proposta de demonstração, escrita pelo seed: uma série a mais no primeiro exercício. ' +
+        'Nada foi enviado à OpenAI.',
+    }),
+    inputTokens: 1100,
+    outputTokens: 80,
+  };
+  const result = await handlers['coach:propose-workout']({ profileId, planId: plan.id, context });
+  if (!result.ok) throw new Error('The demo workout proposal was not saved');
 }
 
 /**

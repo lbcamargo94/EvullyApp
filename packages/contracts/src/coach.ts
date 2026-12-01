@@ -358,6 +358,120 @@ export const decideCoachProposalInputSchema = z.object({
   ]),
 });
 
+// ------------------------------------- workout plan proposals (README §21.5, alpha.5)
+
+const shortId = z.string().max(40);
+const repsValue = z.number().int().min(1).max(100);
+
+/** One plan exercise before or after a change. */
+export const coachPlanItemStateSchema = z.object({
+  exerciseId: z.string(),
+  exercise: z.string(),
+  sets: z.number().int().min(1).max(20),
+  minReps: repsValue.nullable(),
+  maxReps: repsValue.nullable(),
+});
+
+export const coachWorkoutChangeSchema = z.object({
+  planExerciseId: z.string(),
+  ref: shortId,
+  day: z.string(),
+  before: coachPlanItemStateSchema,
+  after: coachPlanItemStateSchema,
+});
+
+/** The options the app computed for each exercise; the AI only picked. */
+export const coachItemOptionsSchema = z.object({
+  ref: shortId,
+  sets: z.array(z.object({ id: shortId, sets: z.number().int() })).max(3),
+  reps: z
+    .array(z.object({ id: shortId, minReps: z.number().int(), maxReps: z.number().int() }))
+    .max(10),
+  swaps: z.array(z.object({ id: shortId, exerciseId: z.string(), exercise: z.string() })).max(10),
+});
+
+const prescriptionStateSchema = z.object({
+  sets: z.number().int(),
+  targetType: z.enum(['reps', 'seconds']),
+  minReps: z.number().int().nullable(),
+  maxReps: z.number().int().nullable(),
+  minSeconds: z.number().int().nullable(),
+  maxSeconds: z.number().int().nullable(),
+  perSide: z.boolean(),
+  minRir: z.number().int().nullable(),
+  maxRir: z.number().int().nullable(),
+  minRestSeconds: z.number().int().nullable(),
+  maxRestSeconds: z.number().int().nullable(),
+  notes: z.string().nullable(),
+});
+
+/** The plan as it was when the proposal was made (kept locally only). */
+export const coachPlanSnapshotSchema = z.object({
+  planId: z.string(),
+  planName: z.string(),
+  items: z.array(
+    z.object({
+      ref: shortId,
+      planExerciseId: z.string(),
+      dayId: z.string(),
+      day: z.string(),
+      exerciseId: z.string(),
+      exercise: z.string(),
+      muscleGroup: z.string(),
+      prescription: prescriptionStateSchema,
+    }),
+  ),
+});
+
+export const coachWorkoutProposalSchema = z.object({
+  id: z.string(),
+  conversationId: z.string(),
+  messageId: z.string(),
+  status: coachProposalStatusSchema,
+  planName: z.string(),
+  /** The changes the Coach chose, in plan order. */
+  proposed: z.array(coachWorkoutChangeSchema),
+  /** The changes that were applied when accepted or edited. */
+  applied: z.array(coachWorkoutChangeSchema).nullable(),
+  /** Open, but an exercise it changes was changed or removed since. */
+  stale: z.boolean(),
+  createdAt: z.string(),
+  decidedAt: z.string().nullable(),
+});
+
+/** The structured answer a workout proposal asks of the provider. */
+export const coachWorkoutAnswerSchema = z.object({
+  changes: z
+    .array(z.object({ item: shortId, sets: shortId, reps: shortId, swap: shortId }))
+    .max(10),
+  explanation: z.string().trim().min(1).max(3000),
+});
+
+export const requestCoachWorkoutProposalInputSchema = z.object({
+  profileId: z.uuid(),
+  planId: z.uuid(),
+  context: coachContextSchema,
+});
+
+export const decideCoachWorkoutProposalInputSchema = z.object({
+  profileId: z.uuid(),
+  proposalId: z.uuid(),
+  decision: z.discriminatedUnion('action', [
+    z.object({ action: z.literal('accept') }),
+    /** "Editar": only the changes kept, by plan exercise id. */
+    z.object({ action: z.literal('edit'), keep: z.array(z.uuid()).min(1).max(10) }),
+    z.object({ action: z.literal('reject') }),
+  ]),
+});
+
+export type CoachPlanItemState = z.infer<typeof coachPlanItemStateSchema>;
+export type CoachWorkoutChange = z.infer<typeof coachWorkoutChangeSchema>;
+export type CoachWorkoutProposal = z.infer<typeof coachWorkoutProposalSchema>;
+export type RequestCoachWorkoutProposalInput = z.infer<
+  typeof requestCoachWorkoutProposalInputSchema
+>;
+export type DecideCoachWorkoutProposalInput = z.infer<typeof decideCoachWorkoutProposalInputSchema>;
+
 export type CoachTargetValues = z.infer<typeof coachTargetValuesSchema>;
 export type CoachProposal = z.infer<typeof coachProposalSchema>;
 export type CoachProposalStatus = z.infer<typeof coachProposalStatusSchema>;
