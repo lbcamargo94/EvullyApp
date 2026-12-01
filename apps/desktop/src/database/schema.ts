@@ -473,8 +473,9 @@ export interface CoachProposalsTable {
   profile_id: string;
   conversation_id: string;
   message_id: string;
-  kind: 'nutrition_target';
+  kind: 'nutrition_target' | 'workout_plan';
   prompt_version: string;
+  /** The record the proposal starts from: the nutrition target or the workout plan. */
   base_target_id: string;
   base_json: string;
   options_json: string;

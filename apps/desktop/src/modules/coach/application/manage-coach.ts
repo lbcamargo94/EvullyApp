@@ -12,6 +12,8 @@ import type { NutritionTargetRepository } from '../../nutrition/ports/targets-wa
 import type { ProfileRepository } from '../../profiles/ports/profile-repository';
 import type { SettingsRepository } from '../../settings/ports/settings-repository';
 import type { Clock, IdGenerator } from '../../shared/ports';
+import type { ExerciseRepository } from '../../workouts/ports/exercise-repository';
+import type { WorkoutPlanRepository } from '../../workouts/ports/workout-plan-repository';
 import type {
   AIProvider,
   CoachConversationRepository,
@@ -19,6 +21,7 @@ import type {
   CoachSecretStore,
   CoachUsageRecord,
   CoachUsageRepository,
+  CoachWorkoutProposalRepository,
 } from '../ports/coach-ports';
 
 export interface CoachDeps {
@@ -33,6 +36,10 @@ export interface CoachDeps {
   proposals: CoachProposalRepository;
   /** Read for the target in force; an accepted proposal adds one (README §9.6). */
   targets: NutritionTargetRepository;
+  workoutProposals: CoachWorkoutProposalRepository;
+  /** Read for the plan and the catalog; an accepted proposal changes the plan (README §10.2). */
+  plans: WorkoutPlanRepository;
+  exercises: ExerciseRepository;
   clock: Clock;
   ids: IdGenerator;
 }

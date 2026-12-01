@@ -1,6 +1,8 @@
 import type {
   DecideCoachProposalInput,
+  DecideCoachWorkoutProposalInput,
   RequestCoachProposalInput,
+  RequestCoachWorkoutProposalInput,
   CoachSendResult,
   CoachSettings,
   RequestCoachSummaryInput,
@@ -168,6 +170,42 @@ export function useDecideCoachProposal(profileId: string, conversationId: string
         queryClient.invalidateQueries({ queryKey: proposalsKey(profileId, conversationId) }),
         queryClient.invalidateQueries({ queryKey: ['nutrition-target', profileId] }),
         queryClient.invalidateQueries({ queryKey: ['nutrition', profileId] }),
+      ]),
+  });
+}
+
+const workoutProposalsKey = (profileId: string, conversationId: string) =>
+  ['coach-workout-proposals', profileId, conversationId] as const;
+
+/** A workout plan proposal (README §21.5, alpha.5); nothing changes yet. */
+export function useRequestCoachWorkoutProposal(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<RequestCoachWorkoutProposalInput, 'profileId'>) =>
+    client.coach.proposeWorkout({ ...input, profileId }),
+  );
+}
+
+/** The workout proposals of a conversation. */
+export function useCoachWorkoutProposals(profileId: string, conversationId: string | null) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: workoutProposalsKey(profileId, conversationId ?? ''),
+    queryFn: () => client.coach.workoutProposals(profileId, conversationId ?? ''),
+    enabled: conversationId !== null,
+  });
+}
+
+/** Aceitar, Editar or Rejeitar; an accepted proposal changes the plan. */
+export function useDecideCoachWorkoutProposal(profileId: string, conversationId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Omit<DecideCoachWorkoutProposalInput, 'profileId'>) =>
+      client.coach.decideWorkout({ ...input, profileId }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: workoutProposalsKey(profileId, conversationId) }),
+        queryClient.invalidateQueries({ queryKey: ['workout-plans', profileId] }),
       ]),
   });
 }

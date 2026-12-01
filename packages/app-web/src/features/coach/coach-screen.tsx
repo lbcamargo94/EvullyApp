@@ -8,6 +8,7 @@ import {
   useCoachConversation,
   useCoachConversations,
   useCoachProposals,
+  useCoachWorkoutProposals,
   useCoachSettings,
   useCurrentProfile,
   useDeleteCoachConversation,
@@ -16,7 +17,12 @@ import {
   type CoachContextSources,
   type CoachModule,
 } from '@evully/app-core';
-import type { CoachMessage, CoachProposal, CoachSummaryPeriod } from '@evully/contracts';
+import type {
+  CoachMessage,
+  CoachProposal,
+  CoachSummaryPeriod,
+  CoachWorkoutProposal,
+} from '@evully/contracts';
 import {
   Alert,
   Badge,
@@ -39,6 +45,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { coachMessages as m, coachModuleLabels, formatCoachDate } from './messages.pt-BR';
 import { ProposalActions, ProposalCard } from './proposal-card';
+import { WorkoutProposalActions, WorkoutProposalCard } from './workout-proposal-card';
 import { useCoachSources } from './use-coach-sources';
 
 type Period = '7' | '15' | '30' | '60';
@@ -91,6 +98,14 @@ function useConversationProposals(
 ): CoachProposal[] {
   const id = conversation?.kind === 'proposal' ? conversation.id : null;
   return useCoachProposals(profileId, id).data ?? [];
+}
+
+function useConversationWorkoutProposals(
+  profileId: string,
+  conversation: { id: string; kind: string } | undefined,
+): CoachWorkoutProposal[] {
+  const id = conversation?.kind === 'proposal' ? conversation.id : null;
+  return useCoachWorkoutProposals(profileId, id).data ?? [];
 }
 
 function CoachWorkspace({ profileId }: { profileId: string }) {
@@ -210,6 +225,7 @@ function Chat({
 }) {
   const { data: conversation } = useCoachConversation(profileId, conversationId);
   const proposals = useConversationProposals(profileId, conversation);
+  const workoutProposals = useConversationWorkoutProposals(profileId, conversation);
   const sources = useCoachSources(profileId);
   const send = useSendCoachMessage(profileId);
   const [question, setQuestion] = useState('');
@@ -252,6 +268,7 @@ function Chat({
               key={message.id}
               message={message}
               proposal={proposals.find((p) => p.messageId === message.id)}
+              workoutProposal={workoutProposals.find((p) => p.messageId === message.id)}
               profileId={profileId}
             />
           ))}
@@ -317,6 +334,7 @@ function NewConversationActions(props: {
       <p className="text-text-muted">{m.emptyChat}</p>
       <SummaryActions {...props} />
       <ProposalActions {...props} />
+      <WorkoutProposalActions {...props} />
     </div>
   );
 }
@@ -376,13 +394,39 @@ function SummaryActions({
   );
 }
 
+/** The proposal an answer carries, if any. */
+function MessageProposals({
+  profileId,
+  proposal,
+  workoutProposal,
+}: {
+  profileId: string;
+  proposal: CoachProposal | undefined;
+  workoutProposal: CoachWorkoutProposal | undefined;
+}) {
+  return (
+    <>
+      {proposal && (
+        <ProposalCard
+          profileId={profileId}
+          conversationId={proposal.conversationId}
+          proposal={proposal}
+        />
+      )}
+      {workoutProposal && <WorkoutProposalCard profileId={profileId} proposal={workoutProposal} />}
+    </>
+  );
+}
+
 function ChatMessage({
   message,
   proposal,
+  workoutProposal,
   profileId,
 }: {
   message: CoachMessage;
   proposal: CoachProposal | undefined;
+  workoutProposal: CoachWorkoutProposal | undefined;
   profileId: string;
 }) {
   const [showing, setShowing] = useState(false);
@@ -404,13 +448,11 @@ function ChatMessage({
         {mine ? m.you : m.coach} · {formatCoachDate(message.createdAt)}
       </span>
       <p className="whitespace-pre-wrap text-body">{message.content}</p>
-      {proposal && (
-        <ProposalCard
-          profileId={profileId}
-          conversationId={proposal.conversationId}
-          proposal={proposal}
-        />
-      )}
+      <MessageProposals
+        profileId={profileId}
+        proposal={proposal}
+        workoutProposal={workoutProposal}
+      />
       {mine && message.sent && (
         <>
           <Button variant="ghost" className="self-start px-0" onClick={() => setShowing(true)}>

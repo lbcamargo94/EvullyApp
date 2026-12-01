@@ -2426,6 +2426,27 @@ Decidido em 27/11/2026:
   origem `coach` e o motivo; rejeitar não muda nada. Se a meta mudou depois
   da proposta, "Aceitar" pede confirmação. As propostas ficam em
   `coach_proposals`: a transferência as leva, a exportação de dados não.
+- **Propostas de ajuste no plano de treino (decidido em 01/12/2026):**
+  "Propor ajuste de treino", numa conversa nova, com o módulo Treinos
+  marcado e um plano ativo com exercícios (com mais de um, a pessoa escolhe
+  qual). O app calcula as opções de cada exercício do plano: séries −1 ou
+  +1 (entre 1 e 20), uma faixa de repetições entre 4–6, 6–8, 8–10, 8–12,
+  10–12, 12–15 e 15–20 (só nos exercícios por repetições) e a troca por até
+  6 exercícios ativos da biblioteca do mesmo grupo muscular principal que
+  ainda não estão naquele dia; "manter" é sempre uma opção. O plano vai com
+  referências curtas (`e1`, `e2`; trocas `t1`, `t2`), sem os ids do banco.
+  A IA escolhe até três mudanças, por id, numa resposta estrita
+  (`coach.workout_proposal@1`), e explica; uma resposta fora do formato não
+  é guardada, e uma resposta que mantém tudo fica só como mensagem, sem
+  proposta. O cartão mostra cada mudança como "antes → depois", com
+  `Aceitar` (aplica todas), `Editar` (desmarcar mudanças, sem digitar
+  números) e `Rejeitar`, decidido uma vez só. Aceitar aplica pelo fluxo
+  normal dos planos (§10.3): séries e faixa passam pela validação da
+  prescrição, e a troca muda o exercício e mantém a prescrição. Se o plano
+  mudou depois da proposta, "Aceitar" pede confirmação, e um exercício que
+  saiu do plano (ou da biblioteca) é pulado e marcado como não aplicado. A
+  proposta fica em `coach_proposals` (tipo `workout_plan`, com o plano de
+  base e o que foi aplicado).
 - **Custo:** o registro mostra só os tokens, sem valor em dinheiro, porque
   os preços da OpenAI mudam com frequência.
 - **Entregas:**

@@ -224,6 +224,10 @@ export const ipcEvullyClient: EvullyClient = {
     proposals: (profileId, conversationId) =>
       call('coach:proposals', { profileId, conversationId }),
     decide: (input) => call('coach:decide', input),
+    proposeWorkout: (input) => call('coach:propose-workout', input),
+    workoutProposals: (profileId, conversationId) =>
+      call('coach:workout-proposals', { profileId, conversationId }),
+    decideWorkout: (input) => call('coach:decide-workout', input),
     conversations: (profileId) => call('coach:conversations', { profileId }),
     conversation: (profileId, conversationId) =>
       call('coach:conversation', { profileId, conversationId }),

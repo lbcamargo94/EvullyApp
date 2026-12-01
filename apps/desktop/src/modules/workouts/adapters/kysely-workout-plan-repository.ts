@@ -284,6 +284,21 @@ export class KyselyWorkoutPlanRepository implements WorkoutPlanRepository {
       .execute();
   }
 
+  async replacePlanExercise(
+    profileId: string,
+    id: string,
+    exerciseId: string,
+    now: string,
+  ): Promise<void> {
+    await this.db
+      .updateTable('workout_plan_exercises')
+      .set({ exercise_id: exerciseId, updated_at: now })
+      .where('id', '=', id)
+      .where('profile_id', '=', profileId)
+      .where('deleted_at', 'is', null)
+      .execute();
+  }
+
   async removeDay(profileId: string, id: string, now: string): Promise<void> {
     await this.db.transaction().execute(async (trx) => {
       await trx

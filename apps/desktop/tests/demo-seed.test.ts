@@ -58,6 +58,7 @@ describe('demo seed (npm run seed)', () => {
     expect(usage.entries.map((e) => [e.purpose, e.ok])).toEqual([
       ['proposal', true],
       ['proposal', true],
+      ['proposal', true],
       ['summary', true],
       ['chat', true],
       ['connection_test', true],

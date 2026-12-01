@@ -38,6 +38,7 @@ import { coachIpcHandlers } from '../modules/coach/adapters/coach-ipc-handlers';
 import { KyselyCoachConversationRepository } from '../modules/coach/adapters/kysely-coach-conversation-repository';
 import { KyselyCoachProposalRepository } from '../modules/coach/adapters/kysely-coach-proposal-repository';
 import { KyselyCoachUsageRepository } from '../modules/coach/adapters/kysely-coach-usage-repository';
+import { KyselyCoachWorkoutProposalRepository } from '../modules/coach/adapters/kysely-coach-workout-proposal-repository';
 import type { AIProvider, CoachSecretStore } from '../modules/coach/ports/coach-ports';
 import { healthIpcHandlers } from '../modules/health/adapters/health-ipc-handlers';
 import { KyselyHealthDocumentRepository } from '../modules/health/adapters/kysely-health-document-repository';
@@ -311,6 +312,9 @@ export function buildApp({
       conversations: new KyselyCoachConversationRepository(db),
       proposals: new KyselyCoachProposalRepository(db),
       targets: new KyselyNutritionTargetRepository(db),
+      workoutProposals: new KyselyCoachWorkoutProposalRepository(db),
+      plans: new KyselyWorkoutPlanRepository(db),
+      exercises: new KyselyExerciseRepository(db),
       clock,
       ids,
     }),
