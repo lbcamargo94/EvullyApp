@@ -7,6 +7,7 @@ import {
   localToday,
   useCoachConversation,
   useCoachConversations,
+  useCoachProposals,
   useCoachSettings,
   useCurrentProfile,
   useDeleteCoachConversation,
@@ -15,7 +16,7 @@ import {
   type CoachContextSources,
   type CoachModule,
 } from '@evully/app-core';
-import type { CoachMessage, CoachSummaryPeriod } from '@evully/contracts';
+import type { CoachMessage, CoachProposal, CoachSummaryPeriod } from '@evully/contracts';
 import {
   Alert,
   Badge,
@@ -37,6 +38,7 @@ import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { coachMessages as m, coachModuleLabels, formatCoachDate } from './messages.pt-BR';
+import { ProposalActions, ProposalCard } from './proposal-card';
 import { useCoachSources } from './use-coach-sources';
 
 type Period = '7' | '15' | '30' | '60';
@@ -80,6 +82,15 @@ export function CoachScreen() {
       <CoachWorkspace profileId={profileId} />
     </>
   );
+}
+
+/** The proposals of a proposal conversation; other conversations have none. */
+function useConversationProposals(
+  profileId: string,
+  conversation: { id: string; kind: string } | undefined,
+): CoachProposal[] {
+  const id = conversation?.kind === 'proposal' ? conversation.id : null;
+  return useCoachProposals(profileId, id).data ?? [];
 }
 
 function CoachWorkspace({ profileId }: { profileId: string }) {
@@ -143,7 +154,7 @@ function ConversationList({
               >
                 <span className="line-clamp-2 text-body">{c.title}</span>
                 <span className="flex flex-wrap items-center gap-x-2 text-caption whitespace-nowrap text-text-muted">
-                  {c.kind === 'summary' && <Badge size="sm">{m.summaryBadge}</Badge>}
+                  {c.kind !== 'chat' && <Badge size="sm">{m.kindBadges[c.kind]}</Badge>}
                   {formatCoachDate(c.updatedAt)}
                 </span>
               </button>
@@ -198,6 +209,7 @@ function Chat({
   onPeriodChange: (period: Period) => void;
 }) {
   const { data: conversation } = useCoachConversation(profileId, conversationId);
+  const proposals = useConversationProposals(profileId, conversation);
   const sources = useCoachSources(profileId);
   const send = useSendCoachMessage(profileId);
   const [question, setQuestion] = useState('');
@@ -227,19 +239,21 @@ function Chat({
   return (
     <Card aria-label={conversation?.title ?? m.newConversation} className="gap-5">
       {messages.length === 0 ? (
-        <div className="flex flex-col gap-4">
-          <p className="text-text-muted">{m.emptyChat}</p>
-          <SummaryActions
-            profileId={profileId}
-            sources={sources}
-            modules={modules}
-            onStarted={onStarted}
-          />
-        </div>
+        <NewConversationActions
+          profileId={profileId}
+          sources={sources}
+          modules={modules}
+          onStarted={onStarted}
+        />
       ) : (
         <ol className="flex flex-col gap-4" aria-live="polite">
           {messages.map((message) => (
-            <ChatMessage key={message.id} message={message} />
+            <ChatMessage
+              key={message.id}
+              message={message}
+              proposal={proposals.find((p) => p.messageId === message.id)}
+              profileId={profileId}
+            />
           ))}
         </ol>
       )}
@@ -288,6 +302,22 @@ function Chat({
         </div>
       </form>
     </Card>
+  );
+}
+
+/** What a new conversation offers besides a question: summaries and proposals. */
+function NewConversationActions(props: {
+  profileId: string;
+  sources: CoachContextSources;
+  modules: CoachModule[];
+  onStarted: (id: string) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-text-muted">{m.emptyChat}</p>
+      <SummaryActions {...props} />
+      <ProposalActions {...props} />
+    </div>
   );
 }
 
@@ -346,7 +376,15 @@ function SummaryActions({
   );
 }
 
-function ChatMessage({ message }: { message: CoachMessage }) {
+function ChatMessage({
+  message,
+  proposal,
+  profileId,
+}: {
+  message: CoachMessage;
+  proposal: CoachProposal | undefined;
+  profileId: string;
+}) {
   const [showing, setShowing] = useState(false);
   const mine = message.role === 'user';
   const tokens =
@@ -366,6 +404,13 @@ function ChatMessage({ message }: { message: CoachMessage }) {
         {mine ? m.you : m.coach} · {formatCoachDate(message.createdAt)}
       </span>
       <p className="whitespace-pre-wrap text-body">{message.content}</p>
+      {proposal && (
+        <ProposalCard
+          profileId={profileId}
+          conversationId={proposal.conversationId}
+          proposal={proposal}
+        />
+      )}
       {mine && message.sent && (
         <>
           <Button variant="ghost" className="self-start px-0" onClick={() => setShowing(true)}>

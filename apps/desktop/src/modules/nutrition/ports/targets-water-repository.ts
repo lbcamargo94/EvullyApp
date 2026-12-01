@@ -5,6 +5,9 @@ export interface NutritionTargetRecord extends NutritionTargetValues {
   profileId: string;
   effectiveFrom: LocalDate;
   createdAt: string;
+  /** Who suggested it (README §22); manual when left out. */
+  source?: 'manual' | 'recommendation' | 'coach';
+  reason?: string | null;
 }
 
 export interface WaterLogRecord {

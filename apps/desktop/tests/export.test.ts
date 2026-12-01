@@ -124,6 +124,7 @@ describe('profile export (README §14.3)', () => {
     // Coach conversations stay out of the data export (README §21.5).
     expect(doc.data.coach_conversations).toEqual([]);
     expect(doc.data.coach_messages).toEqual([]);
+    expect(doc.data.coach_proposals).toEqual([]);
     await handlers['exports:create']({ profileId, format: 'csv', includeHealth: true });
     const health = parseCsv(must(must(saved.zip, 'zip')['health.csv'], 'health'));
     expect(health.header).toEqual([

@@ -4,6 +4,8 @@ import {
   isoWeekday,
   isStepsHabit,
   ConflictError,
+  type CoachContextDraft,
+  type CoachContextSources,
   type LocalDate,
 } from '@evully/domain';
 import { createHash } from 'node:crypto';
@@ -625,26 +627,22 @@ async function coachConversation(ctx: Context, today: LocalDate) {
   const { handlers, profileId } = ctx;
   const weights = await handlers['weights:list']({ profileId });
   const nights = await handlers['sleep:list']({ profileId });
-  const context = buildCoachContext(
-    {
-      objective: 'fat_loss',
-      weights: weights.map((w) => ({ date: w.measuredOn, value: w.weightKg })),
-      measurements: [],
-      sessions: [],
-      plans: [],
-      nutrition: [],
-      nights: nights.map((n) => ({ date: n.sleepDate, value: n.durationMinutes })),
-      sleepTargetMinutes: 480,
-      cardio: [],
-      cardioTargetMinutes: null,
-      steps: null,
-      stepsTarget: null,
-      habits: [],
-    },
-    ['body', 'sleep'],
-    30,
-    today,
-  );
+  const sources: CoachContextSources = {
+    objective: 'fat_loss',
+    weights: weights.map((w) => ({ date: w.measuredOn, value: w.weightKg })),
+    measurements: [],
+    sessions: [],
+    plans: [],
+    nutrition: [],
+    nights: nights.map((n) => ({ date: n.sleepDate, value: n.durationMinutes })),
+    sleepTargetMinutes: 480,
+    cardio: [],
+    cardioTargetMinutes: null,
+    steps: null,
+    stepsTarget: null,
+    habits: [],
+  };
+  const context = buildCoachContext(sources, ['body', 'sleep'], 30, today);
   ctx.clock.set(today, '12:40');
   SEED_COACH.state.answer = {
     ok: true,
@@ -673,6 +671,53 @@ async function coachConversation(ctx: Context, today: LocalDate) {
     outputTokens: 60,
   };
   await handlers['coach:summary']({ profileId, period: 'month', context });
+  await coachProposals(ctx, today, buildCoachContext(sources, ['body', 'nutrition'], 30, today));
+}
+
+/**
+ * Two nutrition target proposals (alpha.4): the first one rejected, the
+ * second accepted as proposed. It keeps the target's numbers, so the demo
+ * history only gains a target with source 'coach'.
+ */
+async function coachProposals(ctx: Context, today: LocalDate, context: CoachContextDraft) {
+  const { handlers, profileId } = ctx;
+  const proposeAt = async (time: string, calories: string, explanation: string) => {
+    ctx.clock.set(today, time);
+    SEED_COACH.state.answer = {
+      ok: true,
+      text: JSON.stringify({ calories, protein: 'keep', explanation }),
+      inputTokens: 820,
+      outputTokens: 90,
+    };
+    const result = await handlers['coach:propose-target']({ profileId, context });
+    if (!result.ok) throw new Error('The demo proposal was not saved');
+    const [proposal] = await handlers['coach:proposals']({
+      profileId,
+      conversationId: result.conversation.id,
+    });
+    if (!proposal) throw new Error('The demo proposal was not saved');
+    return proposal.id;
+  };
+  const rejected = await proposeAt(
+    '12:55',
+    'minus_100',
+    'Proposta de demonstração, escrita pelo seed: reduzir 100 kcal. Nada foi enviado à OpenAI.',
+  );
+  await handlers['coach:decide']({
+    profileId,
+    proposalId: rejected,
+    decision: { action: 'reject' },
+  });
+  const accepted = await proposeAt(
+    '13:00',
+    'keep',
+    'Proposta de demonstração, escrita pelo seed: manter a meta atual. Nada foi enviado à OpenAI.',
+  );
+  await handlers['coach:decide']({
+    profileId,
+    proposalId: accepted,
+    decision: { action: 'accept' },
+  });
 }
 
 /** Coach adapters of the seed: the key stays in memory and the provider never uses the network. */

@@ -8,12 +8,14 @@ import type {
 } from '@evully/contracts';
 import { openAiChatModels, usageTotals, ValidationError } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
+import type { NutritionTargetRepository } from '../../nutrition/ports/targets-water-repository';
 import type { ProfileRepository } from '../../profiles/ports/profile-repository';
 import type { SettingsRepository } from '../../settings/ports/settings-repository';
 import type { Clock, IdGenerator } from '../../shared/ports';
 import type {
   AIProvider,
   CoachConversationRepository,
+  CoachProposalRepository,
   CoachSecretStore,
   CoachUsageRecord,
   CoachUsageRepository,
@@ -28,6 +30,9 @@ export interface CoachDeps {
   provider: AIProvider;
   usage: CoachUsageRepository;
   conversations: CoachConversationRepository;
+  proposals: CoachProposalRepository;
+  /** Read for the target in force; an accepted proposal adds one (README §9.6). */
+  targets: NutritionTargetRepository;
   clock: Clock;
   ids: IdGenerator;
 }

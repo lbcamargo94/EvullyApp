@@ -97,6 +97,9 @@ import type {
   CoachSendResult,
   SendCoachMessageInput,
   RequestCoachSummaryInput,
+  RequestCoachProposalInput,
+  DecideCoachProposalInput,
+  CoachProposal,
   CoachSettings,
   CoachUsage,
   UpdateHealthExamInput,
@@ -347,6 +350,10 @@ export interface EvullyClient {
     send(input: SendCoachMessageInput): Promise<CoachSendResult>;
     /** Weekly or monthly summary, only on request (README §21.5). */
     summary(input: RequestCoachSummaryInput): Promise<CoachSendResult>;
+    /** A nutrition target proposal; nothing changes until the person decides (README §21.2). */
+    proposeTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
+    proposals(profileId: string, conversationId: string): Promise<CoachProposal[]>;
+    decide(input: DecideCoachProposalInput): Promise<CoachProposal>;
     conversations(profileId: string): Promise<CoachConversationSummary[]>;
     conversation(profileId: string, conversationId: string): Promise<CoachConversation>;
     deleteConversation(profileId: string, conversationId: string): Promise<null>;

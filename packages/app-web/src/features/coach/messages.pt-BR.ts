@@ -1,4 +1,9 @@
-import type { CoachError, CoachModule } from '@evully/contracts';
+import type {
+  CoachConversationKind,
+  CoachError,
+  CoachModule,
+  CoachProposalStatus,
+} from '@evully/contracts';
 
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const whole = new Intl.NumberFormat('pt-BR');
@@ -57,7 +62,10 @@ export const coachMessages = {
   weekSummary: 'Resumo da semana',
   monthSummary: 'Resumo do mês',
   summaryNeedsModules: 'Marque ao menos um módulo para pedir um resumo.',
-  summaryBadge: 'Resumo',
+  kindBadges: { summary: 'Resumo', proposal: 'Proposta' } satisfies Record<
+    Exclude<CoachConversationKind, 'chat'>,
+    string
+  >,
   summaryErrorTitle: 'O resumo não foi pedido',
   errors: {
     invalid_key: 'A OpenAI recusou a chave. Confira em Configurações › Coach.',
@@ -71,4 +79,58 @@ export const coachMessages = {
   errorTitle: 'A pergunta não foi enviada',
   unexpected: 'Algo deu errado. Sua pergunta continua no campo; tente de novo.',
   summaryUnexpected: 'Algo deu errado. Tente pedir o resumo de novo.',
+};
+
+const decidedLabels: Record<Exclude<CoachProposalStatus, 'open'>, string> = {
+  accepted: 'Aceita',
+  edited: 'Editada e aceita',
+  rejected: 'Rejeitada',
+};
+
+export const proposalMessages = {
+  title: 'Propostas',
+  hint: 'O app calcula algumas opções a partir da sua meta atual e o Coach escolhe uma e explica. Nada muda sem você aceitar.',
+  needsTarget: 'Defina uma meta em Configurações › Nutrição para pedir uma proposta.',
+  needsNutrition: 'Marque Nutrição abaixo para pedir uma proposta de meta.',
+  proposeTarget: 'Propor meta nutricional',
+  errorTitle: 'A proposta não foi pedida',
+  unexpected: 'Algo deu errado. Tente pedir a proposta de novo.',
+  cardTitle: 'Proposta de meta nutricional',
+  status: { open: 'Aguardando sua decisão', ...decidedLabels } satisfies Record<
+    CoachProposalStatus,
+    string
+  >,
+  target: 'Meta',
+  current: 'Meta atual',
+  proposed: 'Proposta',
+  applied: 'Salva',
+  labels: {
+    caloriesKcal: 'Calorias (kcal)',
+    proteinG: 'Proteína (g)',
+    carbohydrateG: 'Carboidratos (g)',
+    fatG: 'Gorduras (g)',
+  },
+  fieldLabels: {
+    caloriesKcal: 'Calorias (kcal)',
+    proteinG: 'Proteína (g)',
+    carbohydrateG: 'Carboidratos (g), opcional',
+    fatG: 'Gorduras (g), opcional',
+  },
+  number: (value: number) => whole.format(value),
+  optionsTitle: 'Opções calculadas pelo app',
+  optionsBody: (calories: number[], protein: number[]) =>
+    `Calorias: ${calories.map((v) => whole.format(v)).join(', ')} kcal. Proteína: ${protein.map((v) => whole.format(v)).join(', ')} g. O Coach só pôde escolher entre elas; carboidratos e gorduras ficam como estão, a menos que você edite.`,
+  decided: (status: CoachProposalStatus, at: string) =>
+    status === 'open' ? '' : `${decidedLabels[status]} em ${formatCoachDate(at)}.`,
+  stale: 'Sua meta mudou depois desta proposta.',
+  staleTitle: 'Aceitar uma proposta antiga?',
+  staleBody:
+    'Sua meta mudou depois desta proposta. Aceitar salva os valores da proposta como a nova meta a partir de hoje.',
+  accept: 'Aceitar',
+  edit: 'Editar',
+  reject: 'Rejeitar',
+  saveEdited: 'Salvar como nova meta',
+  invalid: 'Confira os valores: calorias e proteína são obrigatórias, em números inteiros.',
+  decideErrorTitle: 'A decisão não foi salva',
+  decideError: 'Algo deu errado. Tente de novo.',
 };

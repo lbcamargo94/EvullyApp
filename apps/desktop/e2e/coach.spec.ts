@@ -61,6 +61,9 @@ test.describe('with the Coach shown', () => {
     await expect(
       page.getByRole('alert').filter({ hasText: 'O resumo não foi pedido' }),
     ).toContainText('Escolha um modelo');
+    // Without a nutrition target there is nothing to propose from (README §9.6).
+    await expect(page.getByText('Defina uma meta em Configurações › Nutrição')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Propor meta nutricional' })).toBeDisabled();
     await go(page, 'Configurações');
     await page.getByRole('tab', { name: 'Coach' }).click();
 

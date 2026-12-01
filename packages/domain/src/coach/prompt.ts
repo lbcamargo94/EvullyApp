@@ -30,11 +30,27 @@ export const COACH_SUMMARY_INSTRUCTIONS = [
   'Termine com uma frase curta de incentivo, sem metas novas nem números novos.',
 ].join('\n');
 
+/** Fixed instructions of the nutrition target proposal (README §21.5, alpha.4). */
+export const COACH_PROPOSAL_PROMPT_VERSION = 'coach.proposal@1';
+
+export const COACH_PROPOSAL_INSTRUCTIONS = [
+  ...COACH_RULES,
+  'Nesta mensagem a pessoa pediu uma proposta de meta nutricional.',
+  'Depois da pergunta vêm a meta atual e as opções calculadas pelo app. Escolha uma opção de calorias e uma de proteína pelo "id"; não crie valores fora das opções.',
+  'Responda só com o JSON pedido: "calories" e "protein" com os ids escolhidos e "explanation" com o motivo em até seis frases, citando os números do contexto.',
+  'Se os dados não bastarem para mudar a meta, escolha "keep" e diga o que falta registrar.',
+  'A pessoa decide: ela pode aceitar, editar ou rejeitar a proposta.',
+].join('\n');
+
+const INSTRUCTIONS: Record<string, string> = {
+  [COACH_CHAT_PROMPT_VERSION]: COACH_CHAT_INSTRUCTIONS,
+  [COACH_SUMMARY_PROMPT_VERSION]: COACH_SUMMARY_INSTRUCTIONS,
+  [COACH_PROPOSAL_PROMPT_VERSION]: COACH_PROPOSAL_INSTRUCTIONS,
+};
+
 /** The fixed instructions of a recorded prompt version ("ver o que foi enviado"). */
 export function coachInstructionsFor(promptVersion: string): string | null {
-  if (promptVersion === COACH_CHAT_PROMPT_VERSION) return COACH_CHAT_INSTRUCTIONS;
-  if (promptVersion === COACH_SUMMARY_PROMPT_VERSION) return COACH_SUMMARY_INSTRUCTIONS;
-  return null;
+  return INSTRUCTIONS[promptVersion] ?? null;
 }
 
 /** The person's message as sent: the context first, then the question. */

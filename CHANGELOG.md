@@ -6,6 +6,16 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.6.0-alpha.4
+
+- **Proposta de meta nutricional** na tela Coach: o app calcula as opções
+  a partir da sua meta atual (calorias de −300 a +300 kcal e proteína de
+  1,6, 2,0 ou 2,2 g por kg do peso médio) e o Coach escolhe uma e explica.
+  A proposta mostra a meta atual e a proposta lado a lado, com
+  **Aceitar**, **Editar** e **Rejeitar**; aceitar ou editar grava uma nova
+  meta a partir de hoje, com a origem "Evully Coach" no histórico;
+- o perfil Demo ganha uma proposta rejeitada e uma aceita.
+
 ### 1.6.0-alpha.3
 
 - **Resumo da semana e do mês** na tela Coach, só quando pedido: os

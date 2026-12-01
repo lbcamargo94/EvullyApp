@@ -42,6 +42,9 @@ Fora de escopo na Fase 1:
   guarda exatamente o que foi enviado, e a chamada pede `store: false`.
   Até o teste com chave real, o app instalado não oferece o Coach: o main
   recusa ligar e chamar, e `EVULLY_COACH=1` só vale fora do app instalado.
+  Numa proposta de meta, a IA só escolhe entre opções calculadas pelo app,
+  numa resposta estrita conferida por zod no main; nada muda sem a pessoa
+  aceitar ou editar.
 - Navegação bloqueada (`will-navigate`) e abertura de janelas negada
   (`setWindowOpenHandler`). Links externos, quando existirem, abrem no
   navegador padrão somente após validação da URL.

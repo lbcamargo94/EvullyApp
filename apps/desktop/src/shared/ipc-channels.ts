@@ -71,6 +71,9 @@ import {
   sendCoachMessageInputSchema,
   coachSettingsSchema,
   requestCoachSummaryInputSchema,
+  coachProposalSchema,
+  decideCoachProposalInputSchema,
+  requestCoachProposalInputSchema,
   coachUsageSchema,
   saveCoachKeyInputSchema,
   setCoachEnabledInputSchema,
@@ -358,6 +361,15 @@ export const ipcChannels = {
   'coach:usage': { input: profileScopedInputSchema, output: coachUsageSchema },
   'coach:send': { input: sendCoachMessageInputSchema, output: coachSendResultSchema },
   'coach:summary': { input: requestCoachSummaryInputSchema, output: coachSendResultSchema },
+  'coach:propose-target': {
+    input: requestCoachProposalInputSchema,
+    output: coachSendResultSchema,
+  },
+  'coach:proposals': {
+    input: coachConversationInputSchema,
+    output: z.array(coachProposalSchema),
+  },
+  'coach:decide': { input: decideCoachProposalInputSchema, output: coachProposalSchema },
   'coach:conversations': {
     input: profileScopedInputSchema,
     output: z.array(coachConversationSummarySchema),

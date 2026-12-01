@@ -220,6 +220,10 @@ export const ipcEvullyClient: EvullyClient = {
     usage: (profileId) => call('coach:usage', { profileId }),
     send: (input) => call('coach:send', input),
     summary: (input) => call('coach:summary', input),
+    proposeTarget: (input) => call('coach:propose-target', input),
+    proposals: (profileId, conversationId) =>
+      call('coach:proposals', { profileId, conversationId }),
+    decide: (input) => call('coach:decide', input),
     conversations: (profileId) => call('coach:conversations', { profileId }),
     conversation: (profileId, conversationId) =>
       call('coach:conversation', { profileId, conversationId }),

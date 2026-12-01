@@ -39,6 +39,7 @@ export const PROFILE_EXPORT_TABLES = [
   // Carried by the transfer; the data export leaves them out (README §21.5).
   'coach_conversations',
   'coach_messages',
+  'coach_proposals',
 ] as const satisfies readonly (keyof DatabaseSchema)[];
 
 /** Child tables without `profile_id`, read through their parent row. */
