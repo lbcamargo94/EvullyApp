@@ -104,6 +104,8 @@ export const markerMessages = {
   chartTitle: (name: string) => `Histórico de ${name}`,
   chartAlt: (name: string, count: number, first: string, last: string) =>
     `${name}: ${count} resultados, de ${first} a ${last}.`,
+  chartSeries: (unit: string) => `Resultado (${unit})`,
+  chartRange: 'Faixa de referência do laboratório (último laudo)',
   chartOnlyUnit: (unit: string) => `O gráfico mostra só os resultados em ${unit}.`,
   referenceMin: 'Mínimo da referência',
   referenceMax: 'Máximo da referência',

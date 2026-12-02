@@ -1,5 +1,6 @@
 import {
   analyteByCode,
+  niceAxis,
   markerLevel,
   markerTrend,
   type MarkerHistory,
@@ -10,7 +11,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ReferenceLine,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -42,6 +43,18 @@ function MarkerChart({ history }: { history: MarkerHistory }) {
   if (!last) return null;
   const points = history.points.filter((p) => p.unit === last.unit);
   const first = points[0] ?? last;
+  // The axis covers the results and the laboratory's range, in round steps (README §20.3).
+  // A range given only as "até X" starts at zero, so the value shows where it sits in it.
+  const upToOnly = last.referenceMin === null && last.referenceMax !== null;
+  const axis = niceAxis([...points.map((p) => p.value), last.referenceMin, last.referenceMax], {
+    fromZero: upToOnly,
+  });
+  const axisLabel = (v: number) =>
+    v.toLocaleString('pt-BR', {
+      minimumFractionDigits: axis.decimals,
+      maximumFractionDigits: axis.decimals,
+    });
+  const hasRange = last.referenceMin !== null || last.referenceMax !== null;
   const alt = m.chartAlt(
     history.name,
     points.length,
@@ -63,27 +76,23 @@ function MarkerChart({ history }: { history: MarkerHistory }) {
               minTickGap={24}
             />
             <YAxis
-              domain={['auto', 'auto']}
-              tickFormatter={(v: number) => formatValue(v)}
+              domain={axis.domain}
+              ticks={axis.ticks}
+              interval={0}
+              allowDataOverflow
+              tickFormatter={axisLabel}
               stroke="var(--color-text-muted)"
               fontSize={12}
               tickLine={false}
-              width={44}
+              width={48}
             />
-            {last.referenceMin !== null && (
-              <ReferenceLine
-                y={last.referenceMin}
-                stroke="var(--color-text-muted)"
-                strokeDasharray="4 4"
-                ifOverflow="extendDomain"
-              />
-            )}
-            {last.referenceMax !== null && (
-              <ReferenceLine
-                y={last.referenceMax}
-                stroke="var(--color-text-muted)"
-                strokeDasharray="4 4"
-                ifOverflow="extendDomain"
+            {hasRange && (
+              <ReferenceArea
+                y1={last.referenceMin ?? axis.domain[0]}
+                y2={last.referenceMax ?? axis.domain[1]}
+                fill="var(--color-neutral-soft)"
+                fillOpacity={0.9}
+                stroke="none"
               />
             )}
             <Tooltip
@@ -94,13 +103,28 @@ function MarkerChart({ history }: { history: MarkerHistory }) {
             <Line
               dataKey="value"
               stroke="var(--color-brand)"
-              strokeWidth={3}
-              dot={{ r: 3.5, fill: 'var(--color-brand)' }}
+              strokeWidth={2}
+              dot={{ r: 4, fill: 'var(--color-brand)', stroke: 'none' }}
               isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
+      <p className="flex flex-wrap items-center gap-4 text-caption text-text-muted">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="h-0.75 w-4.5 rounded-full bg-brand" />
+          {m.chartSeries(last.unit)}
+        </span>
+        {hasRange && (
+          <span className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-[3px] bg-neutral-soft ring-1 ring-border"
+            />
+            {m.chartRange}
+          </span>
+        )}
+      </p>
       {points.length < history.points.length && (
         <p className="text-caption text-text-muted">{m.chartOnlyUnit(last.unit)}</p>
       )}

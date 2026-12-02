@@ -59,6 +59,9 @@ test('registers cardio, a habit and a night of sleep, then sees them in Progress
     'true',
   );
   await expect(sleepChart).toContainText('Último registro');
+  // The same numbers as a table, one click away.
+  await sleepChart.getByText('Ver como tabela').click();
+  await expect(sleepChart.getByRole('table')).toContainText('8h00');
 
   // README §20.1: the same records in "Comparar períodos" and the habits card.
   const comparison = page.getByRole('region', { name: 'Comparar períodos' });

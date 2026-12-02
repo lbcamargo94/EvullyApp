@@ -21,6 +21,11 @@ export const statsMessages = {
   chartSeries: (name: string, first: string, last: string) =>
     first === last ? `${name}: ${first}` : `${name}: de ${first} a ${last}`,
   weekOf: (date: string) => `Semana de ${date}`,
+  weekRange: (start: string, end: string) => `Semana de ${start} a ${end}`,
+  showTable: 'Ver como tabela',
+  tableDate: 'Data',
+  tableWeek: 'Semana',
+  tableStatus: 'Situação',
   /** Header of a chart (README §20.3): the latest value, the target and where it stands. */
   latestDay: (date: string) => `Último registro · ${date}`,
   latestWeek: (date: string) => `Última semana completa · ${date}`,

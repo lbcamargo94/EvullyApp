@@ -68,6 +68,8 @@ test('reads a marker over two exams and compares them (README §24.3)', async ({
   await expect(detail).toContainText('Subiu desde o exame anterior');
   await expect(detail).toContainText('reservas de ferro');
   await expect(detail).toContainText('Perguntas para levar ao profissional');
+  // README §20.3: the laboratory's range is a shaded band, named in the legend.
+  await expect(detail).toContainText('Faixa de referência do laboratório (último laudo)');
 
   await page.getByRole('tab', { name: 'Comparar' }).click();
   const table = page.getByRole('table', { name: 'Comparar exames' });

@@ -6,6 +6,18 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.7.0-alpha.3
+
+- **Saúde › Marcadores:** a faixa do laboratório aparece como uma área
+  sombreada com legenda, e o eixo usa passos redondos; quando o laudo só
+  traz o máximo ("até 190"), o eixo começa no zero;
+- **histórico do exercício:** eixo em passos redondos com "kg", sem repetir
+  rótulos como 22,5 e 25;
+- **Ver como tabela** em cada gráfico do Progresso, com a situação em
+  relação à meta;
+- o tooltip mostra a situação ("abaixo da meta") e a semana inteira
+  ("Semana de 24/11 a 30/11").
+
 ### 1.7.0-alpha.2
 
 - **Composição do dia** na Nutrição: rosca com as calorias por

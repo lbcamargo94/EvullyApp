@@ -316,6 +316,11 @@ exibição do peso e some quando ela é "ocultar".
 - Sem gradientes ou efeitos que dificultem a leitura.
 - Todo gráfico tem `role="img"` e uma descrição em texto com a quantidade
   de pontos e o primeiro e o último valor de cada série.
+- Os gráficos do Progresso têm **Ver como tabela** (data ou semana, cada
+  série, meta e situação, do mais recente ao mais antigo); Peso, Medidas e
+  Saúde já mostram o histórico em tabela na própria tela.
+- Faixa de referência (Saúde): área sombreada em `neutral-soft` entre o
+  mínimo e o máximo do último laudo, com legenda; nunca vermelho.
 
 ## 8. Catálogo de componentes
 
