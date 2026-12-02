@@ -2365,8 +2365,11 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
     maiores e "Outros"); barras ordenadas de calorias por refeição e de
     séries por grupo muscular; paleta de três cores e "Outros" em cinza,
     sempre com nome, valor e %, e "Ver como tabela";
-  - 1.7.0-alpha.3: gráficos de Saúde e do exercício, "ver como tabela" e
-    DESIGN.md §7;
+  - 1.7.0-alpha.3: gráficos de marcadores (faixa do laboratório como
+    área sombreada; faixa só com máximo começa no zero) e de carga do
+    exercício com a escala redonda; "Ver como tabela" nos gráficos do
+    Progresso; tooltip com a situação e a semana inteira ("Semana de 24/11
+    a 30/11"); DESIGN.md §7;
   - 1.7.0.
 
 ---

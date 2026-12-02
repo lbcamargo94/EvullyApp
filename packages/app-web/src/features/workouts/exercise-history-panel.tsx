@@ -1,5 +1,6 @@
 import {
   errorCode,
+  niceAxis,
   parseDecimal,
   useExerciseHistory,
   useSetExerciseIncrement,
@@ -89,9 +90,17 @@ function LoadChart({ history }: { history: ExerciseHistoryDto }) {
     .map((s) => ({ date: s.startedAt, load: s.topWeightKg }))
     .reverse();
   if (data.length < 2) return null;
+  // Round steps and the decimals they need: 22,5 and 25 never share a label (README §20.3).
+  const axis = niceAxis(data.map((d) => d.load));
+  const axisLabel = (v: number) =>
+    v.toLocaleString('pt-BR', {
+      minimumFractionDigits: axis.decimals,
+      maximumFractionDigits: axis.decimals,
+    });
   return (
     <figure className="m-0 flex flex-col gap-1">
       <figcaption className="text-body font-semibold">{m.chartTitle}</figcaption>
+      <span className="text-caption text-text-muted">{m.chartUnit}</span>
       <div role="img" aria-label={loadChartAlt(data)} className="h-48">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -105,12 +114,15 @@ function LoadChart({ history }: { history: ExerciseHistoryDto }) {
               minTickGap={24}
             />
             <YAxis
-              domain={['dataMin - 2.5', 'dataMax + 2.5']}
-              tickFormatter={(v: number) => Math.round(v).toString()}
+              domain={axis.domain}
+              ticks={axis.ticks}
+              interval={0}
+              allowDataOverflow
+              tickFormatter={axisLabel}
               stroke="var(--color-text-muted)"
               fontSize={12}
               tickLine={false}
-              width={36}
+              width={44}
             />
             <Tooltip
               formatter={(value) => [m.kg(formatKgValue(Number(value))), m.bestLoad]}
@@ -125,8 +137,8 @@ function LoadChart({ history }: { history: ExerciseHistoryDto }) {
             <Line
               dataKey="load"
               stroke="var(--color-brand)"
-              strokeWidth={3}
-              dot={{ r: 3, fill: 'var(--color-brand)' }}
+              strokeWidth={2}
+              dot={{ r: 4, fill: 'var(--color-brand)', stroke: 'none' }}
               isAnimationActive={false}
             />
           </LineChart>

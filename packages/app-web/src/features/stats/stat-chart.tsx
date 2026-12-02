@@ -1,11 +1,13 @@
 import {
+  addDays,
   formatLocalDate,
   niceAxis,
+  parseLocalDate,
   targetStatus,
   type periodStart,
   type TargetStatus,
 } from '@evully/app-core';
-import { Badge, Card, EmptyState } from '@evully/ui';
+import { Badge, Card, EmptyState, Table, TableCell, TableHeader, TableRow } from '@evully/ui';
 import type { ReactNode } from 'react';
 import {
   Bar,
@@ -230,6 +232,68 @@ function Legend({
   );
 }
 
+/** "01/12/2026" or, for a week, "Semana de 24/11 a 30/11". */
+const periodLabel = (date: string, weekly: boolean) =>
+  weekly
+    ? m.weekRange(shortDate(date), shortDate(addDays(parseLocalDate(date), 6)))
+    : formatLocalDate(date);
+
+/** The plotted numbers as a table (README §20.3): newest first, with the status. */
+function StatTable({
+  data,
+  series,
+  format,
+  weekly,
+  coloring,
+}: {
+  data: StatRow[];
+  series: StatSeries[];
+  format: (value: number) => string;
+  weekly: boolean;
+  coloring: TargetColoring | undefined;
+}) {
+  const main = mainSeries(series);
+  const rows = [...data].reverse();
+  return (
+    <details>
+      <summary className="cursor-pointer text-caption">{m.showTable}</summary>
+      <div className="mt-2 max-h-72 overflow-auto">
+        <Table>
+          <thead>
+            <tr>
+              <TableHeader>{weekly ? m.tableWeek : m.tableDate}</TableHeader>
+              {series.map((s) => (
+                <TableHeader key={s.key}>{s.name}</TableHeader>
+              ))}
+              {coloring && <TableHeader>{m.tableStatus}</TableHeader>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const status = main ? statusOf(row, main.key, coloring) : null;
+              return (
+                <TableRow key={row.date}>
+                  <th scope="row" className="px-3 py-2 text-left font-normal">
+                    {periodLabel(row.date, weekly)}
+                    {row.partial ? ` (${m.partial})` : ''}
+                  </th>
+                  {series.map((s) => {
+                    const value = numberOf(row[s.key]);
+                    return (
+                      <TableCell key={s.key}>{value === null ? '—' : format(value)}</TableCell>
+                    );
+                  })}
+                  {coloring && <TableCell>{status ? m.status[status] : '—'}</TableCell>}
+                </TableRow>
+              );
+            })}
+          </tbody>
+        </Table>
+      </div>
+    </details>
+  );
+}
+
 const tickFormat = (decimals: number) => (value: number) =>
   value.toLocaleString('pt-BR', {
     minimumFractionDigits: decimals,
@@ -299,13 +363,16 @@ function ChartPlot({
           <Tooltip
             formatter={(value, name, item) => {
               const row = item.payload as StatRow;
-              const suffix = row.partial ? ` (${m.partial})` : '';
+              const key = String(item.dataKey);
+              const status = key === coloring?.key ? null : statusOf(row, key, coloring);
+              const notes = [
+                ...(status ? [m.status[status].toLowerCase()] : []),
+                ...(row.partial ? [m.partial] : []),
+              ];
+              const suffix = notes.length ? ` (${notes.join(', ')})` : '';
               return [`${format(Number(value))}${suffix}`, String(name)];
             }}
-            labelFormatter={(date) => {
-              const day = formatLocalDate(String(date));
-              return weekly ? m.weekOf(day) : day;
-            }}
+            labelFormatter={(date) => periodLabel(String(date), weekly)}
             contentStyle={{
               background: 'var(--color-surface)',
               border: '1px solid var(--color-border)',
@@ -403,6 +470,13 @@ export function StatChart({
             }}
           />
           <Legend series={series} coloring={coloring} hasPartial={hasPartial} />
+          <StatTable
+            data={data}
+            series={series}
+            format={format}
+            weekly={weekly}
+            coloring={coloring}
+          />
         </figure>
       )}
     </Card>

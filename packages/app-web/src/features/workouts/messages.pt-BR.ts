@@ -270,6 +270,7 @@ export const historyMessages = {
     reps === null ? `${weight} kg` : `${weight} kg × ${reps}`,
   on: (iso: string) => `em ${longDate.format(new Date(iso))}`,
   chartTitle: 'Carga máxima por sessão',
+  chartUnit: 'Eixo em kg',
   chartAlt: (n: number, first: string, last: string) =>
     `Gráfico da carga máxima em ${n} sessões, de ${first} a ${last}.`,
   sessions: 'Sessões',
