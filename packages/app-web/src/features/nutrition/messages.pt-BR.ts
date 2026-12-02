@@ -97,6 +97,12 @@ export const dietMessages = {
   },
   planningHint: 'Dia futuro: você pode planejar as refeições e marcá-las como consumidas no dia.',
   totalsTitle: 'Total do dia',
+  compositionTitle: 'Composição do dia',
+  compositionHint:
+    'Só alimentos marcados como consumidos. Proteína e carboidratos têm 4 kcal por grama; gorduras, 9.',
+  macrosTitle: 'Calorias por macronutriente',
+  macrosCenter: 'das macros',
+  mealsTitle: 'Calorias por refeição',
   ofTarget: (value: string, target: string, unit: string) => `${value} / ${target} ${unit}`,
   noTarget: 'Sem metas definidas.',
   setTargets: 'Definir metas',

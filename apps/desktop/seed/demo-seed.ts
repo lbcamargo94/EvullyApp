@@ -286,10 +286,22 @@ async function habits(
   if (ctx.rnd.chance(0.85)) await log(ids.creatine, 1);
 }
 
+/** Walking on weekdays, a run on Wednesdays, sometimes cycling at the weekend. */
+function cardioKind(cycling: boolean, running: boolean) {
+  if (cycling) return { activityType: 'cycling', kmPerMinute: 0.3, intensity: 'moderate' } as const;
+  if (running)
+    return { activityType: 'running', kmPerMinute: 0.15, intensity: 'moderate' } as const;
+  return { activityType: 'walking', kmPerMinute: 0.09, intensity: 'light' } as const;
+}
+
 async function cardio(ctx: Context, date: LocalDate) {
   if (!ctx.rnd.chance(0.8)) return;
   const weekend = isoWeekday(date) >= 6;
   const cycling = weekend && ctx.rnd.chance(0.3);
+  // A run on Wednesdays (no random draw, so the rest of the seed stays the
+  // same): "Cardio por atividade" has three activities (README §20.3).
+  const running = !weekend && isoWeekday(date) === 3;
+  const kind = cardioKind(cycling, running);
   const durationMinutes = cycling ? ctx.rnd.int(50, 70) : ctx.rnd.int(35, 60);
   const time = weekend ? '09:00' : '18:00';
   ctx.clock.set(date, weekend ? '10:30' : '19:30');
@@ -297,12 +309,12 @@ async function cardio(ctx: Context, date: LocalDate) {
     profileId: ctx.profileId,
     sessionDate: date,
     startedAt: ctx.clock.localToIso(date, time),
-    activityType: cycling ? 'cycling' : 'walking',
+    activityType: kind.activityType,
     activityName: null,
     durationMinutes,
-    distanceKm: round1(durationMinutes * (cycling ? 0.3 : 0.09)),
+    distanceKm: round1(durationMinutes * kind.kmPerMinute),
     steps: null,
-    intensity: cycling ? 'moderate' : 'light',
+    intensity: kind.intensity,
     heartRateAverage: null,
     notes: null,
   });

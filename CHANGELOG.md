@@ -6,6 +6,18 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.7.0-alpha.2
+
+- **Composição do dia** na Nutrição: rosca com as calorias por
+  macronutriente (proteína, carboidratos e gorduras, em % e gramas) e
+  barras com as calorias de cada refeição;
+- no Progresso: **calorias por macronutriente** do período (média por
+  dia), **cardio por atividade** (as três com mais tempo e "Outros") e
+  **séries por grupo muscular** em barras ordenadas;
+- cada gráfico mostra nome, valor e % ao lado das cores e tem **Ver como
+  tabela**;
+- o perfil Demo ganha corridas às quartas.
+
 ### 1.7.0-alpha.1
 
 Início da V1.7, gráficos claros.

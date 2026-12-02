@@ -73,6 +73,20 @@ export const statsMessages = {
   stepsUnit: 'passos',
 } as const;
 
+export const partsMessages = {
+  macrosTitle: 'Calorias por macronutriente',
+  macrosHint: (days: number) =>
+    `Média por dia dos ${days} ${days === 1 ? 'dia' : 'dias'} com alimentos consumidos no período. Proteína e carboidratos têm 4 kcal por grama; gorduras, 9.`,
+  macroLabels: { proteinG: 'Proteína', carbohydrateG: 'Carboidratos', fatG: 'Gorduras' },
+  perDay: 'por dia',
+  cardioTitle: 'Cardio por atividade',
+  cardioHint: 'Minutos no período. As três atividades com mais tempo; o resto em "Outros".',
+  inPeriod: 'no período',
+  groupsTitle: 'Séries por grupo muscular',
+  groupsHint: 'Séries concluídas no período, pelo grupo principal de cada exercício.',
+  sets: (value: number) => `${whole.format(value)} ${value === 1 ? 'série' : 'séries'}`,
+} as const;
+
 export const comparisonMessages = {
   title: 'Comparar períodos',
   windowLabel: 'Tamanho do período',

@@ -2360,7 +2360,11 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
     Semana | Dia em calorias, proteína, sono e passos, dia e semana
     parciais marcados e barras coloridas pela meta, no Progresso, no Peso,
     nas Medidas e no Dashboard;
-  - 1.7.0-alpha.2: roscas e barras por grupo muscular;
+  - 1.7.0-alpha.2: roscas de calorias por macronutriente (no dia e no
+    período, 4, 4 e 9 kcal por grama) e de cardio por atividade (as três
+    maiores e "Outros"); barras ordenadas de calorias por refeição e de
+    séries por grupo muscular; paleta de três cores e "Outros" em cinza,
+    sempre com nome, valor e %, e "Ver como tabela";
   - 1.7.0-alpha.3: gráficos de Saúde e do exercício, "ver como tabela" e
     DESIGN.md §7;
   - 1.7.0.
