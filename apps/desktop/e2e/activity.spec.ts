@@ -47,6 +47,18 @@ test('registers cardio, a habit and a night of sleep, then sees them in Progress
     .click();
   await expect(page.getByRole('img', { name: /sono/i })).toBeVisible();
   await expect(page.getByRole('img', { name: /cardio/i })).toBeVisible();
+  // README §20.3: the latest value is readable without hovering; this week is partial.
+  const cardioChart = page.getByRole('region', { name: 'Cardio', exact: true });
+  await expect(cardioChart).toContainText('30 min');
+  await expect(cardioChart).toContainText('Semana atual (parcial)');
+  const sleepChart = page.getByRole('region', { name: 'Sono', exact: true });
+  await expect(sleepChart).toContainText('8h00');
+  await sleepChart.getByRole('button', { name: 'Dia' }).click();
+  await expect(sleepChart.getByRole('button', { name: 'Dia' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(sleepChart).toContainText('Último registro');
 
   // README §20.1: the same records in "Comparar períodos" and the habits card.
   const comparison = page.getByRole('region', { name: 'Comparar períodos' });

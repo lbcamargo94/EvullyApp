@@ -1,4 +1,4 @@
-import { changeTone, formatChange, formatCm, formatLocalDate } from '@evully/app-core';
+import { changeTone, formatChange, formatCm, formatLocalDate, niceAxis } from '@evully/app-core';
 import type { MeasurementSummary } from '@evully/contracts';
 import { Card, EmptyState, NativeSelect, TrendIndicator } from '@evully/ui';
 import { useState } from 'react';
@@ -29,6 +29,12 @@ export function MeasurementChart({ summary }: { summary: MeasurementSummary }) {
   const [selectedId, setSelectedId] = useState(summary.items[0]?.id ?? '');
   const item = summary.items.find((i) => i.id === selectedId) ?? summary.items[0];
   if (!item) return null;
+  const axis = niceAxis(item.series.map((p) => p.valueCm));
+  const label = (value: number) =>
+    value.toLocaleString('pt-BR', {
+      minimumFractionDigits: axis.decimals,
+      maximumFractionDigits: axis.decimals,
+    });
 
   return (
     <Card aria-label={m.chartTitle} className="min-w-0 flex-[2_1_440px]">
@@ -53,46 +59,52 @@ export function MeasurementChart({ summary }: { summary: MeasurementSummary }) {
       {item.series.length === 0 ? (
         <EmptyState className="py-16">{m.chartEmpty}</EmptyState>
       ) : (
-        <div role="img" aria-label={chartAlt(item.name, item.series)} className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={item.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="var(--color-border)" vertical={false} />
-              <XAxis
-                dataKey="date"
-                tickFormatter={shortDate}
-                stroke="var(--color-text-muted)"
-                fontSize={12}
-                tickLine={false}
-                minTickGap={24}
-              />
-              <YAxis
-                domain={['dataMin - 1', 'dataMax + 1']}
-                tickFormatter={(v: number) => Math.round(v).toString()}
-                stroke="var(--color-text-muted)"
-                fontSize={12}
-                tickLine={false}
-                width={36}
-              />
-              <Tooltip
-                formatter={(value) => [formatCm(Number(value)), item.name]}
-                labelFormatter={(date) => formatLocalDate(String(date))}
-                contentStyle={{
-                  background: 'var(--color-surface)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: 8,
-                  color: 'var(--color-text)',
-                }}
-              />
-              <Line
-                dataKey="valueCm"
-                stroke="var(--color-brand)"
-                strokeWidth={3}
-                dot={{ r: 3.5, fill: 'var(--color-brand)' }}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <>
+          <span className="text-caption text-text-muted">{m.chartUnit}</span>
+          <div role="img" aria-label={chartAlt(item.name, item.series)} className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={item.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="var(--color-border)" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={shortDate}
+                  stroke="var(--color-text-muted)"
+                  fontSize={12}
+                  tickLine={false}
+                  minTickGap={24}
+                />
+                <YAxis
+                  domain={axis.domain}
+                  ticks={axis.ticks}
+                  interval={0}
+                  allowDataOverflow
+                  tickFormatter={label}
+                  stroke="var(--color-text-muted)"
+                  fontSize={12}
+                  tickLine={false}
+                  width={44}
+                />
+                <Tooltip
+                  formatter={(value) => [formatCm(Number(value)), item.name]}
+                  labelFormatter={(date) => formatLocalDate(String(date))}
+                  contentStyle={{
+                    background: 'var(--color-surface)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 8,
+                    color: 'var(--color-text)',
+                  }}
+                />
+                <Line
+                  dataKey="valueCm"
+                  stroke="var(--color-brand)"
+                  strokeWidth={2}
+                  dot={{ r: 4, fill: 'var(--color-brand)', stroke: 'none' }}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </>
       )}
 
       <div className="flex flex-wrap items-center gap-6 text-caption text-text-muted tabular-nums">

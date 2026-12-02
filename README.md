@@ -2351,6 +2351,19 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
   dia e do período (% das calorias), calorias por refeição e cardio por
   atividade. Séries por grupo muscular ficam em barras horizontais
   ordenadas.
+- **Meta nas barras:** dentro da meta é ±10% dela (verde); fora, âmbar
+  suave, com "abaixo" ou "acima", nunca vermelho. Em sono, passos e cardio,
+  passar da meta conta como dentro. Sem meta, a cor da marca.
+- **Entregas:**
+  - 1.7.0-alpha.1: escala redonda (`niceAxis`, em `packages/app-core`),
+    valor atual, meta e situação no topo de cada gráfico, unidade do eixo,
+    Semana | Dia em calorias, proteína, sono e passos, dia e semana
+    parciais marcados e barras coloridas pela meta, no Progresso, no Peso,
+    nas Medidas e no Dashboard;
+  - 1.7.0-alpha.2: roscas e barras por grupo muscular;
+  - 1.7.0-alpha.3: gráficos de Saúde e do exercício, "ver como tabela" e
+    DESIGN.md §7;
+  - 1.7.0.
 
 ---
 

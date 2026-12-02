@@ -1,4 +1,4 @@
-import { addDays, formatKg, formatLocalDate, localToday } from '@evully/app-core';
+import { addDays, formatKg, formatLocalDate, localToday, niceAxis } from '@evully/app-core';
 import type { WeightSummary } from '@evully/contracts';
 import { Card, EmptyState, SegmentedControl } from '@evully/ui';
 import { useState } from 'react';
@@ -17,9 +17,37 @@ type Period = keyof typeof m.periods;
 type Point = WeightSummary['series'][number];
 
 const shortDate = (date: string) => formatLocalDate(date).slice(0, 5);
-const axisFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-/** One decimal at most, so close weights do not repeat the same tick label. */
-const axisKg = (value: number) => axisFormat.format(value);
+/** Labels with the decimals the round steps need, so none repeats (README §20.3). */
+const axisLabel = (decimals: number) => (value: number) =>
+  value.toLocaleString('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+/** "−4,3 kg": the sign is part of the number, not a judgment. */
+const signedKg = (value: number) =>
+  `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatKg(Math.abs(value))}`;
+
+/** The latest trend and its change over the period, readable without hovering. */
+function WeightHeadline({ data }: { data: Point[] }) {
+  const trends = data.filter((p) => p.trend !== null);
+  const first = trends[0];
+  const last = trends.at(-1);
+  if (!first || !last || last.trend === null || first.trend === null) return null;
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span className="text-title font-semibold tabular-nums">{formatKg(last.trend)}</span>
+      {trends.length > 1 && (
+        <span className="text-body text-text-muted">
+          {m.chartChange(signedKg(last.trend - first.trend))}
+        </span>
+      )}
+      <span className="basis-full text-caption text-text-muted">
+        {m.chartLatest(formatLocalDate(last.date))}
+      </span>
+    </div>
+  );
+}
 
 /** Plain dot for each day; ringed in the caution color when the day has a tag. */
 function renderDailyDot(props: object) {
@@ -61,6 +89,7 @@ export function WeightChart({
   const data = filterSeries(summary.series, period, projectStart);
   const first = data[0];
   const last = data.at(-1);
+  const axis = niceAxis(data.flatMap((p) => [p.weightKg, p.trend]));
 
   return (
     <Card aria-label={m.chartTitle} className="min-w-0 flex-[2_1_480px]">
@@ -79,7 +108,9 @@ export function WeightChart({
       {data.length === 0 || !first || !last ? (
         <EmptyState className="py-16">{m.chartEmpty}</EmptyState>
       ) : (
-        <figure className="m-0">
+        <figure className="m-0 flex flex-col gap-2">
+          <WeightHeadline data={data} />
+          <span className="text-caption text-text-muted">{m.chartUnit}</span>
           <div
             role="img"
             aria-label={m.chartAlt(
@@ -101,12 +132,15 @@ export function WeightChart({
                   minTickGap={24}
                 />
                 <YAxis
-                  domain={['dataMin - 0.5', 'dataMax + 0.5']}
-                  tickFormatter={axisKg}
+                  domain={axis.domain}
+                  ticks={axis.ticks}
+                  interval={0}
+                  allowDataOverflow
+                  tickFormatter={axisLabel(axis.decimals)}
                   stroke="var(--color-text-muted)"
                   fontSize={12}
                   tickLine={false}
-                  width={40}
+                  width={44}
                 />
                 <Tooltip
                   formatter={(value, name) => [formatKg(Number(value)), String(name)]}
@@ -129,7 +163,7 @@ export function WeightChart({
                   name={m.legendTrend}
                   dataKey="trend"
                   stroke="var(--color-brand)"
-                  strokeWidth={3}
+                  strokeWidth={2}
                   dot={false}
                   connectNulls
                   isAnimationActive={false}

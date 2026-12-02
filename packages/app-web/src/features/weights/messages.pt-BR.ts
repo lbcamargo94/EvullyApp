@@ -22,6 +22,9 @@ export const weightMessages = {
   invalidWeight: 'Informe o peso em kg, por exemplo 89,8.',
 
   chartTitle: 'Evolução',
+  chartLatest: (date: string) => `Tendência em ${date}`,
+  chartChange: (value: string) => `${value} no período`,
+  chartUnit: 'Eixo em kg',
   periods: { project: 'Projeto', days30: '30 dias', all: 'Tudo' },
   periodLabel: 'Período do gráfico',
   legendDaily: 'Peso do dia',

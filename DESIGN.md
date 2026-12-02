@@ -299,6 +299,10 @@ exibição do peso e some quando ela é "ocultar".
 - Recharts, com cores vindas dos tokens nos dois temas.
 - Peso do dia em pontos discretos (`neutral`); média de 7 dias em linha
   contínua (`brand`). A tendência é o elemento de maior destaque.
+- Eixo Y em passos redondos (1, 2, 2,5 ou 5 × 10ⁿ, função `niceAxis`), com
+  as casas decimais que os passos pedem, a unidade acima do eixo e barras
+  a partir do zero; no topo, o valor atual, a meta e a situação (README
+  §20.3).
 - Eixos com formatação `pt-BR` (até uma casa decimal, para valores
   próximos não repetirem o mesmo rótulo), grade suave e tooltip com data
   e valor.

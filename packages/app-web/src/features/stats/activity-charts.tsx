@@ -2,6 +2,7 @@ import {
   exerciseLoads,
   formatKg,
   inPeriod,
+  isCurrentWeek,
   localDateOf,
   weeklyTotals,
   type LocalDate,
@@ -10,6 +11,7 @@ import type { CardioSessionDto, HabitDto, HabitHistory, WorkoutStats } from '@ev
 import { NativeSelect } from '@evully/ui';
 import { useState } from 'react';
 import { formatWhole, statsMessages as m } from './messages.pt-BR';
+import { DailyStatChart } from './daily-chart';
 import { StatChart, type From } from './stat-chart';
 
 const sumOf = (values: number[]) => values.reduce((total, v) => total + v, 0);
@@ -43,20 +45,28 @@ export function WorkoutCharts({
         id="stats-volume"
         title={m.volumeTitle}
         hint={m.volumeHint}
-        data={volume.map((w) => ({ date: w.weekStart, value: w.total }))}
+        data={volume.map((w) => ({
+          date: w.weekStart,
+          value: w.total,
+          partial: isCurrentWeek(w.weekStart, today),
+        }))}
         series={[{ key: 'value', name: m.volume, kind: 'bar' }]}
         format={(v) => `${formatWhole(v)} kg`}
-        axisFormat={(v) => formatWhole(v)}
+        unit="kg"
         weekly
         fromZero
       />
       <StatChart
         id="stats-frequency"
         title={m.frequencyTitle}
-        data={frequency.map((w) => ({ date: w.weekStart, value: w.total }))}
+        data={frequency.map((w) => ({
+          date: w.weekStart,
+          value: w.total,
+          partial: isCurrentWeek(w.weekStart, today),
+        }))}
         series={[{ key: 'value', name: m.frequency, kind: 'bar' }]}
         format={m.workouts}
-        axisFormat={(v) => formatWhole(v)}
+        unit="treinos"
         weekly
         fromZero
         integer
@@ -96,7 +106,7 @@ function LoadChart({ sessions }: { sessions: Parameters<typeof exerciseLoads>[0]
       data={(exercise?.points ?? []).map((p) => ({ date: p.date, value: p.value }))}
       series={[{ key: 'value', name: exercise?.name ?? m.loadTitle, kind: 'connected' }]}
       format={formatKg}
-      axisFormat={(v) => formatWhole(v)}
+      unit="kg"
     />
   );
 }
@@ -120,13 +130,19 @@ export function CardioChart({
     <StatChart
       id="stats-cardio"
       title={m.cardioTitle}
-      data={weeks.map((w) => ({ date: w.weekStart, value: w.total, target }))}
+      data={weeks.map((w) => ({
+        date: w.weekStart,
+        value: w.total,
+        target,
+        partial: isCurrentWeek(w.weekStart, today),
+      }))}
       series={[
         { key: 'value', name: m.cardio, kind: 'bar' },
         ...(target ? [{ key: 'target', name: m.target, kind: 'target' as const }] : []),
       ]}
       format={(v) => `${formatWhole(v)} min`}
-      axisFormat={(v) => formatWhole(v)}
+      unit="minutos"
+      {...(target ? { coloring: { key: 'target', overIsFine: true } } : {})}
       weekly
       fromZero
     />
@@ -138,25 +154,26 @@ export function StepsChart({
   habit,
   history,
   from,
+  today,
 }: {
   habit: HabitDto | undefined;
   history: HabitHistory;
   from: From;
+  today: LocalDate;
 }) {
   if (!habit || history.length === 0) return null;
   const target = habit.targetValue;
   return (
-    <StatChart
+    <DailyStatChart
       id="stats-steps"
       title={m.stepsTitle}
-      data={inPeriod(history, from).map((l) => ({ date: l.date, value: l.value, target }))}
-      series={[
-        { key: 'value', name: m.steps, kind: 'bar' },
-        ...(target ? [{ key: 'target', name: m.target, kind: 'target' as const }] : []),
-      ]}
+      name={m.steps}
+      rows={inPeriod(history, from).map((l) => ({ date: l.date, value: l.value, target }))}
+      today={today}
       format={(v) => `${formatWhole(v)} ${m.stepsUnit}`}
-      axisFormat={(v) => formatWhole(v)}
-      fromZero
+      unit={m.stepsUnit}
+      integer
+      overIsFine
     />
   );
 }

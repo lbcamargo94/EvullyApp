@@ -6,6 +6,23 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.7.0-alpha.1
+
+Início da V1.7, gráficos claros.
+
+- **valor atual, meta e situação** no topo de cada gráfico ("Dentro da
+  meta", "Abaixo da meta" ou "Acima da meta"), sem precisar passar o mouse;
+- **eixos em passos redondos**, sem rótulos repetidos, com a unidade
+  (kg, cm, kcal, horas…) e barras que começam no zero (a velocidade de
+  mudança deixou de partir de −0,2);
+- calorias, proteína, sono e passos por **média da semana**, com a opção de
+  ver **por dia**;
+- **barras coloridas pela meta:** verde dentro (±10%), âmbar fora; em
+  sono, passos e cardio, passar da meta conta como dentro;
+- o **dia de hoje e a semana atual** aparecem como parciais, mais claros;
+- no Peso e no Dashboard, a tendência atual e a variação no período no
+  topo do gráfico; nas Medidas, o eixo não repete valores.
+
 ## [1.6.0] - 2026-12-01
 
 V1.6, Evully Coach (experimental): explicações e propostas de uma IA da
