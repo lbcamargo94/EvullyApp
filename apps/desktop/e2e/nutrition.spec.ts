@@ -35,6 +35,11 @@ test('registers a meal with a food from the catalog', async ({ evully }) => {
   await expect(page.getByRole('region', { name: 'Total do dia' })).toContainText(
     'Consumido195 kcal',
   );
+  // README §20.3: the eaten calories by macronutrient, with the share beside each color.
+  const composition = page.getByRole('region', { name: 'Composição do dia' });
+  await expect(composition.getByRole('img', { name: /Carboidratos, 42 g, 90%/ })).toBeVisible();
+  await expect(composition).toContainText('Proteína');
+  await expect(composition).toContainText('8%');
 });
 
 test('tracks macros against the profile targets (README §9.6)', async ({ evully }) => {

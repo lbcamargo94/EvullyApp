@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { formatDuration } from '../sleep/messages.pt-BR';
 import { CardioChart, StepsChart, WorkoutCharts } from './activity-charts';
 import { formatRate, formatWhole, statsMessages as m } from './messages.pt-BR';
+import { CardioActivitiesChart, MacrosChart, MuscleGroupsChart } from './parts-charts';
 import { PeriodComparison } from './period-comparison';
 import { useRoutineData, useStatsData } from './use-stats-data';
 import { DailyStatChart } from './daily-chart';
@@ -101,14 +102,17 @@ function StatsCharts({
         {data.weighed && <WeightCharts summary={data.weighed} from={from} />}
         <MeasurementChart items={data.measured} from={from} />
         <NutritionCharts history={data.nutrition} from={from} today={today} />
+        <MacrosChart history={data.nutrition} from={from} />
         <SleepChart profileId={profileId} nights={data.nights} from={from} today={today} />
         <WorkoutCharts stats={data.workouts} from={from} today={today} />
+        <MuscleGroupsChart stats={data.workouts} from={from} />
         <CardioChart
           sessions={data.cardioSessions}
           target={data.cardioTarget}
           from={from}
           today={today}
         />
+        <CardioActivitiesChart sessions={data.cardioSessions} from={from} />
         <StepsChart habit={data.stepsHabit} history={data.steps} from={from} today={today} />
       </div>
     </div>

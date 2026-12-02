@@ -306,6 +306,13 @@ exibição do peso e some quando ela é "ocultar".
 - Eixos com formatação `pt-BR` (até uma casa decimal, para valores
   próximos não repetirem o mesmo rótulo), grade suave e tooltip com data
   e valor.
+- **Partes de um todo** (README §20.3): rosca com no máximo três cores
+  (`chart-1` índigo, `chart-2` verde-água, `chart-3` laranja) e "Outros"
+  em `chart-other` (cinza); a cor segue a parte, nunca a posição. Com mais
+  partes, barras horizontais ordenadas numa cor só. A paleta passou no
+  validador de cores nos dois temas; como verde-água e laranja ficam abaixo
+  de 3:1 no tema claro, nome, valor e % ficam sempre ao lado, e há "Ver
+  como tabela". Verde e âmbar continuam reservados para a meta.
 - Sem gradientes ou efeitos que dificultem a leitura.
 - Todo gráfico tem `role="img"` e uma descrição em texto com a quantidade
   de pontos e o primeiro e o último valor de cada série.

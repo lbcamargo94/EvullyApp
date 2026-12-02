@@ -10,6 +10,7 @@ import { Button, Card, Icon, Input } from '@evully/ui';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatLongDate } from '../shell/messages.pt-BR';
 import { useState, type FormEvent } from 'react';
+import { DayComposition } from './day-composition';
 import { DayTotals } from './day-totals';
 import { WaterCard } from './water-card';
 import { MealSection, type MealKey } from './meal-section';
@@ -86,7 +87,12 @@ export function DayView({ profileId }: { profileId: string }) {
         )}
       </div>
       {isFuture && <p className="text-caption text-text-muted">{m.planningHint}</p>}
-      {day && <DayTotals day={day} />}
+      {day && (
+        <>
+          <DayTotals day={day} />
+          <DayComposition day={day} />
+        </>
+      )}
       {day && prefs?.trackWater && <WaterCard profileId={profileId} day={day} canLog={!isFuture} />}
       {day &&
         prefs &&
