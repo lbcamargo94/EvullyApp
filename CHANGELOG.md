@@ -6,33 +6,13 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
-### 1.7.0-alpha.3
+## [1.7.0] - 2026-12-02
 
-- **Saúde › Marcadores:** a faixa do laboratório aparece como uma área
-  sombreada com legenda, e o eixo usa passos redondos; quando o laudo só
-  traz o máximo ("até 190"), o eixo começa no zero;
-- **histórico do exercício:** eixo em passos redondos com "kg", sem repetir
-  rótulos como 22,5 e 25;
-- **Ver como tabela** em cada gráfico do Progresso, com a situação em
-  relação à meta;
-- o tooltip mostra a situação ("abaixo da meta") e a semana inteira
-  ("Semana de 24/11 a 30/11").
+V1.7, gráficos claros: cada gráfico mostra o valor atual, a meta e a
+situação sem passar o mouse, com eixos em passos redondos, médias da semana
+e roscas onde a pergunta é "quanto de cada parte".
 
-### 1.7.0-alpha.2
-
-- **Composição do dia** na Nutrição: rosca com as calorias por
-  macronutriente (proteína, carboidratos e gorduras, em % e gramas) e
-  barras com as calorias de cada refeição;
-- no Progresso: **calorias por macronutriente** do período (média por
-  dia), **cardio por atividade** (as três com mais tempo e "Outros") e
-  **séries por grupo muscular** em barras ordenadas;
-- cada gráfico mostra nome, valor e % ao lado das cores e tem **Ver como
-  tabela**;
-- o perfil Demo ganha corridas às quartas.
-
-### 1.7.0-alpha.1
-
-Início da V1.7, gráficos claros.
+### Valores, eixos e metas
 
 - **valor atual, meta e situação** no topo de cada gráfico ("Dentro da
   meta", "Abaixo da meta" ou "Acima da meta"), sem precisar passar o mouse;
@@ -46,6 +26,30 @@ Início da V1.7, gráficos claros.
 - o **dia de hoje e a semana atual** aparecem como parciais, mais claros;
 - no Peso e no Dashboard, a tendência atual e a variação no período no
   topo do gráfico; nas Medidas, o eixo não repete valores.
+
+### Roscas e barras ordenadas
+
+- **Composição do dia** na Nutrição: rosca com as calorias por
+  macronutriente (proteína, carboidratos e gorduras, em % e gramas) e
+  barras com as calorias de cada refeição;
+- no Progresso: **calorias por macronutriente** do período (média por
+  dia), **cardio por atividade** (as três com mais tempo e "Outros") e
+  **séries por grupo muscular** em barras ordenadas;
+- cada gráfico mostra nome, valor e % ao lado das cores e tem **Ver como
+  tabela**;
+- o perfil Demo ganha corridas às quartas.
+
+### Marcadores, exercícios e tabelas
+
+- **Saúde › Marcadores:** a faixa do laboratório aparece como uma área
+  sombreada com legenda, e o eixo usa passos redondos; quando o laudo só
+  traz o máximo ("até 190"), o eixo começa no zero;
+- **histórico do exercício:** eixo em passos redondos com "kg", sem repetir
+  rótulos como 22,5 e 25;
+- **Ver como tabela** em cada gráfico do Progresso, com a situação em
+  relação à meta;
+- o tooltip mostra a situação ("abaixo da meta") e a semana inteira
+  ("Semana de 24/11 a 30/11").
 
 ## [1.6.0] - 2026-12-01
 
