@@ -27,10 +27,11 @@ import { CardioChart, StepsChart, WorkoutCharts } from './activity-charts';
 import { formatRate, formatWhole, statsMessages as m } from './messages.pt-BR';
 import { PeriodComparison } from './period-comparison';
 import { useRoutineData, useStatsData } from './use-stats-data';
+import { DailyStatChart } from './daily-chart';
 import { StatChart, type From } from './stat-chart';
 
 const kg = formatKg;
-const hours = (minutes: number) => `${Math.round(minutes / 60)}h`;
+const hours = (minutes: number) => `${formatWhole(minutes / 60)}h`;
 
 /** Statistics (README §13.2): one chart per indicator, all in the same period. */
 export function StatsScreen() {
@@ -99,8 +100,8 @@ function StatsCharts({
       <div className="grid gap-5 sm:grid-cols-[repeat(auto-fit,minmax(420px,1fr))]">
         {data.weighed && <WeightCharts summary={data.weighed} from={from} />}
         <MeasurementChart items={data.measured} from={from} />
-        <NutritionCharts history={data.nutrition} from={from} />
-        <SleepChart profileId={profileId} nights={data.nights} from={from} />
+        <NutritionCharts history={data.nutrition} from={from} today={today} />
+        <SleepChart profileId={profileId} nights={data.nights} from={from} today={today} />
         <WorkoutCharts stats={data.workouts} from={from} today={today} />
         <CardioChart
           sessions={data.cardioSessions}
@@ -108,7 +109,7 @@ function StatsCharts({
           from={from}
           today={today}
         />
-        <StepsChart habit={data.stepsHabit} history={data.steps} from={from} />
+        <StepsChart habit={data.stepsHabit} history={data.steps} from={from} today={today} />
       </div>
     </div>
   );
@@ -130,7 +131,7 @@ function WeightCharts({ summary, from }: { summary: WeightSummary; from: From })
           { key: 'trend', name: m.weightTrend, kind: 'line' },
         ]}
         format={kg}
-        axisFormat={(v) => formatWhole(v)}
+        unit="kg"
       />
       <StatChart
         id="stats-weekly"
@@ -138,7 +139,7 @@ function WeightCharts({ summary, from }: { summary: WeightSummary; from: From })
         data={weeks.map((w) => ({ date: w.weekStart, average: w.average }))}
         series={[{ key: 'average', name: m.weeklyAverage, kind: 'connected' }]}
         format={kg}
-        axisFormat={(v) => formatWhole(v)}
+        unit="kg"
         weekly
       />
       <StatChart
@@ -148,9 +149,10 @@ function WeightCharts({ summary, from }: { summary: WeightSummary; from: From })
         data={rates.map((r) => ({ date: r.weekStart, rate: r.ratePerWeek }))}
         series={[{ key: 'rate', name: m.rate, kind: 'bar' }]}
         format={formatRate}
-        axisFormat={(v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+        unit="kg por semana"
         weekly
         zeroLine
+        fromZero
       />
     </>
   );
@@ -184,45 +186,47 @@ function MeasurementChart({ items, from }: { items: MeasurementSummary['items'];
       data={inPeriod(item.series, from).map((p) => ({ date: p.date, value: p.valueCm }))}
       series={[{ key: 'value', name: item.name, kind: 'connected' }]}
       format={formatCm}
-      axisFormat={(v) => formatWhole(v)}
+      unit="cm"
     />
   );
 }
 
-function NutritionCharts({ history, from }: { history: NutritionHistory; from: From }) {
+function NutritionCharts({
+  history,
+  from,
+  today,
+}: {
+  history: NutritionHistory;
+  from: From;
+  today: LocalDate;
+}) {
   if (history.length === 0) return null;
   const days = inPeriod(history, from);
   return (
     <>
-      <StatChart
+      <DailyStatChart
         id="stats-calories"
         title={m.caloriesTitle}
         hint={m.nutritionHint}
-        data={days.map((d) => ({
+        name={m.calories}
+        rows={days.map((d) => ({
           date: d.date,
           value: d.caloriesKcal,
           target: d.targetCaloriesKcal,
         }))}
-        series={[
-          { key: 'value', name: m.calories, kind: 'bar' },
-          { key: 'target', name: m.target, kind: 'target' },
-        ]}
+        today={today}
         format={(v) => `${formatWhole(v)} kcal`}
-        axisFormat={(v) => formatWhole(v)}
-        fromZero
+        unit="kcal"
       />
-      <StatChart
+      <DailyStatChart
         id="stats-protein"
         title={m.proteinTitle}
         hint={m.nutritionHint}
-        data={days.map((d) => ({ date: d.date, value: d.proteinG, target: d.targetProteinG }))}
-        series={[
-          { key: 'value', name: m.protein, kind: 'bar' },
-          { key: 'target', name: m.target, kind: 'target' },
-        ]}
+        name={m.protein}
+        rows={days.map((d) => ({ date: d.date, value: d.proteinG, target: d.targetProteinG }))}
+        today={today}
         format={(v) => `${formatWhole(v)} g`}
-        axisFormat={(v) => formatWhole(v)}
-        fromZero
+        unit="g"
       />
     </>
   );
@@ -233,10 +237,12 @@ function SleepChart({
   profileId,
   nights,
   from,
+  today,
 }: {
   profileId: string;
   nights: SleepLogDto[];
   from: From;
+  today: LocalDate;
 }) {
   const { data: target = null } = useSleepTarget(profileId);
   if (nights.length === 0) return null;
@@ -245,19 +251,19 @@ function SleepChart({
     value: n.durationMinutes,
     target: target?.minutesPerNight ?? null,
   }));
-  const data = inPeriod(all, from).reverse();
   return (
-    <StatChart
+    <DailyStatChart
       id="stats-sleep"
       title={m.sleepTitle}
-      data={data}
-      series={[
-        { key: 'value', name: m.sleep, kind: 'bar' },
-        ...(target ? [{ key: 'target', name: m.target, kind: 'target' as const }] : []),
-      ]}
-      format={formatDuration}
+      name={m.sleep}
+      rows={inPeriod(all, from).reverse()}
+      today={today}
+      format={(v) => formatDuration(Math.round(v))}
+      unit="horas"
       axisFormat={hours}
-      fromZero
+      axisScale={60}
+      integer
+      overIsFine
     />
   );
 }

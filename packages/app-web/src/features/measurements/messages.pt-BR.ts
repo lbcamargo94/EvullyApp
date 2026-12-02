@@ -18,6 +18,7 @@ export const measurementMessages = {
   noTracked: 'Este perfil ainda não acompanha nenhuma medida.',
 
   chartTitle: 'Evolução',
+  chartUnit: 'Eixo em cm',
   chooseMeasure: 'Medida',
   chartEmpty: 'Registre esta medida para ver o gráfico.',
   chartAlt: (name: string, count: number, first: string, last: string) =>

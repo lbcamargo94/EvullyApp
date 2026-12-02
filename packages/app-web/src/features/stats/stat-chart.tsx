@@ -1,9 +1,16 @@
-import { formatLocalDate, type periodStart } from '@evully/app-core';
-import { Card, EmptyState } from '@evully/ui';
+import {
+  formatLocalDate,
+  niceAxis,
+  targetStatus,
+  type periodStart,
+  type TargetStatus,
+} from '@evully/app-core';
+import { Badge, Card, EmptyState } from '@evully/ui';
 import type { ReactNode } from 'react';
 import {
   Bar,
   CartesianGrid,
+  Cell,
   ComposedChart,
   Line,
   ReferenceLine,
@@ -16,7 +23,11 @@ import { statsMessages as m } from './messages.pt-BR';
 
 export type From = ReturnType<typeof periodStart>;
 
-export type StatRow = { date: string } & Record<string, number | string | null>;
+/** A row of a chart; `partial` marks today or the current week, which are not over. */
+export type StatRow = { date: string; partial?: boolean } & Record<
+  string,
+  number | string | boolean | null | undefined
+>;
 
 export interface StatSeries {
   key: string;
@@ -28,15 +39,24 @@ export interface StatSeries {
   kind: 'bar' | 'line' | 'connected' | 'dots' | 'target';
 }
 
-const COLORS: Record<StatSeries['kind'], string> = {
-  bar: 'var(--color-brand)',
-  line: 'var(--color-brand)',
-  connected: 'var(--color-brand)',
+/** Bars colored by where each value stands against its target (README §20.3). */
+export interface TargetColoring {
+  /** Key of the target series in the rows. */
+  key: string;
+  /** Going over is fine (sleep, steps, cardio). */
+  overIsFine?: boolean;
+}
+
+const COLORS = {
+  brand: 'var(--color-brand)',
   dots: 'var(--color-neutral)',
   target: 'var(--color-text-muted)',
+  within: 'var(--color-positive)',
+  outside: 'var(--color-caution)',
 };
 
 const shortDate = (date: string) => formatLocalDate(date).slice(0, 5);
+const numberOf = (value: StatRow[string]) => (typeof value === 'number' ? value : null);
 
 /** First and last value of each plotted series, for the text alternative (DESIGN.md §7). */
 function seriesSummary(
@@ -54,10 +74,35 @@ function seriesSummary(
   });
 }
 
-function renderSeries(s: StatSeries) {
+/** The series the header speaks about: the highlighted line, else the first one. */
+const mainSeries = (series: StatSeries[]) =>
+  series.find((s) => s.kind === 'line') ?? series.find((s) => s.kind !== 'target');
+
+function statusOf(row: StatRow, key: string, coloring: TargetColoring | undefined) {
+  if (!coloring) return null;
+  return targetStatus(numberOf(row[key]), numberOf(row[coloring.key]), {
+    overIsFine: coloring.overIsFine ?? false,
+  });
+}
+
+const fillOf = (status: TargetStatus | null) =>
+  status === null ? COLORS.brand : status === 'within' ? COLORS.within : COLORS.outside;
+
+function renderSeries(s: StatSeries, data: StatRow[], coloring: TargetColoring | undefined) {
   const common = { dataKey: s.key, name: s.name, isAnimationActive: false };
-  if (s.kind === 'bar')
-    return <Bar key={s.key} {...common} fill={COLORS.bar} radius={[3, 3, 0, 0]} />;
+  if (s.kind === 'bar') {
+    return (
+      <Bar key={s.key} {...common} fill={COLORS.brand} radius={[4, 4, 0, 0]}>
+        {data.map((row) => (
+          <Cell
+            key={row.date}
+            fill={fillOf(statusOf(row, s.key, coloring))}
+            fillOpacity={row.partial ? 0.4 : 1}
+          />
+        ))}
+      </Bar>
+    );
+  }
   if (s.kind === 'dots') {
     return (
       <Line
@@ -82,13 +127,200 @@ function renderSeries(s: StatSeries) {
       />
     );
   }
-  const dot = s.kind === 'connected' ? { r: 3, fill: COLORS.connected, stroke: 'none' } : false;
+  const dot = s.kind === 'connected' ? { r: 4, fill: COLORS.brand, stroke: 'none' } : false;
   return (
-    <Line key={s.key} {...common} stroke={COLORS.line} strokeWidth={3} dot={dot} connectNulls />
+    <Line key={s.key} {...common} stroke={COLORS.brand} strokeWidth={2} dot={dot} connectNulls />
   );
 }
 
-/** One statistic over time (README §13.2), with a legend and a text alternative. */
+/**
+ * The latest value, its target and where it stands (README §20.3), so the
+ * chart reads without hovering. A partial row (today, this week) is only
+ * used when nothing else has a value.
+ */
+function ChartHeadline({
+  data,
+  series,
+  format,
+  weekly,
+  coloring,
+}: {
+  data: StatRow[];
+  series: StatSeries[];
+  format: (value: number) => string;
+  weekly: boolean;
+  coloring: TargetColoring | undefined;
+}) {
+  const main = mainSeries(series);
+  if (!main) return null;
+  const filled = data.filter((row) => numberOf(row[main.key]) !== null);
+  const row = filled.filter((r) => !r.partial).at(-1) ?? filled.at(-1);
+  if (!row) return null;
+  const value = numberOf(row[main.key]) as number;
+  const target = coloring ? numberOf(row[coloring.key]) : null;
+  const status = statusOf(row, main.key, coloring);
+  const day = formatLocalDate(row.date);
+  const label = row.partial ? m.latestPartial(day) : weekly ? m.latestWeek(day) : m.latestDay(day);
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span className="text-title font-semibold tabular-nums">{format(value)}</span>
+      {target !== null && (
+        <span className="text-body text-text-muted">{m.targetOf(format(target))}</span>
+      )}
+      {status && (
+        <Badge size="sm" tone={status === 'within' ? 'positive' : 'caution'}>
+          {m.status[status]}
+        </Badge>
+      )}
+      <span className="basis-full text-caption text-text-muted">{label}</span>
+    </div>
+  );
+}
+
+function Legend({
+  series,
+  coloring,
+  hasPartial,
+}: {
+  series: StatSeries[];
+  coloring: TargetColoring | undefined;
+  hasPartial: boolean;
+}) {
+  const colored = coloring !== undefined && series.some((s) => s.kind === 'bar');
+  return (
+    <figcaption className="flex flex-wrap gap-4 pt-3 text-caption text-text-muted">
+      {series
+        .filter((s) => !(colored && s.kind === 'bar'))
+        .map((s) => (
+          <span key={s.key} className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={
+                s.kind === 'dots'
+                  ? 'size-2 rounded-full bg-neutral'
+                  : s.kind === 'target'
+                    ? 'h-0.5 w-4.5 border-t-2 border-dashed border-text-muted'
+                    : s.kind === 'bar'
+                      ? 'size-3 rounded-[3px] bg-brand'
+                      : 'h-0.75 w-4.5 rounded-full bg-brand'
+              }
+            />
+            {s.name}
+          </span>
+        ))}
+      {colored && (
+        <>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-[3px] bg-positive" />
+            {m.legendWithin}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-[3px] bg-caution" />
+            {m.legendOutside}
+          </span>
+        </>
+      )}
+      {hasPartial && (
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-3 rounded-[3px] bg-neutral opacity-40" />
+          {m.legendPartial}
+        </span>
+      )}
+    </figcaption>
+  );
+}
+
+const tickFormat = (decimals: number) => (value: number) =>
+  value.toLocaleString('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+interface ChartOptions {
+  axisFormat?: (value: number) => string;
+  weekly: boolean;
+  zeroLine: boolean;
+  fromZero: boolean;
+  integer: boolean;
+  axisScale: number;
+  coloring?: TargetColoring | undefined;
+}
+
+/** The plot itself: round axis, target coloring, partial rows and the tooltip. */
+function ChartPlot({
+  title,
+  data,
+  series,
+  format,
+  options,
+}: {
+  title: string;
+  data: StatRow[];
+  series: StatSeries[];
+  format: (value: number) => string;
+  options: ChartOptions;
+}) {
+  const { fromZero, integer, axisScale, zeroLine, weekly, coloring } = options;
+  const axis = niceAxis(
+    data.flatMap((row) => series.map((s) => numberOf(row[s.key]))),
+    { fromZero, integer, scale: axisScale },
+  );
+  return (
+    <div
+      role="img"
+      aria-label={m.chartAlt(title, data.length, seriesSummary(data, series, format))}
+      className="h-56"
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid stroke="var(--color-border)" vertical={false} />
+          <XAxis
+            dataKey="date"
+            tickFormatter={shortDate}
+            stroke="var(--color-text-muted)"
+            fontSize={12}
+            tickLine={false}
+            minTickGap={24}
+          />
+          <YAxis
+            domain={axis.domain}
+            ticks={axis.ticks}
+            interval={0}
+            allowDataOverflow
+            tickFormatter={options.axisFormat ?? tickFormat(axis.decimals)}
+            stroke="var(--color-text-muted)"
+            fontSize={12}
+            tickLine={false}
+            width={52}
+          />
+          {(zeroLine || axis.domain[0] < 0) && (
+            <ReferenceLine y={0} stroke="var(--color-text-muted)" />
+          )}
+          <Tooltip
+            formatter={(value, name, item) => {
+              const row = item.payload as StatRow;
+              const suffix = row.partial ? ` (${m.partial})` : '';
+              return [`${format(Number(value))}${suffix}`, String(name)];
+            }}
+            labelFormatter={(date) => {
+              const day = formatLocalDate(String(date));
+              return weekly ? m.weekOf(day) : day;
+            }}
+            contentStyle={{
+              background: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 8,
+              color: 'var(--color-text)',
+            }}
+          />
+          {series.map((s) => renderSeries(s, data, coloring))}
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** One statistic over time (README §13.2, §20.3), with a header, a legend and a text alternative. */
 export function StatChart({
   id,
   title,
@@ -97,11 +329,15 @@ export function StatChart({
   data,
   series,
   format,
-  axisFormat = format,
+  axisFormat,
+  unit,
   weekly = false,
   zeroLine = false,
   fromZero = false,
   integer = false,
+  axisScale = 1,
+  coloring,
+  headline = true,
 }: {
   id: string;
   title: string;
@@ -110,14 +346,22 @@ export function StatChart({
   data: StatRow[];
   series: StatSeries[];
   format: (value: number) => string;
+  /** Labels of the y axis; by default the numbers with the decimals the steps need. */
   axisFormat?: (value: number) => string;
+  /** Unit of the y axis, shown above it. */
+  unit?: string;
   /** Rows are weeks: the tooltip says "Semana de …". */
   weekly?: boolean;
   zeroLine?: boolean;
   fromZero?: boolean;
   /** Counts: the axis has no fractions. */
   integer?: boolean;
+  /** Steps computed in another unit (60: minutes on an axis in hours). */
+  axisScale?: number;
+  coloring?: TargetColoring;
+  headline?: boolean;
 }) {
+  const hasPartial = data.some((row) => row.partial);
   return (
     <Card aria-labelledby={id} className="min-w-0 gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -132,67 +376,33 @@ export function StatChart({
       {data.length === 0 ? (
         <EmptyState className="py-12">{m.emptyPeriod}</EmptyState>
       ) : (
-        <figure className="m-0">
-          <div
-            role="img"
-            aria-label={m.chartAlt(title, data.length, seriesSummary(data, series, format))}
-            className="h-56"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="var(--color-border)" vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={shortDate}
-                  stroke="var(--color-text-muted)"
-                  fontSize={12}
-                  tickLine={false}
-                  minTickGap={24}
-                />
-                <YAxis
-                  domain={fromZero ? [0, 'auto'] : ['auto', 'auto']}
-                  allowDecimals={!integer}
-                  tickFormatter={axisFormat}
-                  stroke="var(--color-text-muted)"
-                  fontSize={12}
-                  tickLine={false}
-                  width={48}
-                />
-                {zeroLine && <ReferenceLine y={0} stroke="var(--color-text-muted)" />}
-                <Tooltip
-                  formatter={(value, name) => [format(Number(value)), String(name)]}
-                  labelFormatter={(date) => {
-                    const day = formatLocalDate(String(date));
-                    return weekly ? m.weekOf(day) : day;
-                  }}
-                  contentStyle={{
-                    background: 'var(--color-surface)',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 8,
-                    color: 'var(--color-text)',
-                  }}
-                />
-                {series.map(renderSeries)}
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption className="flex flex-wrap gap-4 pt-3 text-caption text-text-muted">
-            {series.map((s) => (
-              <span key={s.key} className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={
-                    s.kind === 'dots'
-                      ? 'size-2 rounded-full bg-neutral'
-                      : s.kind === 'target'
-                        ? 'h-0.5 w-4.5 border-t-2 border-dashed border-text-muted'
-                        : 'h-0.75 w-4.5 rounded-full bg-brand'
-                  }
-                />
-                {s.name}
-              </span>
-            ))}
-          </figcaption>
+        <figure className="m-0 flex flex-col gap-2">
+          {headline && (
+            <ChartHeadline
+              data={data}
+              series={series}
+              format={format}
+              weekly={weekly}
+              coloring={coloring}
+            />
+          )}
+          {unit && <span className="text-caption text-text-muted">{m.axisUnit(unit)}</span>}
+          <ChartPlot
+            title={title}
+            data={data}
+            series={series}
+            format={format}
+            options={{
+              ...(axisFormat ? { axisFormat } : {}),
+              weekly,
+              zeroLine,
+              fromZero,
+              integer,
+              axisScale,
+              coloring,
+            }}
+          />
+          <Legend series={series} coloring={coloring} hasPartial={hasPartial} />
         </figure>
       )}
     </Card>
