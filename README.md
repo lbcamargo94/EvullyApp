@@ -231,7 +231,7 @@ Este é o **único** roadmap do projeto.
 | **V1.4** ✓ 1.4.0 (25/11/2026) | Notificações locais / Evully Reminders: lembretes por perfil, horário silencioso e bandeja (§25) |
 | **V1.5** ✓ 1.5.0 (27/11/2026) | Evully Health: exames manuais com a faixa do laboratório, marcadores, comparação e PDF do laudo (§24) |
 | **V1.6** ✓ 1.6.0 (01/12/2026) | Evully Coach AI opcional: chat com contexto escolhido, resumos e propostas de meta e de treino; escondido até o teste com chave real (§21.5) |
-| V1.7 | Gráficos claros: escalas e eixos certos, valores visíveis, médias semanais, cores por meta e roscas onde fazem sentido (§20.3) |
+| **V1.7** ✓ 1.7.0 (02/12/2026) | Gráficos claros: escalas e eixos certos, valores visíveis, médias semanais, cores por meta e roscas onde fazem sentido (§20.3) |
 | V1.8 | Evully Coach local, sem IA: check-in da semana, perguntas prontas, "por que este número", propostas por regra e relatório para o profissional (§21.6) |
 | V1.9 | Composição Nutricional: base de referência TACO, consulta e cálculo por quantidade, micronutrientes (§9.10) |
 | V2.0 | API NestJS + PostgreSQL + conta e login (e-mail, Google, Apple) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
@@ -2370,7 +2370,7 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
     exercício com a escala redonda; "Ver como tabela" nos gráficos do
     Progresso; tooltip com a situação e a semana inteira ("Semana de 24/11
     a 30/11"); DESIGN.md §7;
-  - 1.7.0.
+  - 1.7.0 (lançado em 02/12/2026).
 
 ---
 
