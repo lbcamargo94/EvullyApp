@@ -231,6 +231,9 @@ Este é o **único** roadmap do projeto.
 | **V1.4** ✓ 1.4.0 (25/11/2026) | Notificações locais / Evully Reminders: lembretes por perfil, horário silencioso e bandeja (§25) |
 | **V1.5** ✓ 1.5.0 (27/11/2026) | Evully Health: exames manuais com a faixa do laboratório, marcadores, comparação e PDF do laudo (§24) |
 | **V1.6** ✓ 1.6.0 (01/12/2026) | Evully Coach AI opcional: chat com contexto escolhido, resumos e propostas de meta e de treino; escondido até o teste com chave real (§21.5) |
+| V1.7 | Gráficos claros: escalas e eixos certos, valores visíveis, médias semanais, cores por meta e roscas onde fazem sentido (§20.3) |
+| V1.8 | Evully Coach local, sem IA: check-in da semana, perguntas prontas, "por que este número", propostas por regra e relatório para o profissional (§21.6) |
+| V1.9 | Composição Nutricional: base de referência TACO, consulta e cálculo por quantidade, micronutrientes (§9.10) |
 | V2.0 | API NestJS + PostgreSQL + conta e login (e-mail, Google, Apple) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
 | V2.1 | App Android (React Native com Expo) na Google Play: dados locais com sincronização |
 | V2.2 | App iPhone na App Store (o mesmo app) |
@@ -243,7 +246,13 @@ O celular vem antes do app web (decidido em 16/11/2026): o registro diário
 pelo celular é o maior risco de uso (§33.2), e os apps das lojas guardam os
 dados no aparelho e funcionam sem internet. Android primeiro (conta da
 Google Play com taxa única), depois iPhone (conta da Apple anual). As V1.1 a
-V1.6 continuam antes do servidor.
+V1.9 continuam antes do servidor.
+
+V1.7 a V1.9 (decidido em 01/12/2026): o objetivo é dar à pessoa e ao
+profissional que a acompanha a melhor ajuda para entender os registros,
+poupando trabalho. Os gráficos vêm primeiro porque o Coach local e o
+relatório para o profissional os usam; a Composição Nutricional depois
+alimenta o Coach com micronutrientes.
 
 Regras:
 
@@ -1312,6 +1321,26 @@ Gorduras        xx / meta
 - No Dashboard, o card "Hoje" (calorias, proteína e água) aparece quando o
   perfil tem metas ou registros de nutrição no dia.
 
+### 9.10 Composição Nutricional (V1.9)
+
+Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
+
+- **Base de referência** só para leitura, que vem com o app e funciona sem
+  internet, com fonte e versão: primeiro a **TACO** (NEPA/UNICAMP, que
+  permite a reprodução com citação da fonte). A **TBCA** (USP) só depois de
+  confirmar o uso com a FoRC/USP; a **USDA FoodData Central** (domínio
+  público) como complemento. Open Food Facts não (licença ODbL).
+- O conjunto de dados é gerado por um script de desenvolvimento a partir
+  do arquivo oficial e muda só com uma atualização do app; o backup e a
+  transferência não o levam.
+- Cada valor tem um estado: número, traço, não se aplica ou sem dado; nada
+  ausente vira zero, e um total com dado faltando aparece como incompleto.
+- Fontes diferentes não são juntadas; dentro de uma fonte, sem duplicata
+  pelo código dela, e a fonte fica sempre visível.
+- "Usar este alimento" cria um item no catálogo (§9.2) com fonte e código,
+  e os fluxos de refeição, registro e meta continuam os mesmos.
+- Micronutrientes entram na cópia dos registros (§9.4) numa etapa própria.
+
 ---
 
 ## 10. V0.3 — Treino
@@ -2305,6 +2334,24 @@ acompanhar também o quadril?"). Se aceitas, geram um novo registro em
   `rule_version = tracking_suggestion@<versão>`, junto com a decisão, numa
   transação. Registros anteriores não mudam.
 
+### 20.3 Gráficos claros (V1.7)
+
+Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
+
+- **Escalas honestas:** marcas do eixo em passos redondos, sem rótulos
+  repetidos; barras sempre a partir do zero; unidade em cada eixo.
+- **Valores visíveis** sem passar o mouse: o valor atual em destaque, a
+  meta e a diferença para ela; rótulos nas barras quando cabem.
+- **Menos ruído:** séries diárias longas (calorias, proteína, sono,
+  passos) por média semanal ou com a média de 7 dias por cima; o dia de
+  hoje, ainda incompleto, marcado como parcial.
+- **Cores com sentido:** acima, dentro ou abaixo da meta, pelos tokens e
+  pelas cores de direção (§7.6), nos dois temas.
+- **Roscas** só para partes de um todo com até 5 ou 6 partes: macros do
+  dia e do período (% das calorias), calorias por refeição e cardio por
+  atividade. Séries por grupo muscular ficam em barras horizontais
+  ordenadas.
+
 ---
 
 ## 21. Evully Coach AI
@@ -2462,6 +2509,28 @@ Decidido em 27/11/2026:
     por outro do mesmo grupo no catálogo), aplicadas pelo fluxo normal de
     planos;
   - 1.6.0 (lançado em 01/12/2026, com o Coach escondido).
+
+### 21.6 Evully Coach local, sem IA (V1.8)
+
+Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
+O Coach passa a funcionar sem IA, sem internet e sem assinatura, montado
+pelas funções da V1.2, pelas regras com versão da V1.3 e pela estrutura de
+conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
+
+- **Para a pessoa:** check-in da semana (o que foi bem, o que merece
+  atenção, o que faltou registrar), perguntas prontas no lugar do chat
+  livre ("Estou no ritmo do meu projeto?", "Meu treino está evoluindo?"),
+  "por que este número?" em cards e gráficos e propostas de meta e de
+  treino escolhidas por regras com versão e explicadas.
+- **Para o profissional:** relatório em PDF gerado no computador, com o
+  período e os módulos escolhidos pela pessoa (exames só se ela marcar), e
+  uma página de abertura com o que mudou, o que está fora da meta e as
+  perguntas da pessoa para a consulta.
+- Textos montados por modelos de frase com os números do app; sem
+  diagnóstico nem conselho médico; nada muda sem a pessoa aceitar.
+- Escolher uma opção de meta por regra é uma regra nova: fica descrita, com
+  versão e limites, no planejamento da versão (§9.6 continua: o app nunca
+  cria a primeira meta).
 
 ---
 
