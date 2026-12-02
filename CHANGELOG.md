@@ -6,6 +6,11 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### Segurança
+
+- Ferramentas de desenvolvimento e build: cross-spawn 7.1 e minimatch 11.0.8
+  no electron-builder (alertas do Dependabot); nada muda no app instalado.
+
 ## [1.7.0] - 2026-12-02
 
 V1.7, gráficos claros: cada gráfico mostra o valor atual, a meta e a
