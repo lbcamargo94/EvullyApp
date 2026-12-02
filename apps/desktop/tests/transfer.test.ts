@@ -173,6 +173,7 @@ describe('profile transfer between computers (README §14.4)', () => {
       'proposal',
       'summary',
       'chat',
+      'checkin',
     ]);
     // Proposals and their decisions travel too.
     const decisions = async (h: typeof handlers) =>

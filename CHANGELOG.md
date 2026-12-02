@@ -6,6 +6,17 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.8.0-alpha.1
+
+Início da V1.8, Evully Coach local, sem IA.
+
+- a tela **Coach** fica sempre no menu e funciona sem IA, sem internet e sem
+  chave; a parte da OpenAI continua escondida;
+- **Check-in da semana:** os últimos 7 dias lidos por regras fixas em "O que
+  foi bem", "O que merece atenção" e "O que faltou registrar", com "Ver os
+  números usados";
+- o perfil Demo ganha um check-in.
+
 ### Segurança
 
 - Ferramentas de desenvolvimento e build: cross-spawn 7.1 e minimatch 11.0.8

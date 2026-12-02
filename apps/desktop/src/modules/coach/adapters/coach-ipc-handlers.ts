@@ -1,4 +1,5 @@
 import type { IpcHandlers } from '../../../shared/ipc-channels';
+import { RequestCoachCheckIn } from '../application/local-coach';
 import {
   DeleteCoachConversation,
   GetCoachConversation,
@@ -40,6 +41,7 @@ type CoachChannels =
   | 'coach:conversation'
   | 'coach:delete-conversation'
   | 'coach:summary'
+  | 'coach:check-in'
   | 'coach:propose-target'
   | 'coach:proposals'
   | 'coach:decide'
@@ -58,6 +60,7 @@ export function coachIpcHandlers(deps: CoachDeps): Pick<IpcHandlers, CoachChanne
     'coach:usage': (input) => new GetCoachUsage(deps).execute(input),
     'coach:send': (input) => new SendCoachMessage(deps).execute(input),
     'coach:summary': (input) => new RequestCoachSummary(deps).execute(input),
+    'coach:check-in': (input) => new RequestCoachCheckIn(deps).execute(input),
     'coach:propose-target': (input) => new RequestCoachProposal(deps).execute(input),
     'coach:proposals': (input) => new ListCoachProposals(deps).execute(input),
     'coach:decide': (input) => new DecideCoachProposal(deps).execute(input),

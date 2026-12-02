@@ -5,6 +5,7 @@ import type {
   RequestCoachWorkoutProposalInput,
   CoachSendResult,
   CoachSettings,
+  RequestCoachCheckInInput,
   RequestCoachSummaryInput,
   SendCoachMessageInput,
 } from '@evully/contracts';
@@ -134,6 +135,14 @@ export function useRequestCoachSummary(profileId: string) {
   const client = useEvullyClient();
   return useCoachAnswer(profileId, (input: Omit<RequestCoachSummaryInput, 'profileId'>) =>
     client.coach.summary({ ...input, profileId }),
+  );
+}
+
+/** The local weekly check-in (README §21.6); it starts a new conversation. */
+export function useRequestCoachCheckIn(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<RequestCoachCheckInInput, 'profileId'>) =>
+    client.coach.checkIn({ ...input, profileId }),
   );
 }
 

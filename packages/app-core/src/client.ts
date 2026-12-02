@@ -96,6 +96,7 @@ import type {
   CoachConversationSummary,
   CoachSendResult,
   SendCoachMessageInput,
+  RequestCoachCheckInInput,
   RequestCoachSummaryInput,
   RequestCoachProposalInput,
   DecideCoachProposalInput,
@@ -353,6 +354,8 @@ export interface EvullyClient {
     send(input: SendCoachMessageInput): Promise<CoachSendResult>;
     /** Weekly or monthly summary, only on request (README §21.5). */
     summary(input: RequestCoachSummaryInput): Promise<CoachSendResult>;
+    /** The local weekly check-in (README §21.6): no AI, no network. */
+    checkIn(input: RequestCoachCheckInInput): Promise<CoachSendResult>;
     /** A nutrition target proposal; nothing changes until the person decides (README §21.2). */
     proposeTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
     proposals(profileId: string, conversationId: string): Promise<CoachProposal[]>;

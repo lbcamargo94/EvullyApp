@@ -70,6 +70,7 @@ import {
   coachSendResultSchema,
   sendCoachMessageInputSchema,
   coachSettingsSchema,
+  requestCoachCheckInInputSchema,
   requestCoachSummaryInputSchema,
   coachProposalSchema,
   decideCoachProposalInputSchema,
@@ -364,6 +365,7 @@ export const ipcChannels = {
   'coach:usage': { input: profileScopedInputSchema, output: coachUsageSchema },
   'coach:send': { input: sendCoachMessageInputSchema, output: coachSendResultSchema },
   'coach:summary': { input: requestCoachSummaryInputSchema, output: coachSendResultSchema },
+  'coach:check-in': { input: requestCoachCheckInInputSchema, output: coachSendResultSchema },
   'coach:propose-target': {
     input: requestCoachProposalInputSchema,
     output: coachSendResultSchema,

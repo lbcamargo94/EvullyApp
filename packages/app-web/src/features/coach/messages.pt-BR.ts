@@ -23,6 +23,20 @@ export const coachMessages = {
   title: 'Coach',
   subtitle: 'Experimental. Perguntas sobre os seus números, respondidas pela OpenAI.',
   experimental: 'Experimental',
+  localSubtitle: 'Acompanhamento calculado no seu computador, sem IA e sem internet.',
+  emptyLocal:
+    'Peça o check-in da semana: o que foi bem, o que merece atenção e o que faltou registrar.',
+  checkInTitle: 'Check-in da semana',
+  checkInHint:
+    'Os últimos 7 dias comparados com as metas, por regras fixas. Nada sai do computador.',
+  checkIn: 'Fazer o check-in da semana',
+  checkInError: 'Não foi possível fazer o check-in. Tente de novo.',
+  localMeta: 'Montado no seu computador, sem IA',
+  localNotice: 'Feito por regras fixas com os seus números. Não é orientação médica.',
+  showUsed: 'Ver os números usados',
+  usedTitle: 'Números usados',
+  usedDescription: (version: string) =>
+    `Regras ${version}, com estes números dos últimos 7 dias e dos 7 anteriores:`,
   setupTitle: 'Falta configurar o Coach',
   setupBody: 'Salve uma chave de API e escolha um modelo em Configurações › Coach.',
   openSettings: 'Abrir Configurações',
@@ -62,7 +76,7 @@ export const coachMessages = {
   weekSummary: 'Resumo da semana',
   monthSummary: 'Resumo do mês',
   summaryNeedsModules: 'Marque ao menos um módulo para pedir um resumo.',
-  kindBadges: { summary: 'Resumo', proposal: 'Proposta' } satisfies Record<
+  kindBadges: { summary: 'Resumo', proposal: 'Proposta', checkin: 'Check-in' } satisfies Record<
     Exclude<CoachConversationKind, 'chat'>,
     string
   >,
