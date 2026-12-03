@@ -6,6 +6,11 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### Segurança
+
+- Ferramenta de build: o `app-builder-lib` do electron-builder passa de fato
+  ao minimatch 11.0.8 (alerta do Dependabot); nada muda no app instalado.
+
 ### 1.8.0-alpha.4
 
 - **Relatório para o profissional em PDF**, feito no seu computador e sem
