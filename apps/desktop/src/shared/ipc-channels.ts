@@ -71,6 +71,7 @@ import {
   sendCoachMessageInputSchema,
   coachSettingsSchema,
   requestCoachCheckInInputSchema,
+  askCoachQuestionInputSchema,
   requestCoachSummaryInputSchema,
   coachProposalSchema,
   decideCoachProposalInputSchema,
@@ -366,6 +367,7 @@ export const ipcChannels = {
   'coach:send': { input: sendCoachMessageInputSchema, output: coachSendResultSchema },
   'coach:summary': { input: requestCoachSummaryInputSchema, output: coachSendResultSchema },
   'coach:check-in': { input: requestCoachCheckInInputSchema, output: coachSendResultSchema },
+  'coach:ask-local': { input: askCoachQuestionInputSchema, output: coachSendResultSchema },
   'coach:propose-target': {
     input: requestCoachProposalInputSchema,
     output: coachSendResultSchema,

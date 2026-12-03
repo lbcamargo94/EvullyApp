@@ -173,6 +173,7 @@ describe('profile transfer between computers (README §14.4)', () => {
       'proposal',
       'summary',
       'chat',
+      'question',
       'checkin',
     ]);
     // Proposals and their decisions travel too.

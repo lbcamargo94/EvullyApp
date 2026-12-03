@@ -6,6 +6,18 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.8.0-alpha.2
+
+- **Perguntas prontas** no Coach, sem IA: "Estou no ritmo do meu projeto?",
+  "Meu treino está evoluindo?", "Estou batendo as metas de alimentação?",
+  "Como está meu sono?", "Estou me movimentando o suficiente?" e "Como estão
+  meus hábitos?", respondidas com os números dos últimos 30 dias comparados
+  com os 30 anteriores;
+- **"Por que este número?"** ao lado do peso no Início, das calorias e da
+  proteína em "Hoje" e do volume de treino em "Comparar períodos": a regra,
+  os registros usados e o período;
+- o perfil Demo ganha uma pergunta pronta.
+
 ### 1.8.0-alpha.1
 
 Início da V1.8, Evully Coach local, sem IA.

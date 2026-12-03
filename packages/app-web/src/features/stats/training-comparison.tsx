@@ -21,6 +21,7 @@ import {
 import { sharedMessages } from '../shared/messages.pt-BR';
 import { muscleGroupLabels } from '../workouts/messages.pt-BR';
 import { Missing, Row } from './comparison-table';
+import { VolumeWhy } from '../explain/explanations';
 import { comparisonMessages as m, formatWhole } from './messages.pt-BR';
 
 /** Finished workouts and the active plans' schedules, as the domain reads them. */
@@ -57,7 +58,19 @@ export function TrainingRows({
         current={formatWhole(current.sets)}
         previous={formatWhole(previous.sets)}
       />
-      <Row label={m.volume} current={kg(current.volumeKg)} previous={kg(previous.volumeKg)} />
+      <Row
+        label={m.volume}
+        current={kg(current.volumeKg)}
+        previous={kg(previous.volumeKg)}
+        why={
+          <VolumeWhy
+            workouts={current.workouts}
+            sets={current.sets}
+            volumeKg={current.volumeKg}
+            days={days}
+          />
+        }
+      />
     </>
   );
 }

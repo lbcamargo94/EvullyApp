@@ -47,6 +47,7 @@ import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { CheckInAction } from './check-in-action';
+import { QuestionActions } from './question-actions';
 import { coachMessages as m, coachModuleLabels, formatCoachDate } from './messages.pt-BR';
 import { ProposalActions, ProposalCard } from './proposal-card';
 import { WorkoutProposalActions, WorkoutProposalCard } from './workout-proposal-card';
@@ -348,6 +349,7 @@ function NewConversationActions({
     <div className="flex flex-col gap-4">
       <p className="text-text-muted">{ai ? m.emptyChat : m.emptyLocal}</p>
       <CheckInAction {...props} />
+      <QuestionActions {...props} />
       {ai && (
         <>
           <SummaryActions {...props} />

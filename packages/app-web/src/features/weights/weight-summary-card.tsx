@@ -1,6 +1,7 @@
 import { changeTone, formatChange, formatKg, formatLocalDate } from '@evully/app-core';
 import type { WeightDisplay, WeightSummary } from '@evully/contracts';
 import { StatCard, TrendIndicator } from '@evully/ui';
+import { WeightWhy } from '../explain/explanations';
 import { weightMessages as m } from './messages.pt-BR';
 
 /**
@@ -20,6 +21,7 @@ export function WeightSummaryCard({
     return (
       <StatCard
         label={display === 'trend' ? m.trend : m.current}
+        action={<WeightWhy summary={summary} display={display} />}
         value={m.insufficient}
         insufficient
         footnote={m.noWeighingsHint}
@@ -36,6 +38,7 @@ export function WeightSummaryCard({
   return (
     <StatCard
       label={label}
+      action={<WeightWhy summary={summary} display={display} />}
       value={main === null ? m.insufficient : formatKg(main)}
       insufficient={main === null}
       badge={
