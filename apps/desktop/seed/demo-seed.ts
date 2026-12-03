@@ -547,6 +547,7 @@ export async function seedDemo(
     if (day % SIGNAL_REVIEW_DAYS === 0) await reviewSignals(ctx, date);
   }
   await healthExams(ctx, today);
+  await coachCheckIn(ctx, today);
   await coach(ctx, today);
   // Today's evaluation leaves the current signals open on the Dashboard.
   await handlers['recommendations:list']({ profileId: ctx.profileId });
@@ -629,6 +630,48 @@ async function coach(ctx: Context, today: LocalDate) {
   await coachConversation(ctx, today);
   await handlers['coach:set-enabled']({ profileId, enabled: false });
 }
+
+/**
+ * The local Coach's weekly check-in (README §21.6), which needs no AI: the
+ * demo profile's weighings and nights of the last 7 days. Asked before the
+ * AI conversations, so they stay first in the list.
+ */
+async function coachCheckIn(ctx: Context, today: LocalDate) {
+  const { handlers, profileId } = ctx;
+  const weights = await handlers['weights:list']({ profileId });
+  const nights = await handlers['sleep:list']({ profileId });
+  const context = buildCoachContext(
+    {
+      ...EMPTY_COACH_SOURCES,
+      objective: 'fat_loss',
+      weights: weights.map((w) => ({ date: w.measuredOn, value: w.weightKg })),
+      nights: nights.map((n) => ({ date: n.sleepDate, value: n.durationMinutes })),
+      sleepTargetMinutes: 480,
+    },
+    ['body', 'sleep'],
+    7,
+    today,
+  );
+  ctx.clock.set(today, '12:20');
+  const result = await handlers['coach:check-in']({ profileId, context });
+  if (!result.ok) throw new Error('The demo check-in was not saved');
+}
+
+const EMPTY_COACH_SOURCES: CoachContextSources = {
+  objective: null,
+  weights: [],
+  measurements: [],
+  sessions: [],
+  plans: [],
+  nutrition: [],
+  nights: [],
+  sleepTargetMinutes: null,
+  cardio: [],
+  cardioTargetMinutes: null,
+  steps: null,
+  stepsTarget: null,
+  habits: [],
+};
 
 /**
  * One demo conversation, answered by the seed's fake provider, so the Coach

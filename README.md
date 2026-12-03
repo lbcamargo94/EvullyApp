@@ -2532,7 +2532,7 @@ Decidido em 27/11/2026:
 
 ### 21.6 Evully Coach local, sem IA (V1.8)
 
-Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
+Decidido em 01/12/2026; escopo detalhado decidido em 02/12/2026 (abaixo).
 O Coach passa a funcionar sem IA, sem internet e sem assinatura, montado
 pelas funções da V1.2, pelas regras com versão da V1.3 e pela estrutura de
 conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
@@ -2551,6 +2551,37 @@ conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
 - Escolher uma opção de meta por regra é uma regra nova: fica descrita, com
   versão e limites, no planejamento da versão (§9.6 continua: o app nunca
   cria a primeira meta).
+- **Tela (decidido em 02/12/2026):** a tela Coach fica sempre no menu. Sem a
+  IA (escondida ou desligada), ela mostra só o Coach local: sem o selo
+  "Experimental", sem a caixa de pergunta e sem consentimento, chave ou
+  rede. Com a IA liberada e ligada (§21.5), as duas partes convivem.
+- **Check-in da semana (`coach.checkin@1`):** só quando a pessoa pede; os
+  números de "Comparar períodos" (§20.1) dos últimos 7 dias, de todos os
+  módulos, lidos por regras fixas em três listas: "O que foi bem", "O que
+  merece atenção" e "O que faltou registrar". Limites da versão 1:
+  - menos de 4 dias com registro (alimentação, sono, passos) ou nenhuma
+    pesagem ou treino: faltou registrar;
+  - peso pela tendência: variação abaixo de 0,1 kg é estável; cair é bom em
+    perda de gordura e subir em ganho de massa (estável, nesses dois, merece
+    atenção); em manutenção e recomposição, a variação é só informada;
+  - calorias dentro de ±10% da meta (§20.3); proteína e sono a partir de 90%
+    da meta; cardio a partir de 100% da meta da semana; passos com a meta
+    batida em 5 dos 7 dias;
+  - treinos planejados feitos (ou o total, sem plano) e recordes pessoais;
+  - hábitos feitos em 5 dias ou mais vão para "foi bem", em 2 ou menos para
+    "merece atenção".
+
+  O check-in é uma conversa do tipo `checkin`, com o título "Check-in da
+  semana · 26/11 a 02/12", que guarda os números lidos ("Ver os números
+  usados") e não entra no registro de uso, que conta só chamadas ao
+  provedor.
+- **Entregas:**
+  - 1.8.0-alpha.1: tela Coach sempre no menu e check-in da semana;
+  - 1.8.0-alpha.2: perguntas prontas e "por que este número?";
+  - 1.8.0-alpha.3: propostas de meta e de treino por regras com versão;
+  - 1.8.0-alpha.4: relatório em PDF para o profissional, com as perguntas
+    para a consulta;
+  - 1.8.0.
 
 ---
 

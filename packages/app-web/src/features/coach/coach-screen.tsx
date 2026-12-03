@@ -1,6 +1,8 @@
 import {
   buildCoachContext,
   COACH_CHAT_INSTRUCTIONS,
+  COACH_CHECKIN_VERSION,
+  LOCAL_COACH_MODEL,
   COACH_MODULES,
   COACH_SUMMARY_DAYS,
   coachInstructionsFor,
@@ -20,6 +22,7 @@ import {
 import type {
   CoachMessage,
   CoachProposal,
+  CoachSendResult,
   CoachSummaryPeriod,
   CoachWorkoutProposal,
 } from '@evully/contracts';
@@ -42,7 +45,8 @@ import {
 } from '@evully/ui';
 import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link } from 'react-router';
+import { CheckInAction } from './check-in-action';
 import { coachMessages as m, coachModuleLabels, formatCoachDate } from './messages.pt-BR';
 import { ProposalActions, ProposalCard } from './proposal-card';
 import { WorkoutProposalActions, WorkoutProposalCard } from './workout-proposal-card';
@@ -63,17 +67,18 @@ export function CoachScreen() {
   const { profileId } = useCurrentProfile();
   const { data: settings } = useCoachSettings(profileId);
   if (!profileId || !settings) return null;
-  if (!settings.available) return <Navigate to="/app/settings" replace />;
-  if (!settings.enabled) return <Navigate to="/app/settings?tab=coach" replace />;
+  // The AI part shows only where it is offered and the profile turned it on;
+  // the local Coach works for everyone (README §21.6).
+  const ai = settings.available && settings.enabled;
 
   return (
     <>
       <ScreenHeader
         title={m.title}
-        description={m.subtitle}
-        actions={<Badge tone="caution">{m.experimental}</Badge>}
+        description={ai ? m.subtitle : m.localSubtitle}
+        {...(ai && { actions: <Badge tone="caution">{m.experimental}</Badge> })}
       />
-      {(!settings.hasKey || !settings.model) && (
+      {ai && (!settings.hasKey || !settings.model) && (
         <Alert
           tone="caution"
           title={m.setupTitle}
@@ -86,7 +91,7 @@ export function CoachScreen() {
           {m.setupBody}
         </Alert>
       )}
-      <CoachWorkspace profileId={profileId} />
+      <CoachWorkspace profileId={profileId} ai={ai} />
     </>
   );
 }
@@ -108,7 +113,7 @@ function useConversationWorkoutProposals(
   return useCoachWorkoutProposals(profileId, id).data ?? [];
 }
 
-function CoachWorkspace({ profileId }: { profileId: string }) {
+function CoachWorkspace({ profileId, ai }: { profileId: string; ai: boolean }) {
   const [conversationId, setConversationId] = useState<string | null>(null);
   // Kept here: starting a conversation remounts the chat, the choice stays.
   const [modules, setModules] = useState<CoachModule[]>(['body', 'training']);
@@ -123,6 +128,7 @@ function CoachWorkspace({ profileId }: { profileId: string }) {
       <Chat
         key={conversationId ?? 'new'}
         profileId={profileId}
+        ai={ai}
         conversationId={conversationId}
         onStarted={setConversationId}
         modules={modules}
@@ -206,8 +212,13 @@ function ConversationList({
   );
 }
 
+/** The message of a refused answer, if the last one was refused. */
+const failureOf = (result: CoachSendResult | undefined) =>
+  result && !result.ok ? m.errors[result.error] : null;
+
 function Chat({
   profileId,
+  ai,
   conversationId,
   onStarted,
   modules,
@@ -216,6 +227,8 @@ function Chat({
   onPeriodChange,
 }: {
   profileId: string;
+  /** The AI's question box and actions; without it, only the local Coach. */
+  ai: boolean;
   conversationId: string | null;
   onStarted: (id: string) => void;
   modules: CoachModule[];
@@ -224,13 +237,11 @@ function Chat({
   onPeriodChange: (period: Period) => void;
 }) {
   const { data: conversation } = useCoachConversation(profileId, conversationId);
-  const proposals = useConversationProposals(profileId, conversation);
-  const workoutProposals = useConversationWorkoutProposals(profileId, conversation);
   const sources = useCoachSources(profileId);
   const send = useSendCoachMessage(profileId);
   const [question, setQuestion] = useState('');
   const messages = conversation?.messages ?? [];
-  const failure = send.data && !send.data.ok ? m.errors[send.data.error] : null;
+  const failure = failureOf(send.data);
 
   const toggle = (module: CoachModule, on: boolean) =>
     onModulesChange(COACH_MODULES.filter((x) => (x === module ? on : modules.includes(x))));
@@ -256,74 +267,78 @@ function Chat({
     <Card aria-label={conversation?.title ?? m.newConversation} className="gap-5">
       {messages.length === 0 ? (
         <NewConversationActions
+          ai={ai}
           profileId={profileId}
           sources={sources}
           modules={modules}
           onStarted={onStarted}
         />
       ) : (
-        <ol className="flex flex-col gap-4" aria-live="polite">
-          {messages.map((message) => (
-            <ChatMessage
-              key={message.id}
-              message={message}
-              proposal={proposals.find((p) => p.messageId === message.id)}
-              workoutProposal={workoutProposals.find((p) => p.messageId === message.id)}
-              profileId={profileId}
-            />
-          ))}
-        </ol>
+        <MessageList profileId={profileId} conversation={conversation} messages={messages} />
       )}
 
-      <form onSubmit={submit} className="flex flex-col gap-4 border-t border-border pt-4">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-body font-medium">{m.contextTitle}</legend>
-          <p className="text-caption text-text-muted">{m.contextHint}</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label={m.modulesLabel}>
-            {COACH_MODULES.map((module) => (
-              <label key={module} className="flex min-h-11 items-center gap-2 text-body">
-                <Checkbox
-                  checked={modules.includes(module)}
-                  onChange={(e) => toggle(module, e.target.checked)}
-                />
-                {coachModuleLabels[module]}
-              </label>
-            ))}
+      {ai && (
+        <form onSubmit={submit} className="flex flex-col gap-4 border-t border-border pt-4">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-body font-medium">{m.contextTitle}</legend>
+            <p className="text-caption text-text-muted">{m.contextHint}</p>
+            <div
+              className="flex flex-wrap gap-x-5 gap-y-2"
+              role="group"
+              aria-label={m.modulesLabel}
+            >
+              {COACH_MODULES.map((module) => (
+                <label key={module} className="flex min-h-11 items-center gap-2 text-body">
+                  <Checkbox
+                    checked={modules.includes(module)}
+                    onChange={(e) => toggle(module, e.target.checked)}
+                  />
+                  {coachModuleLabels[module]}
+                </label>
+              ))}
+            </div>
+            <SegmentedControl
+              label={m.periodLabel}
+              options={PERIODS.map((p) => ({ value: p, label: m.periods[p] }))}
+              value={period}
+              onChange={onPeriodChange}
+            />
+          </fieldset>
+          <Field id="coach-question" label={m.questionLabel}>
+            <textarea
+              id="coach-question"
+              className={textarea}
+              maxLength={2000}
+              placeholder={m.questionPlaceholder}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+          </Field>
+          {(failure || send.isError) && (
+            <Alert tone="danger" title={m.errorTitle}>
+              {failure ?? m.unexpected}
+            </Alert>
+          )}
+          <div>
+            <Button type="submit" busy={send.isPending} disabled={!question.trim()}>
+              {send.isPending ? m.sending : m.send}
+            </Button>
           </div>
-          <SegmentedControl
-            label={m.periodLabel}
-            options={PERIODS.map((p) => ({ value: p, label: m.periods[p] }))}
-            value={period}
-            onChange={onPeriodChange}
-          />
-        </fieldset>
-        <Field id="coach-question" label={m.questionLabel}>
-          <textarea
-            id="coach-question"
-            className={textarea}
-            maxLength={2000}
-            placeholder={m.questionPlaceholder}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-          />
-        </Field>
-        {(failure || send.isError) && (
-          <Alert tone="danger" title={m.errorTitle}>
-            {failure ?? m.unexpected}
-          </Alert>
-        )}
-        <div>
-          <Button type="submit" busy={send.isPending} disabled={!question.trim()}>
-            {send.isPending ? m.sending : m.send}
-          </Button>
-        </div>
-      </form>
+        </form>
+      )}
     </Card>
   );
 }
 
-/** What a new conversation offers besides a question: summaries and proposals. */
-function NewConversationActions(props: {
+/**
+ * What a new conversation offers: the local check-in always; with the AI,
+ * also a question, summaries and proposals.
+ */
+function NewConversationActions({
+  ai,
+  ...props
+}: {
+  ai: boolean;
   profileId: string;
   sources: CoachContextSources;
   modules: CoachModule[];
@@ -331,10 +346,15 @@ function NewConversationActions(props: {
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-text-muted">{m.emptyChat}</p>
-      <SummaryActions {...props} />
-      <ProposalActions {...props} />
-      <WorkoutProposalActions {...props} />
+      <p className="text-text-muted">{ai ? m.emptyChat : m.emptyLocal}</p>
+      <CheckInAction {...props} />
+      {ai && (
+        <>
+          <SummaryActions {...props} />
+          <ProposalActions {...props} />
+          <WorkoutProposalActions {...props} />
+        </>
+      )}
     </div>
   );
 }
@@ -418,6 +438,39 @@ function MessageProposals({
   );
 }
 
+/** The messages of a conversation, each with the proposal it carries. */
+function MessageList({
+  profileId,
+  conversation,
+  messages,
+}: {
+  profileId: string;
+  conversation: { id: string; kind: string } | undefined;
+  messages: CoachMessage[];
+}) {
+  const proposals = useConversationProposals(profileId, conversation);
+  const workoutProposals = useConversationWorkoutProposals(profileId, conversation);
+  return (
+    <ol className="flex flex-col gap-4" aria-live="polite">
+      {messages.map((message) => (
+        <ChatMessage
+          key={message.id}
+          message={message}
+          proposal={proposals.find((p) => p.messageId === message.id)}
+          workoutProposal={workoutProposals.find((p) => p.messageId === message.id)}
+          profileId={profileId}
+        />
+      ))}
+    </ol>
+  );
+}
+
+/** Tokens of an AI answer; null when the provider did not say. */
+const tokensOf = (message: CoachMessage) =>
+  message.inputTokens === null && message.outputTokens === null
+    ? null
+    : (message.inputTokens ?? 0) + (message.outputTokens ?? 0);
+
 function ChatMessage({
   message,
   proposal,
@@ -431,10 +484,7 @@ function ChatMessage({
 }) {
   const [showing, setShowing] = useState(false);
   const mine = message.role === 'user';
-  const tokens =
-    message.inputTokens === null && message.outputTokens === null
-      ? null
-      : (message.inputTokens ?? 0) + (message.outputTokens ?? 0);
+  const local = isLocal(message);
 
   return (
     <li
@@ -456,38 +506,67 @@ function ChatMessage({
       {mine && message.sent && (
         <>
           <Button variant="ghost" className="self-start px-0" onClick={() => setShowing(true)}>
-            {m.showSent}
+            {local ? m.showUsed : m.showSent}
           </Button>
-          <Dialog open={showing} onOpenChange={setShowing}>
-            <DialogContent>
-              <DialogTitle>{m.sentTitle}</DialogTitle>
-              <DialogDescription>
-                {m.sentDescription(message.sent.promptVersion, message.sent.earlierMessages)}
-              </DialogDescription>
-              <pre className="max-h-80 overflow-auto rounded-sm bg-surface-muted p-3 text-caption">
-                {JSON.stringify(message.sent.context, null, 2)}
-              </pre>
-              <details>
-                <summary className="cursor-pointer text-caption">{m.instructionsTitle}</summary>
-                <p className="mt-2 whitespace-pre-wrap text-caption text-text-muted">
-                  {coachInstructionsFor(message.sent.promptVersion) ?? COACH_CHAT_INSTRUCTIONS}
-                </p>
-              </details>
-              <Button variant="secondary" className="self-end" onClick={() => setShowing(false)}>
-                {m.close}
-              </Button>
-            </DialogContent>
-          </Dialog>
+          <SentDialog sent={message.sent} local={local} open={showing} onOpenChange={setShowing} />
         </>
       )}
       {!mine && (
         <>
           <span className="text-caption text-text-muted">
-            {m.answerMeta(message.model, tokens)}
+            {local ? m.localMeta : m.answerMeta(message.model, tokensOf(message))}
           </span>
-          <span className="text-caption text-text-muted">{m.answerNotice}</span>
+          <span className="text-caption text-text-muted">
+            {local ? m.localNotice : m.answerNotice}
+          </span>
         </>
       )}
     </li>
+  );
+}
+
+/** Written on the computer by the local Coach (README §21.6), not by the AI. */
+const isLocal = (message: CoachMessage) =>
+  message.role === 'user'
+    ? message.sent?.promptVersion === COACH_CHECKIN_VERSION
+    : message.model === LOCAL_COACH_MODEL;
+
+/** "Ver o que foi enviado", or for the local Coach "Ver os números usados". */
+function SentDialog({
+  sent,
+  local,
+  open,
+  onOpenChange,
+}: {
+  sent: NonNullable<CoachMessage['sent']>;
+  local: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>{local ? m.usedTitle : m.sentTitle}</DialogTitle>
+        <DialogDescription>
+          {local
+            ? m.usedDescription(sent.promptVersion)
+            : m.sentDescription(sent.promptVersion, sent.earlierMessages)}
+        </DialogDescription>
+        <pre className="max-h-80 overflow-auto rounded-sm bg-surface-muted p-3 text-caption">
+          {JSON.stringify(sent.context, null, 2)}
+        </pre>
+        {!local && (
+          <details>
+            <summary className="cursor-pointer text-caption">{m.instructionsTitle}</summary>
+            <p className="mt-2 whitespace-pre-wrap text-caption text-text-muted">
+              {coachInstructionsFor(sent.promptVersion) ?? COACH_CHAT_INSTRUCTIONS}
+            </p>
+          </details>
+        )}
+        <Button variant="secondary" className="self-end" onClick={() => onOpenChange(false)}>
+          {m.close}
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 }

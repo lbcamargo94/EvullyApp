@@ -65,6 +65,9 @@ describe('demo seed (npm run seed)', () => {
       ['connection_test', false],
     ]);
     expect(await sentWeighings(handlers, profileId)).toBeGreaterThan(0);
+    // The local check-in needs no AI (README §21.6).
+    const talks = await handlers['coach:conversations']({ profileId });
+    expect(talks.filter((t) => t.kind === 'checkin')).toHaveLength(1);
     expect((await handlers['measurements:list']({ profileId })).length).toBe(9);
     expect((await handlers['nutrition:history']({ profileId })).length).toBeGreaterThan(100);
     expect((await handlers['cardio:overview']({ profileId })).target?.minutesPerWeek).toBe(150);

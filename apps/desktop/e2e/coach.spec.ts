@@ -1,14 +1,31 @@
 import { createProfile, expect, go, test } from './fixtures';
 
-test('the Coach stays hidden until the test with a real key (README §21.5)', async ({ evully }) => {
+test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', async ({
+  evully,
+}) => {
   const { page } = evully;
   await createProfile(page, 'Ana');
+  // The AI settings stay hidden until the test with a real key.
   await go(page, 'Configurações');
   await expect(page.getByRole('tab', { name: 'Geral' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Coach' })).toHaveCount(0);
+
+  await go(page, 'Coach');
+  await expect(page.getByText('sem IA e sem internet')).toBeVisible();
+  await expect(page.getByText('Experimental')).toHaveCount(0);
+  await expect(page.getByLabel('Sua pergunta')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fazer o check-in da semana' }).click();
+  const answer = page.getByRole('listitem').filter({ hasText: 'O que foi bem' });
+  await expect(answer).toContainText('O que faltou registrar');
+  await expect(answer).toContainText('Nenhuma pesagem nos últimos 7 dias.');
+  await expect(answer).toContainText('Montado no seu computador, sem IA');
   await expect(
-    page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Coach' }),
-  ).toHaveCount(0);
+    page.getByRole('button', { name: /^Check-in da semana · \d{2}\/\d{2} a \d{2}\/\d{2}/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Ver os números usados' }).click();
+  await expect(page.getByRole('dialog', { name: 'Números usados' })).toContainText(
+    'coach.checkin@1',
+  );
 });
 
 // EVULLY_COACH=1 shows the hidden Coach outside the installed app. No call
