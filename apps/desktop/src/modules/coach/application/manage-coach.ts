@@ -8,11 +8,15 @@ import type {
 } from '@evully/contracts';
 import { openAiChatModels, usageTotals, ValidationError } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
+import type { FoodLogRepository } from '../../nutrition/ports/food-log-repository';
 import type { NutritionTargetRepository } from '../../nutrition/ports/targets-water-repository';
 import type { ProfileRepository } from '../../profiles/ports/profile-repository';
 import type { SettingsRepository } from '../../settings/ports/settings-repository';
+import type { ProjectRepository } from '../../tracking/ports/project-repository';
+import type { WeightRepository } from '../../weights/ports/weight-repository';
 import type { Clock, IdGenerator } from '../../shared/ports';
 import type { ExerciseRepository } from '../../workouts/ports/exercise-repository';
+import type { SessionRepository } from '../../workouts/ports/session-repository';
 import type { WorkoutPlanRepository } from '../../workouts/ports/workout-plan-repository';
 import type {
   AIProvider,
@@ -40,6 +44,11 @@ export interface CoachDeps {
   /** Read for the plan and the catalog; an accepted proposal changes the plan (README §10.2). */
   plans: WorkoutPlanRepository;
   exercises: ExerciseRepository;
+  /** Read by the local Coach's proposal rules (README §21.6). */
+  weights: WeightRepository;
+  projects: ProjectRepository;
+  foodLogs: FoodLogRepository;
+  sessions: SessionRepository;
   clock: Clock;
   ids: IdGenerator;
 }

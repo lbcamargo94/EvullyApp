@@ -2594,6 +2594,29 @@ conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
   consumidos, planejados à parte, e a meta em vigor desde quando) e do volume
   em "Comparar períodos" (Σ carga × repetições das séries concluídas, com
   treinos, séries e período). Mostra só o que o número já usou.
+- **Propostas por regra (decidido em 03/12/2026):** "Revisar minha meta" e
+  "Revisar meu plano de treino" escolhem entre as mesmas opções que a IA
+  recebe (§21.5) e explicam com os números lidos. A pessoa aceita, edita ou
+  rejeita como qualquer proposta, sem IA; a meta aceita entra com a origem
+  `coach` (§22). Sem os dados necessários, a resposta lista o que falta e
+  nada é proposto.
+  - **Meta (`coach.target_rule@1`):** precisa de meta em vigor, projeto ativo
+    com objetivo, calorias registradas em 5 de 7 dias em cada uma das 2
+    últimas semanas e a tendência de peso (§7.2) de hoje e de 1, 2 e 3
+    semanas atrás. Ritmo = variação da tendência em 3 semanas ÷ 3. Perda de
+    gordura: −100 kcal se o ritmo não cair 0,1 kg por semana; +100 kcal se
+    cair mais rápido que a faixa do projeto ou, sem faixa, mais de 1% por
+    semana. Ganho de massa: o espelho (+100 se não subir 0,1 kg por semana;
+    −100 acima da faixa ou de 0,5% por semana). Manutenção: ±100 kcal além de
+    ±0,25% por semana. Recomposição: calorias mantidas. Proteína: 1,6 g por
+    kg da tendência quando a meta está abaixo disso.
+  - **Treino (`coach.workout_rule@1`):** um plano ativo, últimas 4 semanas,
+    até 3 mudanças na ordem do plano. Exercício por repetições feito em 6 ou
+    mais sessões cuja melhor carga das últimas 2 semanas não passou a das 2
+    anteriores: próxima faixa de repetições. Exercício deixado de fora em
+    todas as vezes que o dia dele foi treinado (plano com 4 semanas ou mais):
+    troca pelo primeiro do mesmo grupo muscular, sem repetir a troca. A
+    dupla progressão continua em Recomendações (§20.2).
 - **Entregas:**
   - 1.8.0-alpha.1: tela Coach sempre no menu e check-in da semana;
   - 1.8.0-alpha.2: perguntas prontas e "por que este número?";

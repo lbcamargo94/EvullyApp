@@ -381,6 +381,14 @@ export const ipcChannels = {
     input: requestCoachWorkoutProposalInputSchema,
     output: coachSendResultSchema,
   },
+  'coach:propose-local-target': {
+    input: requestCoachProposalInputSchema,
+    output: coachSendResultSchema,
+  },
+  'coach:propose-local-workout': {
+    input: requestCoachWorkoutProposalInputSchema,
+    output: coachSendResultSchema,
+  },
   'coach:workout-proposals': {
     input: coachConversationInputSchema,
     output: z.array(coachWorkoutProposalSchema),

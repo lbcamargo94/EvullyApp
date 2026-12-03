@@ -80,27 +80,32 @@ export class AskCoachQuestion {
 }
 
 /** A new conversation with the request, the figures read and the local answer. */
-async function saveLocalAnswer(
+export async function saveLocalAnswer(
   deps: CoachDeps,
   profileId: string,
   local: {
-    kind: 'checkin' | 'question';
+    kind: 'checkin' | 'question' | 'proposal';
     title: string;
     question: string;
     version: string;
     context: CoachContext;
     answer: string;
   },
+  /** Runs once the answer is saved, such as to keep a proposal on it. */
+  onSaved?: (conversationId: string, answerId: string) => Promise<void>,
 ): Promise<CoachSendResult> {
   const at = deps.clock.nowIso();
   const conversationId = deps.ids.next();
+  // Ids are time-ordered: the question first, then the answer.
+  const questionId = deps.ids.next();
+  const answerId = deps.ids.next();
   await deps.conversations.append(profileId, {
     conversationId,
     newConversation: { title: local.title, kind: local.kind },
     at,
     messages: [
       {
-        id: deps.ids.next(),
+        id: questionId,
         role: 'user',
         content: local.question,
         promptVersion: local.version,
@@ -112,7 +117,7 @@ async function saveLocalAnswer(
         createdAt: at,
       },
       {
-        id: deps.ids.next(),
+        id: answerId,
         role: 'assistant',
         content: local.answer,
         promptVersion: null,
@@ -125,6 +130,7 @@ async function saveLocalAnswer(
       },
     ],
   });
+  await onSaved?.(conversationId, answerId);
   const conversation = await new GetCoachConversation(deps).execute({ profileId, conversationId });
   return { ok: true, conversation };
 }

@@ -112,6 +112,9 @@ export const proposalMessages = {
   needsTarget: 'Defina uma meta em Configurações › Nutrição para pedir uma proposta.',
   needsNutrition: 'Marque Nutrição abaixo para pedir uma proposta de meta.',
   proposeTarget: 'Propor meta nutricional',
+  localHint:
+    'Regras fixas leem a tendência de peso das últimas 3 semanas e os dias com alimentação registrada, e propõem 100 kcal a mais ou a menos e proteína a partir de 1,6 g/kg. Nada muda sem você aceitar.',
+  reviewTarget: 'Revisar minha meta',
   errorTitle: 'A proposta não foi pedida',
   unexpected: 'Algo deu errado. Tente pedir a proposta de novo.',
   cardTitle: 'Proposta de meta nutricional',
@@ -164,6 +167,9 @@ export const workoutProposalMessages = {
   needsPlan: 'Crie um plano com exercícios em Treinos para pedir uma proposta.',
   needsTraining: 'Marque Treinos abaixo para pedir uma proposta de treino.',
   proposeWorkout: 'Propor ajuste de treino',
+  localHint:
+    'Regras fixas leem as últimas 4 semanas: um exercício com a carga parada passa para a próxima faixa de repetições e um que não foi feito é trocado por outro do mesmo grupo. Até três mudanças; nada muda sem você aceitar.',
+  reviewWorkout: 'Revisar meu plano de treino',
   errorTitle: 'A proposta não foi pedida',
   unexpected: 'Algo deu errado. Tente pedir a proposta de novo.',
   cardTitle: (plan: string) => `Proposta para o plano ${plan}`,

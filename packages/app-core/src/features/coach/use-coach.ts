@@ -159,10 +159,12 @@ const proposalsKey = (profileId: string, conversationId: string) =>
   ['coach-proposals', profileId, conversationId] as const;
 
 /** Asks for a nutrition target proposal (README §21.5); it starts a new conversation. */
-export function useRequestCoachProposal(profileId: string) {
+export function useRequestCoachProposal(profileId: string, local = false) {
   const client = useEvullyClient();
   return useCoachAnswer(profileId, (input: Omit<RequestCoachProposalInput, 'profileId'>) =>
-    client.coach.proposeTarget({ ...input, profileId }),
+    local
+      ? client.coach.proposeLocalTarget({ ...input, profileId })
+      : client.coach.proposeTarget({ ...input, profileId }),
   );
 }
 
@@ -196,10 +198,12 @@ const workoutProposalsKey = (profileId: string, conversationId: string) =>
   ['coach-workout-proposals', profileId, conversationId] as const;
 
 /** A workout plan proposal (README §21.5, alpha.5); nothing changes yet. */
-export function useRequestCoachWorkoutProposal(profileId: string) {
+export function useRequestCoachWorkoutProposal(profileId: string, local = false) {
   const client = useEvullyClient();
   return useCoachAnswer(profileId, (input: Omit<RequestCoachWorkoutProposalInput, 'profileId'>) =>
-    client.coach.proposeWorkout({ ...input, profileId }),
+    local
+      ? client.coach.proposeLocalWorkout({ ...input, profileId })
+      : client.coach.proposeWorkout({ ...input, profileId }),
   );
 }
 

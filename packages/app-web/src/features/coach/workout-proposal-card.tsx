@@ -26,27 +26,37 @@ function useProposalPlan(profileId: string) {
   return { usable, planId, setChosen };
 }
 
+/** Why a proposal cannot be asked yet; the rules need only a plan. */
+function blockedBy(planId: string | null, ai: boolean, modules: CoachModule[]): string | null {
+  if (!planId) return m.needsPlan;
+  return ai && !modules.includes('training') ? m.needsTraining : null;
+}
+
 /** "Propor ajuste de treino": one active plan with exercises and the Treinos module. */
 export function WorkoutProposalActions({
+  ai,
   profileId,
   sources,
   modules,
   onStarted,
 }: {
+  /** Without the AI, versioned rules propose (README §21.6). */
+  ai: boolean;
   profileId: string;
   sources: CoachContextSources;
   modules: CoachModule[];
   onStarted: (id: string) => void;
 }) {
   const { usable, planId, setChosen } = useProposalPlan(profileId);
-  const propose = useRequestCoachWorkoutProposal(profileId);
+  const propose = useRequestCoachWorkoutProposal(profileId, !ai);
   const failure =
     propose.data && !propose.data.ok ? coachMessages.errors[propose.data.error] : null;
-  const blocked = !planId ? m.needsPlan : !modules.includes('training') ? m.needsTraining : null;
+  const blocked = blockedBy(planId, ai, modules);
 
   const ask = () => {
     if (propose.isPending || blocked || !planId) return;
-    const context = buildCoachContext(sources, modules, PROPOSAL_DAYS, localToday());
+    const sent: CoachModule[] = ai ? modules : ['training'];
+    const context = buildCoachContext(sources, sent, PROPOSAL_DAYS, localToday());
     propose.mutate(
       { planId, context },
       { onSuccess: (result) => result.ok && onStarted(result.conversation.id) },
@@ -58,7 +68,7 @@ export function WorkoutProposalActions({
       <h2 id="coach-workout-title" className="text-body font-medium">
         {m.title}
       </h2>
-      <p className="text-caption text-text-muted">{blocked ?? m.hint}</p>
+      <p className="text-caption text-text-muted">{blocked ?? (ai ? m.hint : m.localHint)}</p>
       {usable.length > 1 && (
         <Field id="coach-workout-plan" label={m.plan}>
           <NativeSelect
@@ -81,7 +91,7 @@ export function WorkoutProposalActions({
           busy={propose.isPending}
           onClick={ask}
         >
-          {m.proposeWorkout}
+          {ai ? m.proposeWorkout : m.reviewWorkout}
         </Button>
       </div>
       {(failure || propose.isError) && (
