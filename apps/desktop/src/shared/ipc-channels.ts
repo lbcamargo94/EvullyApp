@@ -72,6 +72,11 @@ import {
   coachSettingsSchema,
   requestCoachCheckInInputSchema,
   askCoachQuestionInputSchema,
+  exportCoachReportInputSchema,
+  exportCoachReportResultSchema,
+  consultQuestionSchema,
+  addConsultQuestionInputSchema,
+  consultQuestionIdInputSchema,
   requestCoachSummaryInputSchema,
   coachProposalSchema,
   decideCoachProposalInputSchema,
@@ -368,6 +373,22 @@ export const ipcChannels = {
   'coach:summary': { input: requestCoachSummaryInputSchema, output: coachSendResultSchema },
   'coach:check-in': { input: requestCoachCheckInInputSchema, output: coachSendResultSchema },
   'coach:ask-local': { input: askCoachQuestionInputSchema, output: coachSendResultSchema },
+  'coach:export-report': {
+    input: exportCoachReportInputSchema,
+    output: exportCoachReportResultSchema,
+  },
+  'coach:consult-questions': {
+    input: profileScopedInputSchema,
+    output: z.array(consultQuestionSchema),
+  },
+  'coach:add-consult-question': {
+    input: addConsultQuestionInputSchema,
+    output: z.array(consultQuestionSchema),
+  },
+  'coach:remove-consult-question': {
+    input: consultQuestionIdInputSchema,
+    output: z.array(consultQuestionSchema),
+  },
   'coach:propose-target': {
     input: requestCoachProposalInputSchema,
     output: coachSendResultSchema,

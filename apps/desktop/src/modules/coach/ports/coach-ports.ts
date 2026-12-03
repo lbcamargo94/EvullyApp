@@ -9,7 +9,12 @@ import type {
   CoachTargetValues,
   CoachWorkoutChange,
 } from '@evully/contracts';
-import type { CoachItemOptions, CoachPlanSnapshot, CoachTargetOptions } from '@evully/domain';
+import type {
+  CoachItemOptions,
+  CoachPlanSnapshot,
+  CoachReport,
+  CoachTargetOptions,
+} from '@evully/domain';
 
 /**
  * The profile's API key (README §21.3), encrypted by the operating system and
@@ -165,6 +170,27 @@ export interface CoachWorkoutProposalRepository {
   ): Promise<CoachWorkoutProposalRecord[]>;
   /** Records the decision only while the proposal is open; false when it was not. */
   decide(profileId: string, id: string, decision: CoachWorkoutDecision): Promise<boolean>;
+}
+
+export interface ConsultQuestionRecord {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+/** Questions for the consultation (README §21.6), per profile; soft delete only. */
+export interface ConsultQuestionRepository {
+  /** Oldest first, without deleted ones. */
+  list(profileId: string): Promise<ConsultQuestionRecord[]>;
+  insert(profileId: string, question: ConsultQuestionRecord): Promise<void>;
+  /** False when the question is not this profile's or was already removed. */
+  softDelete(profileId: string, id: string, at: string): Promise<boolean>;
+}
+
+/** Saves the report for the professional as a PDF made on the computer (README §21.6). */
+export interface CoachReportFiles {
+  /** Asks where to save; null when the person cancels. Returns the file name. */
+  savePdf(defaultFileName: string, report: CoachReport): Promise<string | null>;
 }
 
 /** Conversations of one profile (README §6.1); soft delete only. */

@@ -49,6 +49,7 @@ test('seed the development database', { timeout: 600_000 }, async () => {
       transferFiles: noTransferFiles,
       healthFiles: seedHealthFiles,
       coach: seedCoach,
+      reportFiles: seedCoach.reportFiles,
       updater: noUpdates,
       reminders: noReminders(),
     });

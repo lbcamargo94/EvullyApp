@@ -676,6 +676,13 @@ async function coachCheckIn(ctx: Context, today: LocalDate) {
     context: buildCoachContext(EMPTY_COACH_SOURCES, ['body', 'nutrition'], 30, today),
   });
   if (!target.ok) throw new Error('The demo target review was not saved');
+  // Questions for the consultation, printed in the report (README §21.6).
+  for (const text of [
+    'Posso aumentar o cardio sem perder massa?',
+    'A proteína de 185 g por dia está adequada?',
+  ]) {
+    await handlers['coach:add-consult-question']({ profileId, text });
+  }
   const [plan] = (await handlers['workout-plans:list']({ profileId })).filter(
     (p) => p.status === 'active',
   );
@@ -843,6 +850,7 @@ const SEED_COACH = memoryCoach();
 export const seedCoach = {
   secrets: SEED_COACH.secrets,
   provider: SEED_COACH.provider,
+  reportFiles: SEED_COACH.reportFiles,
   available: true,
 };
 

@@ -6,6 +6,16 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.8.0-alpha.4
+
+- **Relatório para o profissional em PDF**, feito no seu computador e sem
+  internet: você escolhe o período (30 ou 60 dias), os módulos e, só se
+  marcar, os exames (apenas os resultados fora da faixa);
+- primeira página com o que mudou, o que está fora da meta e as suas
+  **perguntas para a consulta**, que você anota na tela do Coach;
+- depois, os números de cada módulo comparados com o período anterior;
+- o perfil Demo ganha duas perguntas para a consulta.
+
 ### 1.8.0-alpha.3
 
 - **Revisar minha meta:** sem IA, regras fixas leem a tendência de peso das

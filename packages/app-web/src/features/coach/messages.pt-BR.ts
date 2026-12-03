@@ -186,3 +186,21 @@ export const workoutProposalMessages = {
   keepOne: 'Marque pelo menos uma mudança.',
   saveEdited: 'Aplicar as marcadas',
 };
+
+/** "Relatório para o profissional" (README §21.6). */
+export const reportMessages = {
+  title: 'Relatório para o profissional',
+  hint: 'Um PDF feito no seu computador para levar à consulta: o que mudou, o que está fora da meta, suas perguntas e os números do período. Nada é enviado.',
+  period: 'Período',
+  days: (days: number) => `Últimos ${days} dias`,
+  modules: 'Módulos do relatório',
+  exams: 'Exames (só os resultados fora da faixa)',
+  generate: 'Gerar relatório em PDF',
+  saved: (fileName: string) => `Relatório salvo: ${fileName}`,
+  error: 'Não foi possível gerar o relatório. Tente de novo.',
+  questionsTitle: 'Perguntas para a consulta',
+  noQuestions: 'Anote aqui o que você quer perguntar; elas entram na primeira página.',
+  newQuestion: 'Nova pergunta',
+  addQuestion: 'Adicionar',
+  removeQuestion: (text: string) => `Remover a pergunta "${text}"`,
+} as const;

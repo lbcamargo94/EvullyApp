@@ -69,6 +69,7 @@ describe('demo seed (npm run seed)', () => {
     const talks = await handlers['coach:conversations']({ profileId });
     expect(talks.filter((t) => t.kind === 'checkin')).toHaveLength(1);
     expect(talks.filter((t) => t.kind === 'question')).toHaveLength(1);
+    expect(await handlers['coach:consult-questions']({ profileId })).toHaveLength(2);
     const reviews = talks.filter((t) => t.title.startsWith('Revisão')).map((t) => t.title);
     expect(reviews).toEqual([
       expect.stringMatching(/^Revisão do treino · /),

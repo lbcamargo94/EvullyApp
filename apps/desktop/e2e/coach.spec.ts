@@ -1,4 +1,6 @@
-import { createProfile, expect, go, test } from './fixtures';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { answerSaveDialog, createProfile, expect, go, test } from './fixtures';
 
 test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', async ({
   evully,
@@ -52,6 +54,24 @@ test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', 
   await expect(page.getByRole('button', { name: 'Aceitar' })).toHaveCount(0);
 });
 
+test('saves the report for the professional as a PDF (README §21.6)', async ({
+  evully,
+  dataDir,
+}) => {
+  const { page, app } = evully;
+  await createProfile(page, 'Ana');
+  await go(page, 'Coach');
+  await page.getByLabel('Nova pergunta').fill('Posso aumentar o cardio?');
+  await page.getByRole('button', { name: 'Adicionar' }).click();
+  await expect(page.getByText('Posso aumentar o cardio?')).toBeVisible();
+
+  const file = join(dataDir, 'relatorio.pdf');
+  await answerSaveDialog(app, file);
+  await page.getByRole('button', { name: 'Gerar relatório em PDF' }).click();
+  await expect(page.getByText('Relatório salvo: relatorio.pdf')).toBeVisible();
+  expect(readFileSync(file).subarray(0, 5).toString()).toBe('%PDF-');
+});
+
 // EVULLY_COACH=1 shows the hidden Coach outside the installed app. No call
 // reaches the network here: "Testar conexão" and the chat answers are covered
 // by the desktop tests with a fake provider (README §21.5).
@@ -90,7 +110,10 @@ test.describe('with the Coach shown', () => {
     await go(page, 'Coach');
     await expect(page.getByText('Falta configurar o Coach')).toBeVisible();
     await expect(page.getByText('Exames de saúde nunca são enviados')).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Sono' }).check();
+    await page
+      .getByRole('group', { name: 'Módulos', exact: true })
+      .getByRole('checkbox', { name: 'Sono' })
+      .check();
     await page.getByLabel('Sua pergunta').fill('Como foi meu mês?');
     await page.getByRole('button', { name: 'Enviar' }).click();
     await expect(

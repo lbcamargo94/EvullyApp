@@ -273,6 +273,37 @@ export const askCoachQuestionInputSchema = z.object({
   context: coachContextSchema,
 });
 
+/** The report for the professional (README §21.6): the last 30 or 60 days. */
+export const coachReportDaysSchema = z.union([z.literal(30), z.literal(60)]);
+
+export const exportCoachReportInputSchema = z.object({
+  profileId: z.uuid(),
+  /** Exams go only when the person marks them (README §27). */
+  includeExams: z.boolean(),
+  context: coachContextSchema,
+});
+
+export const exportCoachReportResultSchema = z.object({ fileName: z.string() }).nullable();
+
+/** A question the person wants to take to the consultation. */
+export const CONSULT_QUESTION_MAX_LENGTH = 300;
+export const consultQuestionSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  createdAt: z.string(),
+});
+
+export const addConsultQuestionInputSchema = z.object({
+  profileId: z.uuid(),
+  text: z
+    .string()
+    .trim()
+    .min(1, 'Escreva a pergunta')
+    .max(CONSULT_QUESTION_MAX_LENGTH, 'Use até 300 caracteres'),
+});
+
+export const consultQuestionIdInputSchema = z.object({ profileId: z.uuid(), id: z.uuid() });
+
 export const coachConversationKindSchema = z.enum([
   'chat',
   'summary',
@@ -512,6 +543,11 @@ export type CoachSummaryPeriod = z.infer<typeof coachSummaryPeriodSchema>;
 export type RequestCoachSummaryInput = z.infer<typeof requestCoachSummaryInputSchema>;
 export type RequestCoachCheckInInput = z.infer<typeof requestCoachCheckInInputSchema>;
 export type AskCoachQuestionInput = z.infer<typeof askCoachQuestionInputSchema>;
+export type ExportCoachReportInput = z.infer<typeof exportCoachReportInputSchema>;
+export type ExportCoachReportResult = z.infer<typeof exportCoachReportResultSchema>;
+export type ConsultQuestion = z.infer<typeof consultQuestionSchema>;
+export type AddConsultQuestionInput = z.infer<typeof addConsultQuestionInputSchema>;
+export type ConsultQuestionIdInput = z.infer<typeof consultQuestionIdInputSchema>;
 export type CoachConversationKind = z.infer<typeof coachConversationKindSchema>;
 export type CoachConversationInput = z.infer<typeof coachConversationInputSchema>;
 export type CoachMessage = z.infer<typeof coachMessageSchema>;

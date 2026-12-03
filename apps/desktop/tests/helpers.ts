@@ -1,4 +1,4 @@
-import { parseLocalDate } from '@evully/domain';
+import { parseLocalDate, type CoachReport } from '@evully/domain';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +13,7 @@ import type {
   CoachChatRequest,
   CoachChatResult,
   CoachConnectionCheck,
+  CoachReportFiles,
   CoachSecretStore,
 } from '../src/modules/coach/ports/coach-ports';
 import type { HealthDocumentFiles } from '../src/modules/health/ports/health-repository';
@@ -95,6 +96,8 @@ export function memoryCoach(
       outputTokens: 30,
     } as CoachChatResult,
     chats: [] as CoachChatRequest[],
+    /** Reports "saved" as PDFs, with the file name chosen. */
+    reports: [] as { fileName: string; report: CoachReport }[],
   };
   const secrets: CoachSecretStore = {
     available: () => available,
@@ -114,7 +117,13 @@ export function memoryCoach(
       return state.answer;
     },
   };
-  return { state, secrets, provider };
+  const reportFiles: CoachReportFiles = {
+    savePdf: async (fileName, report) => {
+      state.reports.push({ fileName, report });
+      return fileName;
+    },
+  };
+  return { state, secrets, provider, reportFiles };
 }
 
 /** Reminders that are never shown (seed). */
@@ -149,6 +158,7 @@ export async function createTestApp(
   healthFiles: HealthDocumentFiles = noHealthFiles,
   coach: Pick<ReturnType<typeof memoryCoach>, 'secrets' | 'provider'> & {
     available?: boolean;
+    reportFiles?: CoachReportFiles;
   } = memoryCoach(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));
@@ -175,6 +185,7 @@ export async function createTestApp(
     transferFiles,
     healthFiles,
     coach: { available: true, ...coach },
+    reportFiles: coach.reportFiles ?? memoryCoach().reportFiles,
     updater: noUpdates,
     reminders: {
       notifier: { show: (notice) => notices.push(notice) },

@@ -106,6 +106,7 @@ export function selectExportRows(all: ProfileTables): ProfileTables {
       (p) => p.conversation_id,
       idsOf(conversations),
     ),
+    coach_consult_questions: live(all.coach_consult_questions),
   };
 }
 

@@ -51,6 +51,7 @@ export * from './coach/context';
 export * from './coach/check-in';
 export * from './coach/questions';
 export * from './coach/local-proposals';
+export * from './coach/report';
 export * from './coach/prompt';
 export * from './coach/proposals';
 export * from './coach/workout-proposals';

@@ -222,6 +222,12 @@ export const ipcEvullyClient: EvullyClient = {
     summary: (input) => call('coach:summary', input),
     checkIn: (input) => call('coach:check-in', input),
     askLocal: (input) => call('coach:ask-local', input),
+    exportReport: (input) => call('coach:export-report', input),
+    consultQuestions: (profileId) => call('coach:consult-questions', { profileId }),
+    addConsultQuestion: (profileId, text) =>
+      call('coach:add-consult-question', { profileId, text }),
+    removeConsultQuestion: (profileId, id) =>
+      call('coach:remove-consult-question', { profileId, id }),
     proposeTarget: (input) => call('coach:propose-target', input),
     proposeLocalTarget: (input) => call('coach:propose-local-target', input),
     proposeLocalWorkout: (input) => call('coach:propose-local-workout', input),
