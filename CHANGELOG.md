@@ -6,6 +6,18 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.8.0-alpha.3
+
+- **Revisar minha meta:** sem IA, regras fixas leem a tendência de peso das
+  últimas 3 semanas, os dias com alimentação registrada e o projeto, e
+  propõem 100 kcal a mais ou a menos e proteína a partir de 1,6 g/kg, com os
+  números usados; sem os dados, a resposta diz o que falta;
+- **Revisar meu plano de treino:** um exercício com a carga parada em 4
+  semanas passa para a próxima faixa de repetições e um que ficou de fora do
+  treino é trocado por outro do mesmo grupo (até três mudanças);
+- você aceita, edita ou rejeita como qualquer proposta; nada muda sozinho;
+- o perfil Demo ganha uma revisão de meta e uma de treino.
+
 ### 1.8.0-alpha.2
 
 - **Perguntas prontas** no Coach, sem IA: "Estou no ritmo do meu projeto?",

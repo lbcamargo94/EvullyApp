@@ -669,6 +669,24 @@ async function coachCheckIn(ctx: Context, today: LocalDate) {
   ctx.clock.set(today, '12:25');
   const asked = await handlers['coach:ask-local']({ profileId, question: 'pace', context: month });
   if (!asked.ok) throw new Error('The demo question was not saved');
+  // Rule proposals of the local Coach (README §21.6), left open to decide.
+  ctx.clock.set(today, '12:30');
+  const target = await handlers['coach:propose-local-target']({
+    profileId,
+    context: buildCoachContext(EMPTY_COACH_SOURCES, ['body', 'nutrition'], 30, today),
+  });
+  if (!target.ok) throw new Error('The demo target review was not saved');
+  const [plan] = (await handlers['workout-plans:list']({ profileId })).filter(
+    (p) => p.status === 'active',
+  );
+  if (!plan) return;
+  ctx.clock.set(today, '12:35');
+  const workout = await handlers['coach:propose-local-workout']({
+    profileId,
+    planId: plan.id,
+    context: buildCoachContext(EMPTY_COACH_SOURCES, ['training'], 30, today),
+  });
+  if (!workout.ok) throw new Error('The demo workout review was not saved');
 }
 
 const EMPTY_COACH_SOURCES: CoachContextSources = {

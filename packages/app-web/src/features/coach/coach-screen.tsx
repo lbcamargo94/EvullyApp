@@ -350,13 +350,9 @@ function NewConversationActions({
       <p className="text-text-muted">{ai ? m.emptyChat : m.emptyLocal}</p>
       <CheckInAction {...props} />
       <QuestionActions {...props} />
-      {ai && (
-        <>
-          <SummaryActions {...props} />
-          <ProposalActions {...props} />
-          <WorkoutProposalActions {...props} />
-        </>
-      )}
+      {ai && <SummaryActions {...props} />}
+      <ProposalActions ai={ai} {...props} />
+      <WorkoutProposalActions ai={ai} {...props} />
     </div>
   );
 }

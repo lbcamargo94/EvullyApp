@@ -21,29 +21,36 @@ type Key = (typeof KEYS)[number];
 
 /** "Propor meta nutricional": needs a target in force and the Nutrição module. */
 export function ProposalActions({
+  ai,
   profileId,
   sources,
   modules,
   onStarted,
 }: {
+  /** Without the AI, versioned rules propose (README §21.6). */
+  ai: boolean;
   profileId: string;
   sources: CoachContextSources;
   modules: CoachModule[];
   onStarted: (id: string) => void;
 }) {
   const { data: target } = useNutritionTarget(profileId);
-  const propose = useRequestCoachProposal(profileId);
+  const propose = useRequestCoachProposal(profileId, !ai);
   const failure =
     propose.data && !propose.data.ok ? coachMessages.errors[propose.data.error] : null;
-  const blocked = !target
-    ? m.needsTarget
-    : !modules.includes('nutrition')
-      ? m.needsNutrition
-      : null;
+  // The rules say what is missing themselves; the AI needs the target and Nutrição.
+  const blocked = !ai
+    ? null
+    : !target
+      ? m.needsTarget
+      : !modules.includes('nutrition')
+        ? m.needsNutrition
+        : null;
 
   const ask = () => {
     if (propose.isPending || blocked) return;
-    const context = buildCoachContext(sources, modules, PROPOSAL_DAYS, localToday());
+    const sent: CoachModule[] = ai ? modules : ['body', 'nutrition'];
+    const context = buildCoachContext(sources, sent, PROPOSAL_DAYS, localToday());
     propose.mutate(
       { context },
       { onSuccess: (result) => result.ok && onStarted(result.conversation.id) },
@@ -55,7 +62,7 @@ export function ProposalActions({
       <h2 id="coach-proposals-title" className="text-body font-medium">
         {m.title}
       </h2>
-      <p className="text-caption text-text-muted">{blocked ?? m.hint}</p>
+      <p className="text-caption text-text-muted">{blocked ?? (ai ? m.hint : m.localHint)}</p>
       <div>
         <Button
           variant="secondary"
@@ -63,7 +70,7 @@ export function ProposalActions({
           busy={propose.isPending}
           onClick={ask}
         >
-          {m.proposeTarget}
+          {ai ? m.proposeTarget : m.reviewTarget}
         </Button>
       </div>
       {(failure || propose.isError) && (

@@ -361,6 +361,9 @@ export interface EvullyClient {
     askLocal(input: AskCoachQuestionInput): Promise<CoachSendResult>;
     /** A nutrition target proposal; nothing changes until the person decides (README §21.2). */
     proposeTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
+    /** Target and workout proposals by versioned rules (README §21.6): no AI, no network. */
+    proposeLocalTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
+    proposeLocalWorkout(input: RequestCoachWorkoutProposalInput): Promise<CoachSendResult>;
     proposals(profileId: string, conversationId: string): Promise<CoachProposal[]>;
     decide(input: DecideCoachProposalInput): Promise<CoachProposal>;
     /** A workout plan proposal; the plan only changes when the person decides. */

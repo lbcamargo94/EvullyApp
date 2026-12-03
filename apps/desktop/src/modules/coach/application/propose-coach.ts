@@ -23,6 +23,7 @@ import {
   NotFoundError,
   pickCoachTarget,
   ValidationError,
+  isLocalProposalVersion,
 } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
 import type { CoachProposalRecord } from '../ports/coach-ports';
@@ -150,9 +151,11 @@ export class DecideCoachProposal {
 
   async execute({ profileId, proposalId, decision }: DecideCoachProposalInput) {
     const { deps } = this;
-    await enabledProfile(deps, profileId);
+    await new GetProfile(deps.profiles).execute({ id: profileId });
     const proposal = await deps.proposals.get(profileId, proposalId);
     if (!proposal) throw new NotFoundError('coach.proposal_not_found', 'Proposal not found');
+    // A rule's proposal needs no AI (README §21.6); the AI's still needs the Coach on.
+    if (!isLocalProposalVersion(proposal.promptVersion)) await enabledProfile(deps, profileId);
     if (proposal.status !== 'open') {
       throw new ConflictError('coach.proposal_decided', 'The proposal was already decided');
     }

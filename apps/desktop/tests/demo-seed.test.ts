@@ -69,6 +69,11 @@ describe('demo seed (npm run seed)', () => {
     const talks = await handlers['coach:conversations']({ profileId });
     expect(talks.filter((t) => t.kind === 'checkin')).toHaveLength(1);
     expect(talks.filter((t) => t.kind === 'question')).toHaveLength(1);
+    const reviews = talks.filter((t) => t.title.startsWith('Revisão')).map((t) => t.title);
+    expect(reviews).toEqual([
+      expect.stringMatching(/^Revisão do treino · /),
+      expect.stringMatching(/^Revisão da meta · /),
+    ]);
     expect((await handlers['measurements:list']({ profileId })).length).toBe(9);
     expect((await handlers['nutrition:history']({ profileId })).length).toBeGreaterThan(100);
     expect((await handlers['cardio:overview']({ profileId })).target?.minutesPerWeek).toBe(150);

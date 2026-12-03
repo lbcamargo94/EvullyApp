@@ -41,6 +41,15 @@ test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', 
     page.getByRole('listitem').filter({ hasText: 'Não há sono registrado nos últimos 30 dias.' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /^Como está meu sono\?/ })).toBeVisible();
+
+  // A rule proposal: without the data, it says what is missing and proposes nothing.
+  await page.getByRole('button', { name: 'Nova conversa' }).click();
+  await page.getByRole('button', { name: 'Revisar minha meta' }).click();
+  const review = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Ainda não dá para revisar a meta:' });
+  await expect(review).toContainText('Não há meta nutricional em vigor.');
+  await expect(page.getByRole('button', { name: 'Aceitar' })).toHaveCount(0);
 });
 
 // EVULLY_COACH=1 shows the hidden Coach outside the installed app. No call

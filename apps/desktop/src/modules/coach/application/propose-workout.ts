@@ -23,6 +23,7 @@ import {
   NotFoundError,
   pickCoachWorkout,
   ValidationError,
+  isLocalProposalVersion,
   type CoachPlanItemState,
   type CoachWorkoutChoice,
 } from '@evully/domain';
@@ -211,9 +212,11 @@ export class DecideCoachWorkoutProposal {
 
   async execute({ profileId, proposalId, decision }: DecideCoachWorkoutProposalInput) {
     const { deps } = this;
-    await enabledProfile(deps, profileId);
+    await new GetProfile(deps.profiles).execute({ id: profileId });
     const proposal = await deps.workoutProposals.get(profileId, proposalId);
     if (!proposal) throw new NotFoundError('coach.proposal_not_found', 'Proposal not found');
+    // A rule's proposal needs no AI (README §21.6); the AI's still needs the Coach on.
+    if (!isLocalProposalVersion(proposal.promptVersion)) await enabledProfile(deps, profileId);
     if (proposal.status !== 'open') {
       throw new ConflictError('coach.proposal_decided', 'The proposal was already decided');
     }
