@@ -68,6 +68,7 @@ export {
   COACH_QUESTION_IDS,
   COACH_QUESTIONS,
   COACH_QUESTIONS_VERSION,
+  COACH_REPORT_DAYS,
   type CoachQuestionId,
   TREND_MIN_DAYS,
   TREND_WINDOW_DAYS,
@@ -114,3 +115,4 @@ export {
 } from '@evully/domain';
 export * from './features/reminders/use-reminders';
 export * from './features/explain/explain';
+export * from './features/coach/use-report';

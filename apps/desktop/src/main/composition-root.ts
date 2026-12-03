@@ -39,7 +39,11 @@ import { KyselyCoachConversationRepository } from '../modules/coach/adapters/kys
 import { KyselyCoachProposalRepository } from '../modules/coach/adapters/kysely-coach-proposal-repository';
 import { KyselyCoachUsageRepository } from '../modules/coach/adapters/kysely-coach-usage-repository';
 import { KyselyCoachWorkoutProposalRepository } from '../modules/coach/adapters/kysely-coach-workout-proposal-repository';
-import type { AIProvider, CoachSecretStore } from '../modules/coach/ports/coach-ports';
+import type {
+  AIProvider,
+  CoachReportFiles,
+  CoachSecretStore,
+} from '../modules/coach/ports/coach-ports';
 import { healthIpcHandlers } from '../modules/health/adapters/health-ipc-handlers';
 import { KyselyHealthDocumentRepository } from '../modules/health/adapters/kysely-health-document-repository';
 import { KyselyHealthExamRepository } from '../modules/health/adapters/kysely-health-repository';
@@ -86,6 +90,7 @@ import {
 import { weightIpcHandlers } from '../modules/weights/adapters/weight-ipc-handlers';
 import { KyselyExerciseRepository } from '../modules/workouts/adapters/kysely-exercise-repository';
 import { KyselyWorkoutPlanRepository } from '../modules/workouts/adapters/kysely-workout-plan-repository';
+import { KyselyConsultQuestionRepository } from '../modules/coach/adapters/kysely-consult-question-repository';
 import { KyselySessionRepository } from '../modules/workouts/adapters/kysely-session-repository';
 import { workoutIpcHandlers } from '../modules/workouts/adapters/workout-ipc-handlers';
 import type { IpcHandlers } from '../shared/ipc-channels';
@@ -115,6 +120,8 @@ interface Dependencies {
   /** Evully Coach AI (README §21.5): the key store and the provider. */
   /** `available` is false until the real-key test (README §21.5): the Coach stays hidden. */
   coach: { secrets: CoachSecretStore; provider: AIProvider; available: boolean };
+  /** Saves the report for the professional as a PDF (README §21.6). */
+  reportFiles: CoachReportFiles;
   updater: Updater;
   reminders: {
     notifier: Notifier;
@@ -138,6 +145,7 @@ export function buildApp({
   transferFiles,
   healthFiles,
   coach,
+  reportFiles,
   updater,
   reminders,
 }: Dependencies) {
@@ -319,6 +327,9 @@ export function buildApp({
       projects,
       foodLogs,
       sessions: new KyselySessionRepository(db),
+      consultQuestions: new KyselyConsultQuestionRepository(db),
+      healthExams: new KyselyHealthExamRepository(db),
+      reportFiles,
       clock,
       ids,
     }),

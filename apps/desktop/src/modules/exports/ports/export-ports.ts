@@ -40,6 +40,7 @@ export const PROFILE_EXPORT_TABLES = [
   'coach_conversations',
   'coach_messages',
   'coach_proposals',
+  'coach_consult_questions',
 ] as const satisfies readonly (keyof DatabaseSchema)[];
 
 /** Child tables without `profile_id`, read through their parent row. */

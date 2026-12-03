@@ -8,6 +8,7 @@ import type {
 } from '@evully/contracts';
 import { openAiChatModels, usageTotals, ValidationError } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
+import type { HealthExamRepository } from '../../health/ports/health-repository';
 import type { FoodLogRepository } from '../../nutrition/ports/food-log-repository';
 import type { NutritionTargetRepository } from '../../nutrition/ports/targets-water-repository';
 import type { ProfileRepository } from '../../profiles/ports/profile-repository';
@@ -19,6 +20,8 @@ import type { ExerciseRepository } from '../../workouts/ports/exercise-repositor
 import type { SessionRepository } from '../../workouts/ports/session-repository';
 import type { WorkoutPlanRepository } from '../../workouts/ports/workout-plan-repository';
 import type {
+  CoachReportFiles,
+  ConsultQuestionRepository,
   AIProvider,
   CoachConversationRepository,
   CoachProposalRepository,
@@ -49,6 +52,10 @@ export interface CoachDeps {
   projects: ProjectRepository;
   foodLogs: FoodLogRepository;
   sessions: SessionRepository;
+  /** The report for the professional (README §21.6). */
+  consultQuestions: ConsultQuestionRepository;
+  healthExams: HealthExamRepository;
+  reportFiles: CoachReportFiles;
   clock: Clock;
   ids: IdGenerator;
 }

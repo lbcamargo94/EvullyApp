@@ -16,6 +16,7 @@ import { withStartWithWindows } from './start-with-windows';
 import { electronCoach } from './electron-coach';
 import { coachAvailable } from './features';
 import { electronDialogs } from './electron-dialogs';
+import { electronReportFiles } from './electron-report-files';
 import { electronExportFiles } from './electron-export-files';
 import { electronImportFiles } from './electron-import-files';
 import { clearHealthViewerCopies, electronHealthFiles } from './electron-health-files';
@@ -194,6 +195,7 @@ async function start(): Promise<void> {
     transferFiles: electronTransferFiles,
     healthFiles: electronHealthFiles(healthViewerDirectory()),
     coach: { ...electronCoach(secretsDirectory()), available: coachAvailable() },
+    reportFiles: electronReportFiles,
     updater,
     reminders: {
       notifier: electronNotifier(opens, () => showWindow(mainWindow ?? createWindow())),

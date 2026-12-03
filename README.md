@@ -2617,6 +2617,20 @@ conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
     todas as vezes que o dia dele foi treinado (plano com 4 semanas ou mais):
     troca pelo primeiro do mesmo grupo muscular, sem repetir a troca. A
     dupla progressão continua em Recomendações (§20.2).
+- **Relatório para o profissional (`coach.report@1`, decidido em
+  03/12/2026):** PDF feito no computador, sem rede, salvo onde a pessoa
+  escolher. Ela escolhe o período (últimos 30 ou 60 dias, comparados com o
+  período anterior), os módulos e, só se marcar, os exames. A primeira
+  página traz o que mudou (tendência de peso, treinos, calorias e sono
+  médios contra o período anterior), o que está fora da meta (calorias fora
+  de ±10%, proteína e sono abaixo de 90%, cardio abaixo de 100%, passos
+  batidos em menos de 70% dos dias registrados, treinos planejados não
+  feitos e marcadores fora da faixa) e as perguntas para a consulta. Depois,
+  uma tabela por módulo (período e anterior) e, com exames, só os resultados
+  fora da faixa do exame mais recente, com a referência do laboratório. As
+  perguntas para a consulta ficam numa lista do perfil (tabela
+  `coach_consult_questions`, exclusão reversível), vão na transferência e
+  ficam fora da exportação de dados, como as conversas.
 - **Entregas:**
   - 1.8.0-alpha.1: tela Coach sempre no menu e check-in da semana;
   - 1.8.0-alpha.2: perguntas prontas e "por que este número?";

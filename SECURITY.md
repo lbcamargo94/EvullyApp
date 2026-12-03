@@ -46,6 +46,13 @@ Fora de escopo na Fase 1:
   calculadas pelo app, numa resposta estrita conferida por zod no main; nada
   muda sem a pessoa aceitar ou editar. O plano de treino sai com referências
   curtas, sem ids do banco.
+- **Relatório para o profissional (V1.8):** o PDF é impresso pelo main numa
+  janela escondida, sem preload, sem JavaScript, numa sessão em memória que
+  recusa toda requisição que não seja a própria página (`data:`), com CSP
+  `default-src 'none'` e só estilo embutido; navegação e janelas negadas. O
+  texto da pessoa é escapado. O caminho vem do diálogo nativo, nunca do
+  renderer; exames só entram se a pessoa marcar, e só os resultados fora da
+  faixa ([README.md](README.md), §21.6).
 - Navegação bloqueada (`will-navigate`) e abertura de janelas negada
   (`setWindowOpenHandler`). Links externos, quando existirem, abrem no
   navegador padrão somente após validação da URL.

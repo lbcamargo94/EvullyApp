@@ -98,6 +98,9 @@ import type {
   SendCoachMessageInput,
   RequestCoachCheckInInput,
   AskCoachQuestionInput,
+  ConsultQuestion,
+  ExportCoachReportInput,
+  ExportCoachReportResult,
   RequestCoachSummaryInput,
   RequestCoachProposalInput,
   DecideCoachProposalInput,
@@ -359,6 +362,11 @@ export interface EvullyClient {
     checkIn(input: RequestCoachCheckInInput): Promise<CoachSendResult>;
     /** A ready-made question of the local Coach (README §21.6): no AI, no network. */
     askLocal(input: AskCoachQuestionInput): Promise<CoachSendResult>;
+    /** The report for the professional as a PDF made on the computer (README §21.6). */
+    exportReport(input: ExportCoachReportInput): Promise<ExportCoachReportResult>;
+    consultQuestions(profileId: string): Promise<ConsultQuestion[]>;
+    addConsultQuestion(profileId: string, text: string): Promise<ConsultQuestion[]>;
+    removeConsultQuestion(profileId: string, id: string): Promise<ConsultQuestion[]>;
     /** A nutrition target proposal; nothing changes until the person decides (README §21.2). */
     proposeTarget(input: RequestCoachProposalInput): Promise<CoachSendResult>;
     /** Target and workout proposals by versioned rules (README §21.6): no AI, no network. */

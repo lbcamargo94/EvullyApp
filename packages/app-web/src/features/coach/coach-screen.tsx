@@ -48,6 +48,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { CheckInAction } from './check-in-action';
 import { QuestionActions } from './question-actions';
+import { ReportActions } from './report-actions';
 import { coachMessages as m, coachModuleLabels, formatCoachDate } from './messages.pt-BR';
 import { ProposalActions, ProposalCard } from './proposal-card';
 import { WorkoutProposalActions, WorkoutProposalCard } from './workout-proposal-card';
@@ -353,6 +354,7 @@ function NewConversationActions({
       {ai && <SummaryActions {...props} />}
       <ProposalActions ai={ai} {...props} />
       <WorkoutProposalActions ai={ai} {...props} />
+      <ReportActions profileId={props.profileId} sources={props.sources} />
     </div>
   );
 }

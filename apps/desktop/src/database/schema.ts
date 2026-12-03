@@ -498,6 +498,15 @@ export interface CoachConversationsTable {
   deleted_at: string | null;
 }
 
+/** Questions for the consultation (README §21.6). */
+export interface CoachConsultQuestionsTable {
+  id: string;
+  profile_id: string;
+  text: string;
+  created_at: string;
+  deleted_at: string | null;
+}
+
 export interface CoachMessagesTable {
   id: string;
   profile_id: string;
@@ -633,4 +642,5 @@ export interface DatabaseSchema {
   coach_conversations: CoachConversationsTable;
   coach_messages: CoachMessagesTable;
   coach_proposals: CoachProposalsTable;
+  coach_consult_questions: CoachConsultQuestionsTable;
 }
