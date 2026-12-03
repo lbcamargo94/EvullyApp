@@ -24,13 +24,16 @@ export const coachMessages = {
   subtitle: 'Experimental. Perguntas sobre os seus números, respondidas pela OpenAI.',
   experimental: 'Experimental',
   localSubtitle: 'Acompanhamento calculado no seu computador, sem IA e sem internet.',
-  emptyLocal:
-    'Peça o check-in da semana: o que foi bem, o que merece atenção e o que faltou registrar.',
+  emptyLocal: 'Peça o check-in da semana ou escolha uma pergunta pronta.',
   checkInTitle: 'Check-in da semana',
   checkInHint:
     'Os últimos 7 dias comparados com as metas, por regras fixas. Nada sai do computador.',
   checkIn: 'Fazer o check-in da semana',
   checkInError: 'Não foi possível fazer o check-in. Tente de novo.',
+  questionsTitle: 'Perguntas prontas',
+  questionsHint:
+    'Cada resposta lê os últimos 30 dias, comparados com os 30 anteriores, no seu computador.',
+  questionError: 'Não foi possível responder a pergunta. Tente de novo.',
   localMeta: 'Montado no seu computador, sem IA',
   localNotice: 'Feito por regras fixas com os seus números. Não é orientação médica.',
   showUsed: 'Ver os números usados',
@@ -76,10 +79,12 @@ export const coachMessages = {
   weekSummary: 'Resumo da semana',
   monthSummary: 'Resumo do mês',
   summaryNeedsModules: 'Marque ao menos um módulo para pedir um resumo.',
-  kindBadges: { summary: 'Resumo', proposal: 'Proposta', checkin: 'Check-in' } satisfies Record<
-    Exclude<CoachConversationKind, 'chat'>,
-    string
-  >,
+  kindBadges: {
+    summary: 'Resumo',
+    proposal: 'Proposta',
+    checkin: 'Check-in',
+    question: 'Pergunta',
+  } satisfies Record<Exclude<CoachConversationKind, 'chat'>, string>,
   summaryErrorTitle: 'O resumo não foi pedido',
   errors: {
     invalid_key: 'A OpenAI recusou a chave. Confira em Configurações › Coach.',

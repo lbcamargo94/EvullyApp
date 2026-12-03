@@ -16,15 +16,25 @@ export function Row({
   label,
   current,
   previous,
+  why,
 }: {
   label: string;
   current: ReactNode;
   previous: ReactNode;
+  /** "Por que este número?" (README §21.6). */
+  why?: ReactNode;
 }) {
   return (
     <TableRow>
       <th scope="row" className="px-3 py-3 font-normal">
-        {label}
+        {why ? (
+          <span className="flex items-center gap-1">
+            {label}
+            {why}
+          </span>
+        ) : (
+          label
+        )}
       </th>
       <TableCell>{current}</TableCell>
       <TableCell>{previous}</TableCell>

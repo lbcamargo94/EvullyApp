@@ -655,6 +655,20 @@ async function coachCheckIn(ctx: Context, today: LocalDate) {
   ctx.clock.set(today, '12:20');
   const result = await handlers['coach:check-in']({ profileId, context });
   if (!result.ok) throw new Error('The demo check-in was not saved');
+  // A ready-made question (README §21.6): the weight pace over 30 days.
+  const month = buildCoachContext(
+    {
+      ...EMPTY_COACH_SOURCES,
+      objective: 'fat_loss',
+      weights: weights.map((w) => ({ date: w.measuredOn, value: w.weightKg })),
+    },
+    ['body'],
+    30,
+    today,
+  );
+  ctx.clock.set(today, '12:25');
+  const asked = await handlers['coach:ask-local']({ profileId, question: 'pace', context: month });
+  if (!asked.ok) throw new Error('The demo question was not saved');
 }
 
 const EMPTY_COACH_SOURCES: CoachContextSources = {

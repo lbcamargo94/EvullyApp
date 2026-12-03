@@ -257,7 +257,29 @@ export const requestCoachCheckInInputSchema = z.object({
   context: coachContextSchema,
 });
 
-export const coachConversationKindSchema = z.enum(['chat', 'summary', 'proposal', 'checkin']);
+/** A ready-made question of the local Coach (README §21.6), read over the last 30 days. */
+export const coachQuestionIdSchema = z.enum([
+  'pace',
+  'training',
+  'nutrition',
+  'sleep',
+  'activity',
+  'habits',
+]);
+
+export const askCoachQuestionInputSchema = z.object({
+  profileId: z.uuid(),
+  question: coachQuestionIdSchema,
+  context: coachContextSchema,
+});
+
+export const coachConversationKindSchema = z.enum([
+  'chat',
+  'summary',
+  'proposal',
+  'checkin',
+  'question',
+]);
 
 export const coachConversationInputSchema = z.object({
   profileId: z.uuid(),
@@ -489,6 +511,7 @@ export type SendCoachMessageInput = z.infer<typeof sendCoachMessageInputSchema>;
 export type CoachSummaryPeriod = z.infer<typeof coachSummaryPeriodSchema>;
 export type RequestCoachSummaryInput = z.infer<typeof requestCoachSummaryInputSchema>;
 export type RequestCoachCheckInInput = z.infer<typeof requestCoachCheckInInputSchema>;
+export type AskCoachQuestionInput = z.infer<typeof askCoachQuestionInputSchema>;
 export type CoachConversationKind = z.infer<typeof coachConversationKindSchema>;
 export type CoachConversationInput = z.infer<typeof coachConversationInputSchema>;
 export type CoachMessage = z.infer<typeof coachMessageSchema>;

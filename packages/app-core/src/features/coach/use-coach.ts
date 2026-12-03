@@ -6,6 +6,7 @@ import type {
   CoachSendResult,
   CoachSettings,
   RequestCoachCheckInInput,
+  AskCoachQuestionInput,
   RequestCoachSummaryInput,
   SendCoachMessageInput,
 } from '@evully/contracts';
@@ -143,6 +144,14 @@ export function useRequestCoachCheckIn(profileId: string) {
   const client = useEvullyClient();
   return useCoachAnswer(profileId, (input: Omit<RequestCoachCheckInInput, 'profileId'>) =>
     client.coach.checkIn({ ...input, profileId }),
+  );
+}
+
+/** A ready-made question of the local Coach (README §21.6); it starts a new conversation. */
+export function useAskCoachQuestion(profileId: string) {
+  const client = useEvullyClient();
+  return useCoachAnswer(profileId, (input: Omit<AskCoachQuestionInput, 'profileId'>) =>
+    client.coach.askLocal({ ...input, profileId }),
   );
 }
 

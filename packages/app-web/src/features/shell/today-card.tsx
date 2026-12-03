@@ -8,7 +8,9 @@ import {
 } from '@evully/app-core';
 import type { NutritionDay } from '@evully/contracts';
 import { Card, ProgressBar } from '@evully/ui';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { NutrientWhy } from '../explain/explanations';
 import { formatNumber } from '../nutrition/messages.pt-BR';
 import { formatDuration } from '../sleep/messages.pt-BR';
 import { shellMessages as m } from './messages.pt-BR';
@@ -21,6 +23,8 @@ interface Row {
   format: (value: number) => string;
   /** Shown instead of the value, e.g. before tonight's entry. */
   empty?: boolean;
+  /** "Por que este número?" (README §21.6). */
+  why?: ReactNode;
 }
 
 const withUnit = (unit: string | null) => (value: number) =>
@@ -47,9 +51,15 @@ function useNutritionRows(profileId: string, today: string): Row[] {
 function nutritionRows(day: NutritionDay, withWater: boolean): Row[] {
   const { consumed } = day.totals;
   const t = day.target;
-  const rows = [
-    dietRow(m.calories, 'kcal', consumed.caloriesKcal, t?.caloriesKcal ?? null),
-    dietRow(m.protein, 'g', consumed.proteinG, t?.proteinG ?? null),
+  const rows: Row[] = [
+    {
+      ...dietRow(m.calories, 'kcal', consumed.caloriesKcal, t?.caloriesKcal ?? null),
+      why: <NutrientWhy day={day} nutrient="calories" />,
+    },
+    {
+      ...dietRow(m.protein, 'g', consumed.proteinG, t?.proteinG ?? null),
+      why: <NutrientWhy day={day} nutrient="protein" />,
+    },
   ];
   if (withWater) rows.push(dietRow(m.water, 'ml', day.water.totalMl, t?.waterMl ?? null));
   return rows;
@@ -108,10 +118,11 @@ export function TodayCard({ profileId }: { profileId: string }) {
       <dl className="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
         {rows.map((r) => (
           <div key={`${r.to}:${r.label}`} className="flex flex-col gap-1">
-            <dt className="text-caption text-text-muted">
+            <dt className="flex min-h-9 items-center justify-between gap-1 text-caption text-text-muted">
               <Link to={r.to} className="underline-offset-4 hover:text-text hover:underline">
                 {r.label}
               </Link>
+              {r.why}
             </dt>
             <dd className="font-semibold tabular-nums">
               {r.empty ? '—' : r.format(r.value)}

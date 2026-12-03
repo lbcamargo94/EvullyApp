@@ -1,4 +1,5 @@
 import type { CoachContextDraft } from './context';
+import { formatWhole, hoursOf as hours, kgOf as kg, rangeOf } from './phrases';
 
 /**
  * The weekly check-in of the local Coach (README §21.6): no AI, no network.
@@ -51,14 +52,7 @@ type Context = Pick<CoachContextDraft, 'objective'> & {
   [K in Modules]?: CoachContextDraft[K] | undefined;
 };
 
-const one = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-const whole = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
-const kg = (value: number) => `${one.format(Math.abs(value))} kg`;
 const days = (n: number) => `${n} de ${COACH_CHECKIN_DAYS} dias`;
-const hours = (minutes: number) => {
-  const rounded = Math.round(minutes);
-  return `${Math.floor(rounded / 60)}h${String(rounded % 60).padStart(2, '0')}`;
-};
 
 function weight(context: Context, lists: Lists) {
   if (!context.body) return;
@@ -182,7 +176,7 @@ function activity(context: Context, lists: Lists) {
     const reached = cardio.targetPercent >= 100;
     (reached ? lists.good : lists.attention).push({
       key: 'cardio',
-      text: `${whole.format(cardio.minutes)} min de cardio (${cardio.targetPercent}% da meta da semana).`,
+      text: `${formatWhole(cardio.minutes)} min de cardio (${cardio.targetPercent}% da meta da semana).`,
     });
   }
   const steps = context.activity?.steps?.current;
@@ -242,9 +236,7 @@ export function coachCheckInText(checkIn: CoachCheckIn): string {
 /** The request saved as the person's message of a check-in. */
 export const COACH_CHECKIN_QUESTION = 'Faça o check-in da minha semana.';
 
-const dayMonth = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
-
 /** Title of a check-in, such as "Check-in da semana · 24/11 a 30/11". */
 export function coachCheckInTitle(range: { from: string; to: string }): string {
-  return `Check-in da semana · ${dayMonth(range.from)} a ${dayMonth(range.to)}`;
+  return `Check-in da semana · ${rangeOf(range)}`;
 }

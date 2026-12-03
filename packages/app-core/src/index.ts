@@ -64,6 +64,13 @@ export {
   COACH_CHECKIN_DAYS,
   COACH_CHECKIN_VERSION,
   LOCAL_COACH_MODEL,
+  COACH_QUESTION_DAYS,
+  COACH_QUESTION_IDS,
+  COACH_QUESTIONS,
+  COACH_QUESTIONS_VERSION,
+  type CoachQuestionId,
+  TREND_MIN_DAYS,
+  TREND_WINDOW_DAYS,
   coachInstructionsFor,
   type CoachContextSources,
   type CoachModule,
@@ -106,3 +113,4 @@ export {
   type TrackingProposal,
 } from '@evully/domain';
 export * from './features/reminders/use-reminders';
+export * from './features/explain/explain';

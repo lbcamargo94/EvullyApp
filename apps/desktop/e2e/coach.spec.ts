@@ -5,6 +5,12 @@ test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', 
 }) => {
   const { page } = evully;
   await createProfile(page, 'Ana');
+  // "Por que este número?" beside the weight on the dashboard (README §21.6).
+  await page.getByRole('button', { name: 'Por que este número? Peso (tendência)' }).click();
+  const why = page.getByRole('dialog', { name: 'Peso (tendência)' });
+  await expect(why).toContainText('média do peso de cada dia com pesagem nos últimos 7 dias');
+  await expect(why).toContainText('Nenhuma pesagem nestes dias.');
+  await page.keyboard.press('Escape');
   // The AI settings stay hidden until the test with a real key.
   await go(page, 'Configurações');
   await expect(page.getByRole('tab', { name: 'Geral' })).toBeVisible();
@@ -26,6 +32,15 @@ test('the local Coach works while the AI stays hidden (README §21.5, §21.6)', 
   await expect(page.getByRole('dialog', { name: 'Números usados' })).toContainText(
     'coach.checkin@1',
   );
+  await page.keyboard.press('Escape');
+
+  // A ready-made question, answered on the computer over 30 days.
+  await page.getByRole('button', { name: 'Nova conversa' }).click();
+  await page.getByRole('button', { name: 'Como está meu sono?' }).click();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Não há sono registrado nos últimos 30 dias.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Como está meu sono\?/ })).toBeVisible();
 });
 
 // EVULLY_COACH=1 shows the hidden Coach outside the installed app. No call

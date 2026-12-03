@@ -49,6 +49,7 @@ export * from './health/documents';
 export * from './coach/usage';
 export * from './coach/context';
 export * from './coach/check-in';
+export * from './coach/questions';
 export * from './coach/prompt';
 export * from './coach/proposals';
 export * from './coach/workout-proposals';

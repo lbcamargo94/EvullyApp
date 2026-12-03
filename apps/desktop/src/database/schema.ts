@@ -492,7 +492,7 @@ export interface CoachConversationsTable {
   profile_id: string;
   /** The first question, shortened, or the summary's name and days. */
   title: string;
-  kind: 'chat' | 'summary' | 'proposal' | 'checkin';
+  kind: 'chat' | 'summary' | 'proposal' | 'checkin' | 'question';
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

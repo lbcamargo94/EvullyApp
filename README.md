@@ -2575,6 +2575,25 @@ conversas e propostas da V1.6. A OpenAI continua opcional e escondida.
   semana · 26/11 a 02/12", que guarda os números lidos ("Ver os números
   usados") e não entra no registro de uso, que conta só chamadas ao
   provedor.
+- **Perguntas prontas (`coach.questions@1`, decidido em 02/12/2026):** seis
+  perguntas, cada uma lendo um módulo nos últimos 30 dias comparados com os
+  30 anteriores: "Estou no ritmo do meu projeto?" (tendência de peso por
+  semana e a direção que o objetivo pede; variação abaixo de 0,1 kg por
+  semana é estável; a faixa de ritmo do projeto segue em Recomendações),
+  "Meu treino está evoluindo?" (treinos, séries, volume, treinos planejados
+  feitos e recordes; diferença abaixo de 5% é "parecido"), "Estou batendo as
+  metas de alimentação?" (dias registrados, calorias em ±10% e proteína a
+  partir de 90% da meta), "Como está meu sono?" (média por noite e meta),
+  "Estou me movimentando o suficiente?" (cardio por semana e passos) e
+  "Como estão meus hábitos?" (dias feitos de cada hábito). Sem registros, a
+  resposta diz o que falta. Cada pergunta é uma conversa do tipo `question`,
+  com os números lidos, fora do registro de uso.
+- **"Por que este número?" (decidido em 02/12/2026):** um botão ao lado do
+  peso no Início (média móvel de 7 dias e as pesagens usadas, §7.2, ou a
+  última pesagem), das calorias e da proteína em "Hoje" (soma dos alimentos
+  consumidos, planejados à parte, e a meta em vigor desde quando) e do volume
+  em "Comparar períodos" (Σ carga × repetições das séries concluídas, com
+  treinos, séries e período). Mostra só o que o número já usou.
 - **Entregas:**
   - 1.8.0-alpha.1: tela Coach sempre no menu e check-in da semana;
   - 1.8.0-alpha.2: perguntas prontas e "por que este número?";

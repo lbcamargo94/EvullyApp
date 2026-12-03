@@ -28,7 +28,7 @@ const sources = {
 };
 const week = buildCoachContext(sources, COACH_MODULES, 7, today);
 
-describe('local coach check-in (README §21.6)', () => {
+describe('local coach check-in and questions (README §21.6)', () => {
   let dispose: () => Promise<void> = async () => {};
   afterEach(() => dispose());
 
@@ -84,5 +84,35 @@ describe('local coach check-in (README §21.6)', () => {
     await handlers['coach:check-in']({ profileId: lucas.id, context: week });
     expect(await handlers['coach:conversations']({ profileId: lucas.id })).toHaveLength(1);
     expect(await handlers['coach:conversations']({ profileId: ana.id })).toHaveLength(0);
+  });
+
+  it('answers a ready-made question over 30 days, on the computer', async () => {
+    const { handlers, lucas, ana, coach } = await setup();
+    const month = buildCoachContext(sources, ['sleep'], 30, today);
+    const result = await handlers['coach:ask-local']({
+      profileId: lucas.id,
+      question: 'sleep',
+      context: month,
+    });
+    if (!result.ok) throw new Error('question failed');
+    expect(result.conversation).toMatchObject({ title: 'Como está meu sono?', kind: 'question' });
+    const [question, answer] = result.conversation.messages;
+    expect(question?.sent?.promptVersion).toBe('coach.questions@1');
+    expect(answer).toMatchObject({ model: 'local', inputTokens: null });
+    expect(answer?.content).toContain('foi 1 noite registrada, com média de 8h00');
+    expect(coach.state.chats).toHaveLength(0);
+    expect(await handlers['coach:conversations']({ profileId: ana.id })).toHaveLength(0);
+  });
+
+  it('refuses a question without its module or period', async () => {
+    const { handlers, lucas } = await setup();
+    const call = (question: 'sleep' | 'pace', days: 7 | 30) =>
+      handlers['coach:ask-local']({
+        profileId: lucas.id,
+        question,
+        context: buildCoachContext(sources, ['sleep'], days, today),
+      });
+    await expect(call('sleep', 7)).rejects.toMatchObject({ code: 'coach.question_context' });
+    await expect(call('pace', 30)).rejects.toMatchObject({ code: 'coach.question_context' });
   });
 });

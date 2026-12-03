@@ -1,5 +1,7 @@
 import {
   coachContextSchema,
+  type AskCoachQuestionInput,
+  type CoachContext,
   type CoachSendResult,
   type RequestCoachCheckInInput,
 } from '@evully/contracts';
@@ -7,9 +9,13 @@ import {
   COACH_CHECKIN_DAYS,
   COACH_CHECKIN_QUESTION,
   COACH_CHECKIN_VERSION,
+  COACH_QUESTION_DAYS,
+  COACH_QUESTIONS,
+  COACH_QUESTIONS_VERSION,
   coachCheckIn,
   coachCheckInText,
   coachCheckInTitle,
+  coachQuestionAnswer,
   LOCAL_COACH_MODEL,
   ValidationError,
 } from '@evully/domain';
@@ -33,44 +39,92 @@ export class RequestCoachCheckIn {
     if (context.days !== COACH_CHECKIN_DAYS) {
       throw new ValidationError('coach.checkin_period', 'The check-in covers the last 7 days');
     }
-    const content = coachCheckInText(coachCheckIn(context));
-    const at = this.deps.clock.nowIso();
-    const conversationId = this.deps.ids.next();
-    await this.deps.conversations.append(input.profileId, {
-      conversationId,
-      newConversation: { title: coachCheckInTitle(context.ranges.current), kind: 'checkin' },
-      at,
-      messages: [
-        {
-          id: this.deps.ids.next(),
-          role: 'user',
-          content: COACH_CHECKIN_QUESTION,
-          promptVersion: COACH_CHECKIN_VERSION,
-          contextJson: JSON.stringify(context),
-          earlierMessages: 0,
-          model: null,
-          inputTokens: null,
-          outputTokens: null,
-          createdAt: at,
-        },
-        {
-          id: this.deps.ids.next(),
-          role: 'assistant',
-          content,
-          promptVersion: null,
-          contextJson: null,
-          earlierMessages: null,
-          model: LOCAL_COACH_MODEL,
-          inputTokens: null,
-          outputTokens: null,
-          createdAt: at,
-        },
-      ],
+    return saveLocalAnswer(this.deps, input.profileId, {
+      kind: 'checkin',
+      title: coachCheckInTitle(context.ranges.current),
+      question: COACH_CHECKIN_QUESTION,
+      version: COACH_CHECKIN_VERSION,
+      context,
+      answer: coachCheckInText(coachCheckIn(context)),
     });
-    const conversation = await new GetCoachConversation(this.deps).execute({
-      profileId: input.profileId,
-      conversationId,
-    });
-    return { ok: true, conversation };
   }
+}
+
+/**
+ * A ready-made question of the local Coach (README §21.6): fixed rules over
+ * one module of the last 30 days, on the computer, in place of the free
+ * chat. Saved like the check-in, with the figures it read.
+ */
+export class AskCoachQuestion {
+  constructor(private readonly deps: CoachDeps) {}
+
+  async execute(input: AskCoachQuestionInput): Promise<CoachSendResult> {
+    await new GetProfile(this.deps.profiles).execute({ id: input.profileId });
+    const context = coachContextSchema.parse(input.context);
+    const question = COACH_QUESTIONS[input.question];
+    if (context.days !== COACH_QUESTION_DAYS || context[question.module] === undefined) {
+      throw new ValidationError(
+        'coach.question_context',
+        'The question reads its module over 30 days',
+      );
+    }
+    return saveLocalAnswer(this.deps, input.profileId, {
+      kind: 'question',
+      title: question.text,
+      question: question.text,
+      version: COACH_QUESTIONS_VERSION,
+      context,
+      answer: coachQuestionAnswer(input.question, context),
+    });
+  }
+}
+
+/** A new conversation with the request, the figures read and the local answer. */
+async function saveLocalAnswer(
+  deps: CoachDeps,
+  profileId: string,
+  local: {
+    kind: 'checkin' | 'question';
+    title: string;
+    question: string;
+    version: string;
+    context: CoachContext;
+    answer: string;
+  },
+): Promise<CoachSendResult> {
+  const at = deps.clock.nowIso();
+  const conversationId = deps.ids.next();
+  await deps.conversations.append(profileId, {
+    conversationId,
+    newConversation: { title: local.title, kind: local.kind },
+    at,
+    messages: [
+      {
+        id: deps.ids.next(),
+        role: 'user',
+        content: local.question,
+        promptVersion: local.version,
+        contextJson: JSON.stringify(local.context),
+        earlierMessages: 0,
+        model: null,
+        inputTokens: null,
+        outputTokens: null,
+        createdAt: at,
+      },
+      {
+        id: deps.ids.next(),
+        role: 'assistant',
+        content: local.answer,
+        promptVersion: null,
+        contextJson: null,
+        earlierMessages: null,
+        model: LOCAL_COACH_MODEL,
+        inputTokens: null,
+        outputTokens: null,
+        createdAt: at,
+      },
+    ],
+  });
+  const conversation = await new GetCoachConversation(deps).execute({ profileId, conversationId });
+  return { ok: true, conversation };
 }
