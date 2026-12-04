@@ -6,6 +6,50 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-03
+
+V1.8, Evully Coach local, sem IA: a tela Coach fica sempre no menu e
+funciona sem internet e sem chave, com regras fixas que mostram os números
+usados. A parte da OpenAI continua escondida.
+
+### Check-in e perguntas prontas
+
+- **Check-in da semana:** os últimos 7 dias lidos em "O que foi bem", "O que
+  merece atenção" e "O que faltou registrar", com "Ver os números usados";
+- **perguntas prontas:** "Estou no ritmo do meu projeto?", "Meu treino está
+  evoluindo?", "Estou batendo as metas de alimentação?", "Como está meu
+  sono?", "Estou me movimentando o suficiente?" e "Como estão meus
+  hábitos?", respondidas com os últimos 30 dias comparados com os 30
+  anteriores;
+- **"Por que este número?"** ao lado do peso no Início, das calorias e da
+  proteína em "Hoje" e do volume de treino em "Comparar períodos": a regra,
+  os registros usados e o período.
+
+### Propostas por regra
+
+- **Revisar minha meta:** regras fixas leem a tendência de peso das últimas
+  3 semanas, os dias com alimentação registrada e o projeto, e propõem 100
+  kcal a mais ou a menos e proteína a partir de 1,6 g/kg, com os números
+  usados; sem os dados, a resposta diz o que falta;
+- **Revisar meu plano de treino:** um exercício com a carga parada em 4
+  semanas passa para a próxima faixa de repetições e um que ficou de fora do
+  treino é trocado por outro do mesmo grupo (até três mudanças);
+- você aceita, edita ou rejeita como qualquer proposta; nada muda sozinho.
+
+### Relatório para o profissional
+
+- **relatório em PDF**, feito no seu computador e sem internet: você escolhe
+  o período (30 ou 60 dias), os módulos e, só se marcar, os exames (apenas
+  os resultados fora da faixa);
+- primeira página com o que mudou, o que está fora da meta e as suas
+  **perguntas para a consulta**, que você anota na tela do Coach;
+- depois, os números de cada módulo comparados com o período anterior.
+
+### Perfil Demo
+
+- ganha um check-in, uma pergunta pronta, uma revisão de meta e uma de
+  treino e duas perguntas para a consulta.
+
 ### Correções
 
 - o Evully fixado no Início e na barra de tarefas deixa de mostrar o ícone
@@ -14,58 +58,9 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ### Segurança
 
-- Ferramenta de build: o `app-builder-lib` do electron-builder passa de fato
-  ao minimatch 11.0.8 (alerta do Dependabot); nada muda no app instalado.
-
-### 1.8.0-alpha.4
-
-- **Relatório para o profissional em PDF**, feito no seu computador e sem
-  internet: você escolhe o período (30 ou 60 dias), os módulos e, só se
-  marcar, os exames (apenas os resultados fora da faixa);
-- primeira página com o que mudou, o que está fora da meta e as suas
-  **perguntas para a consulta**, que você anota na tela do Coach;
-- depois, os números de cada módulo comparados com o período anterior;
-- o perfil Demo ganha duas perguntas para a consulta.
-
-### 1.8.0-alpha.3
-
-- **Revisar minha meta:** sem IA, regras fixas leem a tendência de peso das
-  últimas 3 semanas, os dias com alimentação registrada e o projeto, e
-  propõem 100 kcal a mais ou a menos e proteína a partir de 1,6 g/kg, com os
-  números usados; sem os dados, a resposta diz o que falta;
-- **Revisar meu plano de treino:** um exercício com a carga parada em 4
-  semanas passa para a próxima faixa de repetições e um que ficou de fora do
-  treino é trocado por outro do mesmo grupo (até três mudanças);
-- você aceita, edita ou rejeita como qualquer proposta; nada muda sozinho;
-- o perfil Demo ganha uma revisão de meta e uma de treino.
-
-### 1.8.0-alpha.2
-
-- **Perguntas prontas** no Coach, sem IA: "Estou no ritmo do meu projeto?",
-  "Meu treino está evoluindo?", "Estou batendo as metas de alimentação?",
-  "Como está meu sono?", "Estou me movimentando o suficiente?" e "Como estão
-  meus hábitos?", respondidas com os números dos últimos 30 dias comparados
-  com os 30 anteriores;
-- **"Por que este número?"** ao lado do peso no Início, das calorias e da
-  proteína em "Hoje" e do volume de treino em "Comparar períodos": a regra,
-  os registros usados e o período;
-- o perfil Demo ganha uma pergunta pronta.
-
-### 1.8.0-alpha.1
-
-Início da V1.8, Evully Coach local, sem IA.
-
-- a tela **Coach** fica sempre no menu e funciona sem IA, sem internet e sem
-  chave; a parte da OpenAI continua escondida;
-- **Check-in da semana:** os últimos 7 dias lidos por regras fixas em "O que
-  foi bem", "O que merece atenção" e "O que faltou registrar", com "Ver os
-  números usados";
-- o perfil Demo ganha um check-in.
-
-### Segurança
-
 - Ferramentas de desenvolvimento e build: cross-spawn 7.1 e minimatch 11.0.8
-  no electron-builder (alertas do Dependabot); nada muda no app instalado.
+  no electron-builder, inclusive no `app-builder-lib` (alertas do
+  Dependabot); nada muda no app instalado.
 
 ## [1.7.0] - 2026-12-02
 
