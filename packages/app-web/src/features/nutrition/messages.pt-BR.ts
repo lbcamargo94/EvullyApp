@@ -84,7 +84,7 @@ export const mealLabels: Record<Exclude<MealType, 'custom'>, string> = {
 
 export const dietMessages = {
   title: 'Nutrição',
-  tabs: { day: 'Dia', favorites: 'Favoritas', foods: 'Alimentos' },
+  tabs: { day: 'Dia', favorites: 'Favoritas', foods: 'Alimentos', composition: 'Composição' },
   previousDay: 'Dia anterior',
   nextDay: 'Próximo dia',
   backToToday: 'Voltar para hoje',

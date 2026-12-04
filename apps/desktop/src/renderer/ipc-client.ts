@@ -115,6 +115,9 @@ export const ipcEvullyClient: EvullyClient = {
     answer: (input) => call('nutrition-preferences:answer', input),
     skip: (profileId) => call('nutrition-preferences:skip', { profileId }),
   },
+  nutritionReference: {
+    dataset: () => call('nutrition-reference:dataset', undefined),
+  },
   nutritionTargets: {
     current: (profileId) => call('nutrition-targets:current', { profileId }),
     set: (input) => call('nutrition-targets:set', input),

@@ -50,6 +50,7 @@ import type {
   PlanTemplateCode,
   PrescriptionDto,
   NutritionPreferencesDto,
+  ReferenceDatasetDto,
   NutritionPreferencesInput,
   NutritionTargetDto,
   NutritionTargetInput,
@@ -210,6 +211,10 @@ export interface EvullyClient {
     get(profileId: string): Promise<NutritionPreferencesDto>;
     answer(input: NutritionPreferencesInput): Promise<NutritionPreferencesDto>;
     skip(profileId: string): Promise<NutritionPreferencesDto>;
+  };
+  /** Read-only food composition table (README §9.10). */
+  nutritionReference: {
+    dataset(): Promise<ReferenceDatasetDto>;
   };
   nutritionTargets: {
     current(profileId: string): Promise<NutritionTargetDto | null>;

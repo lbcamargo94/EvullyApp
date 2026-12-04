@@ -29,7 +29,9 @@ import {
   GetNutritionPreferences,
   SkipNutritionQuestionnaire,
 } from '../application/nutrition-preferences';
+import { GetReferenceDataset } from '../application/reference';
 import type { NutritionQuestionnaireRepository } from '../ports/nutrition-questionnaire-repository';
+import type { NutritionReferenceSource } from '../ports/reference-source';
 import type { FoodRecord } from '../ports/food-repository';
 
 type NutritionChannels =
@@ -55,12 +57,16 @@ type NutritionChannels =
   | 'water:remove'
   | 'nutrition-preferences:get'
   | 'nutrition-preferences:answer'
-  | 'nutrition-preferences:skip';
+  | 'nutrition-preferences:skip'
+  | 'nutrition-reference:dataset';
 
 const toDto = (food: FoodRecord): FoodDto => food;
 
 export function nutritionIpcHandlers(
-  deps: MealShortcutDeps & { questionnaires: NutritionQuestionnaireRepository },
+  deps: MealShortcutDeps & {
+    questionnaires: NutritionQuestionnaireRepository;
+    reference: NutritionReferenceSource;
+  },
 ): Pick<IpcHandlers, NutritionChannels> {
   const { foods, logs, templates, clock, ids } = deps;
   const list = new ListFoods(foods);
@@ -92,5 +98,6 @@ export function nutritionIpcHandlers(
     'nutrition-preferences:answer': (input) =>
       new AnswerNutritionQuestionnaire(deps).execute(input),
     'nutrition-preferences:skip': (input) => new SkipNutritionQuestionnaire(deps).execute(input),
+    'nutrition-reference:dataset': async () => new GetReferenceDataset(deps.reference).execute(),
   };
 }

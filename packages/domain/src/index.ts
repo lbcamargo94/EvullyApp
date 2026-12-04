@@ -21,6 +21,7 @@ export * from './nutrition/food-log';
 export * from './nutrition/meal-template';
 export * from './nutrition/targets';
 export * from './nutrition/preferences';
+export * from './nutrition/reference';
 export * from './workouts/exercise';
 export * from './workouts/plan';
 export * from './workouts/plan-templates';

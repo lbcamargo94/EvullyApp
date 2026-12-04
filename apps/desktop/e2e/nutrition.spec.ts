@@ -61,3 +61,26 @@ test('tracks macros against the profile targets (README §9.6)', async ({ evully
   await expect(total).toContainText('0 / 120 g');
   await expect(total).not.toContainText('Sem metas definidas.');
 });
+
+test('reads a food composition from the TACO, offline (README §9.10)', async ({ evully }) => {
+  const { page } = evully;
+  await createProfile(page, 'Ana');
+  await go(page, 'Nutrição');
+  await page.getByRole('button', { name: 'Pular e usar o padrão' }).click();
+
+  await page.getByRole('tab', { name: 'Composição' }).click();
+  await page.getByRole('searchbox', { name: 'Buscar na TACO' }).fill('frango grelhado sem pele');
+  await page.getByRole('button', { name: /Frango, peito, sem pele, grelhado/ }).click();
+
+  const detail = page.getByRole('region', { name: 'Frango, peito, sem pele, grelhado' });
+  const main = detail.getByRole('table', { name: 'Energia e macronutrientes' });
+  await expect(main.getByRole('row', { name: /Proteína/ })).toContainText('32 g');
+  await expect(main.getByRole('row', { name: /Fibra alimentar/ })).toContainText('não se aplica');
+  await expect(
+    detail.getByRole('table', { name: 'Micronutrientes em destaque' }).getByRole('row', {
+      name: /Vitamina C/,
+    }),
+  ).toContainText('sem dado');
+  await expect(detail).toContainText('NEPA/UNICAMP');
+  await expect(detail).toContainText('Alimento nº 410');
+});

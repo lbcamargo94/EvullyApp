@@ -1340,6 +1340,25 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
 - "Usar este alimento" cria um item no catálogo (§9.2) com fonte e código,
   e os fluxos de refeição, registro e meta continuam os mesmos.
 - Micronutrientes entram na cópia dos registros (§9.4) numa etapa própria.
+- **Consulta (aba Nutrição › Composição):** busca pelo nome, sem acentos e
+  com as palavras em qualquer ordem ("frango grelhado"), filtro por grupo e
+  ficha por 100 g: energia e macronutrientes, micronutrientes em destaque
+  (fibra, colesterol, sódio, cálcio, ferro, potássio, magnésio, zinco e
+  vitamina C) e, se pedir, todos os 26 nutrientes da tabela, com a legenda
+  dos estados, a fonte e o número do alimento. O carboidrato da TACO é o
+  total por diferença e inclui a fibra.
+- **TACO 4ª edição revisada e ampliada (2011):** 597 alimentos em 15 grupos,
+  gerados por `scripts/build-taco.mjs` a partir da planilha oficial do NEPA.
+  Na planilha, "Tr" é traço, "NA" não se aplica, e "*" (em reavaliação) ou
+  célula em branco (análise não feita) ficam sem dado. O carboidrato por
+  diferença um pouco abaixo de zero (quatro alimentos) é lido como traço, e
+  um erro de digitação conhecido é corrigido no script. A citação aparece em
+  Configurações › Sobre e em THIRD_PARTY_NOTICES.
+- **Entregas:**
+  - 1.9.0-alpha.1: base TACO e consulta na aba Composição;
+  - 1.9.0-alpha.2: cálculo por quantidade e "Usar este alimento";
+  - 1.9.0-alpha.3: micronutrientes nos registros;
+  - 1.9.0.
 
 ---
 

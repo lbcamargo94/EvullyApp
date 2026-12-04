@@ -49,6 +49,10 @@ export function AboutSection() {
         <LegalText text={legal.data?.license} failed={legal.isError} />
       </Section>
 
+      <Section id="about-reference" title={m.referenceTitle}>
+        <p className="text-body leading-relaxed">{m.referenceBody}</p>
+      </Section>
+
       <Section id="about-notices" title={m.noticesTitle}>
         <p className="text-caption text-text-muted">{m.noticesHint}</p>
         {showNotices ? (
