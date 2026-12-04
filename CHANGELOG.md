@@ -6,6 +6,12 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### Correções
+
+- o Evully fixado no Início e na barra de tarefas deixa de mostrar o ícone
+  do Electron: a versão de desenvolvimento passa a ter outra identidade no
+  Windows e não se mistura mais com o app instalado.
+
 ### Segurança
 
 - Ferramenta de build: o `app-builder-lib` do electron-builder passa de fato
