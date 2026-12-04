@@ -5,8 +5,15 @@ import { join } from 'node:path';
 import type { ReminderOpenBox } from '../modules/reminders/adapters/reminder-open-box';
 import type { Notifier } from '../modules/reminders/ports/reminder-ports';
 
-/** Same id as electron-builder's `appId`, so Windows shows notifications as Evully's. */
-export const APP_USER_MODEL_ID = 'br.com.evully.desktop';
+/**
+ * Same id as electron-builder's `appId`, so Windows shows notifications as
+ * Evully's. Development runs electron.exe (Electron's icon) and gets its own
+ * id: sharing it made Windows cache that icon for the installed app's taskbar
+ * button and Start pin.
+ */
+export const APP_USER_MODEL_ID = app.isPackaged
+  ? 'br.com.evully.desktop'
+  : 'br.com.evully.desktop.dev';
 /** Argument of the login item: start in the tray, without the window. */
 export const HIDDEN_ARG = '--hidden';
 const TICK_MS = 60_000;
