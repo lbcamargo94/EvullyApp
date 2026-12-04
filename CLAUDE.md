@@ -2,7 +2,7 @@
 
 Local-first fitness app (Electron + React + TS + SQLite), multi-profile,
 growing to web (NestJS API + React SPA/PWA + Next.js site) and native
-mobile (Expo). **Current phase: V1.7 complete; 1.7.0 released (Coach AI still hidden). Next: V1.8 (local Coach without AI, README §21.6) per README §4 (not started).**
+mobile (Expo). **Current phase: V1.8 complete; 1.8.0 released (Coach AI still hidden). Next: V1.9 (Nutrition Composition, README §9.10) per README §4 (not started).**
 
 ## Language
 - Talk to the user in **Portuguese (pt-BR)**. UI text in pt-BR.
