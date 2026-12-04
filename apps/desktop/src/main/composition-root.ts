@@ -72,6 +72,7 @@ import {
   KyselyWaterLogRepository,
 } from '../modules/nutrition/adapters/kysely-targets-water-repository';
 import { nutritionIpcHandlers } from '../modules/nutrition/adapters/nutrition-ipc-handlers';
+import { tacoReference } from '../modules/nutrition/adapters/reference/taco-source';
 import { KyselyProfileRepository } from '../modules/profiles/adapters/kysely-profile-repository';
 import { profileIpcHandlers } from '../modules/profiles/adapters/profile-ipc-handlers';
 import { KyselySettingsRepository } from '../modules/settings/adapters/kysely-settings-repository';
@@ -222,6 +223,7 @@ export function buildApp({
         'nutrition',
         NUTRITION_QUESTIONNAIRE_VERSION,
       ),
+      reference: tacoReference,
       clock,
       ids,
     }),

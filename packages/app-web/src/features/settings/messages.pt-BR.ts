@@ -295,6 +295,9 @@ export const aboutMessages = {
   development: 'modo de desenvolvimento',
   healthTitle: 'Aviso de saúde',
   licenseTitle: 'Licença',
+  referenceTitle: 'Dados de referência',
+  referenceBody:
+    'A composição dos alimentos em Nutrição › Composição vem da Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada, NEPA/UNICAMP, Campinas, 2011. A tabela vem com o app e funciona sem internet.',
   noticesTitle: 'Avisos de terceiros',
   noticesHint: 'O Evully usa bibliotecas de código aberto. Veja as licenças de cada uma.',
   showNotices: 'Mostrar avisos de terceiros',

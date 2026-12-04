@@ -240,3 +240,61 @@ export type SetMealConsumedInput = z.infer<typeof setMealConsumedInputSchema>;
 export type FoodInput = z.infer<typeof foodInputSchema>;
 export type UpdateFoodInput = z.infer<typeof updateFoodInputSchema>;
 export type FoodDto = z.infer<typeof foodSchema>;
+
+// ------------------------------------------------- nutrition reference (README §9.10)
+
+/** Same keys as REFERENCE_NUTRIENTS in packages/domain. */
+export const referenceNutrientKeySchema = z.enum([
+  'energyKcal',
+  'energyKj',
+  'protein',
+  'carbohydrate',
+  'fat',
+  'fiber',
+  'cholesterol',
+  'sodium',
+  'calcium',
+  'iron',
+  'potassium',
+  'magnesium',
+  'zinc',
+  'phosphorus',
+  'manganese',
+  'copper',
+  'vitaminC',
+  'retinol',
+  're',
+  'rae',
+  'thiamine',
+  'riboflavin',
+  'pyridoxine',
+  'niacin',
+  'moisture',
+  'ash',
+]);
+
+/** A number, "traço", "não se aplica" or null (no data); never a made-up zero. */
+export const referenceValueSchema = z.union([
+  z.number().min(0),
+  z.literal('trace'),
+  z.literal('not_applicable'),
+  z.null(),
+]);
+
+export const referenceFoodSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  group: z.string(),
+  values: z.record(referenceNutrientKeySchema, referenceValueSchema),
+});
+
+export const referenceDatasetSchema = z.object({
+  source: z.literal('taco'),
+  version: z.string(),
+  citation: z.string(),
+  groups: z.array(z.string()),
+  foods: z.array(referenceFoodSchema),
+});
+
+export type ReferenceFoodDto = z.infer<typeof referenceFoodSchema>;
+export type ReferenceDatasetDto = z.infer<typeof referenceDatasetSchema>;

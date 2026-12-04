@@ -6,6 +6,20 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.9.0-alpha.1
+
+Início da V1.9, Composição Nutricional.
+
+- nova aba **Composição** na Nutrição: busque um alimento na **TACO**
+  (Tabela Brasileira de Composição de Alimentos, NEPA/UNICAMP) e veja a
+  composição por 100 g, sem internet;
+- energia e macronutrientes, micronutrientes em destaque (fibra,
+  colesterol, sódio, cálcio, ferro, potássio, magnésio, zinco e vitamina C)
+  e, se quiser, todos os nutrientes da tabela;
+- cada valor mostra o que a tabela diz: um número, "traço", "não se aplica"
+  ou "sem dado"; nada que falta vira zero;
+- a fonte aparece na ficha e em Configurações › Sobre.
+
 ## [1.8.0] - 2026-12-03
 
 V1.8, Evully Coach local, sem IA: a tela Coach fica sempre no menu e

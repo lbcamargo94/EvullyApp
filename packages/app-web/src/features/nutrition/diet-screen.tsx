@@ -6,8 +6,9 @@ import { FavoritesList } from './favorites-list';
 import { FoodsCatalog } from './foods-catalog';
 import { dietMessages as m, preferencesMessages } from './messages.pt-BR';
 import { NutritionQuestionnaire } from './nutrition-questionnaire';
+import { ReferenceCatalog } from './reference-catalog';
 
-const TABS = ['day', 'favorites', 'foods'] as const;
+const TABS = ['day', 'favorites', 'foods', 'composition'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Diet (README §9, §16.2): the day's meals and the household food catalog. */
@@ -60,6 +61,9 @@ export function DietScreen() {
         </TabsContent>
         <TabsContent value="foods">
           <FoodsCatalog />
+        </TabsContent>
+        <TabsContent value="composition">
+          <ReferenceCatalog />
         </TabsContent>
       </Tabs>
     </>
