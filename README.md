@@ -1340,6 +1340,18 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
 - "Usar este alimento" cria um item no catálogo (§9.2) com fonte e código,
   e os fluxos de refeição, registro e meta continuam os mesmos.
 - Micronutrientes entram na cópia dos registros (§9.4) numa etapa própria.
+- **Calcular para (1.9.0-alpha.2):** na ficha, a quantidade em gramas (de 1 a
+  5.000) mostra uma coluna com os valores para ela, ao lado da coluna por
+  100 g; traço, não se aplica e sem dado continuam como estão.
+- **Usar este alimento (1.9.0-alpha.2):** cria o item por 100 g, com fonte
+  "TACO 4ª ed., nº X" e o código guardado no item. Traço e não se aplica
+  entram como 0; sem dado em fibra ou sódio fica vazio; sem dado em energia,
+  proteína, carboidrato ou gordura impede o uso, com a explicação (cinco
+  alimentos da TACO). Se o alimento já está no catálogo, o app avisa e abre o
+  item existente; se um item do usuário já tem o mesmo nome, pede para
+  renomeá-lo. No item da TACO só o nome e a marca mudam; quantidade,
+  nutrientes e fonte ficam como na tabela. Uma transferência de perfil pode
+  trazer uma segunda cópia do mesmo alimento; o app usa a mais antiga.
 - **Consulta (aba Nutrição › Composição):** busca pelo nome, sem acentos e
   com as palavras em qualquer ordem ("frango grelhado"), filtro por grupo e
   ficha por 100 g: energia e macronutrientes, micronutrientes em destaque

@@ -113,3 +113,25 @@ export function nutrientsFor(
     sodiumMg: food.sodiumMg === null ? null : Math.round(food.sodiumMg * factor),
   };
 }
+
+const LOCKED_FIELDS = [
+  'referenceAmount',
+  'referenceUnit',
+  'caloriesKcal',
+  'proteinG',
+  'carbohydrateG',
+  'fatG',
+  'fiberG',
+  'sodiumMg',
+  'source',
+] as const satisfies readonly (keyof FoodDraft)[];
+
+/**
+ * A food taken from a reference table keeps the table's values and source
+ * (README §9.10); only the name and the brand can change.
+ */
+export function assertReferenceValuesKept(current: FoodDraft, next: FoodDraft): void {
+  if (LOCKED_FIELDS.some((field) => current[field] !== next[field])) {
+    throw new ValidationError('food.reference_locked', 'Reference values cannot change');
+  }
+}

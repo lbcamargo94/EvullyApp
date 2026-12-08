@@ -6,6 +6,20 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.9.0-alpha.2
+
+- **Calcular para** na ficha da Composição: os valores para a quantidade em
+  gramas, ao lado da coluna por 100 g; traço e sem dado continuam como estão;
+- **Usar este alimento:** cria o item nos Alimentos, por 100 g, com a fonte e
+  o número da TACO, e entra nas refeições, favoritas e metas como qualquer
+  outro; se o alimento já está no catálogo, o app avisa e abre o que existe;
+- traço e "não se aplica" entram no item como 0; um alimento sem energia ou
+  sem algum macronutriente na TACO não pode ser usado, com a explicação;
+- num item da TACO, só o nome e a marca podem mudar; o catálogo mostra a
+  etiqueta "TACO nº";
+- o perfil Demo ganha uma ceia planejada com alimentos da TACO, salva como
+  favorita.
+
 ### 1.9.0-alpha.1
 
 Início da V1.9, Composição Nutricional.

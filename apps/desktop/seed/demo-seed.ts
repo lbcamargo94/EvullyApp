@@ -118,6 +118,12 @@ const FOODS = {
   potato: food('Batata-doce cozida', 'g', 100, 77, 0.6, 18.4, 0.1),
 };
 type FoodKey = keyof typeof FOODS;
+
+/** Taken from the TACO with "Usar este alimento" (README §9.10), as code and grams. */
+const TACO_SNACK: [string, number][] = [
+  ['182', 120], // Banana, prata, crua
+  ['589', 15], // Castanha-do-Brasil, crua
+];
 type MealType = 'breakfast' | 'lunch' | 'pre_workout' | 'dinner';
 
 const MEALS: Record<MealType, [FoodKey, number, number][]> = {
@@ -232,6 +238,33 @@ async function sleep(ctx: Context, date: LocalDate) {
     notes: null,
   });
   ctx.result.nights++;
+}
+
+/**
+ * Today's supper with foods from the TACO (README §9.10), still planned, kept
+ * as a favorite meal so the catalog items travel with the profile.
+ */
+async function tacoSnack(ctx: Context, today: LocalDate) {
+  ctx.clock.set(today, '08:00');
+  for (const [code, quantity] of TACO_SNACK) {
+    const { food } = await ctx.handlers['foods:use-reference']({ code });
+    await ctx.handlers['nutrition:add']({
+      profileId: ctx.profileId,
+      logDate: today,
+      mealType: 'supper',
+      mealName: null,
+      foodId: food.id,
+      quantity,
+    });
+    ctx.result.foodLogs++;
+  }
+  await ctx.handlers['meal-templates:save']({
+    profileId: ctx.profileId,
+    date: today,
+    mealType: 'supper',
+    mealName: null,
+    name: 'Ceia com banana e castanha',
+  });
 }
 
 /** Planned meals; past ones are mostly marked consumed, today only breakfast. */
@@ -546,6 +579,7 @@ export async function seedDemo(
     await habits(ctx, date, setup.habitIds, cardioDay, false);
     if (day % SIGNAL_REVIEW_DAYS === 0) await reviewSignals(ctx, date);
   }
+  await tacoSnack(ctx, today);
   await healthExams(ctx, today);
   await coachCheckIn(ctx, today);
   await coach(ctx, today);

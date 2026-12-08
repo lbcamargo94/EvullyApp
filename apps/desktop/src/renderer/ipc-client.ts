@@ -97,6 +97,7 @@ export const ipcEvullyClient: EvullyClient = {
     create: (input) => call('foods:create', input),
     update: (input) => call('foods:update', input),
     remove: (id) => call('foods:remove', { id }),
+    useReference: (code) => call('foods:use-reference', { code }),
   },
   nutrition: {
     day: (profileId, date) => call('nutrition:day', { profileId, date }),

@@ -83,4 +83,44 @@ test('reads a food composition from the TACO, offline (README §9.10)', async ({
   ).toContainText('sem dado');
   await expect(detail).toContainText('NEPA/UNICAMP');
   await expect(detail).toContainText('Alimento nº 410');
+
+  // README §9.10: the values for a quantity, beside the column per 100 g.
+  await detail.getByRole('textbox', { name: 'Calcular para (g)' }).fill('150');
+  await expect(main.getByRole('columnheader', { name: 'Em 150 g' })).toBeVisible();
+  await expect(main.getByRole('row', { name: /Proteína/ })).toContainText('48 g');
+  await expect(main.getByRole('row', { name: /Fibra alimentar/ })).toContainText(
+    'não se aplicanão se aplica',
+  );
+
+  // "Usar este alimento" creates the catalog item once, then opens it.
+  await detail.getByRole('button', { name: 'Usar este alimento' }).click();
+  await expect(detail.getByRole('status')).toContainText('foi adicionado aos Alimentos');
+  await detail.getByRole('button', { name: 'Usar este alimento' }).click();
+  await expect(detail.getByRole('status')).toContainText('já está nos Alimentos');
+  await detail.getByRole('button', { name: 'Ver em Alimentos' }).click();
+  const form = page.getByRole('region', { name: 'Editar alimento' });
+  await expect(form.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue(
+    'Frango, peito, sem pele, grelhado',
+  );
+  await expect(form.getByRole('textbox', { name: 'Proteína (g)' })).toBeDisabled();
+  await expect(page.getByRole('region', { name: 'Catálogo' })).toContainText('TACO nº 410');
+  await expect(page.getByRole('region', { name: 'Catálogo' })).toContainText('1 alimento');
+
+  // The meal flow is the same as for any catalog food.
+  await page.getByRole('tab', { name: 'Dia' }).click();
+  const lunch = page.getByRole('region', { name: 'Almoço' });
+  await lunch.getByRole('button', { name: 'Adicionar alimento' }).click();
+  await lunch.getByRole('searchbox').fill('frango');
+  await lunch.getByRole('button', { name: /Frango, peito, sem pele, grelhado/ }).click();
+  await lunch.getByRole('textbox', { name: 'Quantidade (g)' }).fill('100');
+  await lunch.getByRole('button', { name: 'Adicionar' }).click();
+  await expect(page.getByRole('region', { name: 'Total do dia' })).toContainText('159,2 kcal');
+
+  // A food without its macronutrients in the TACO cannot become a catalog item.
+  await page.getByRole('tab', { name: 'Composição' }).click();
+  await page.getByRole('searchbox', { name: 'Buscar na TACO' }).fill('leite vaca integral');
+  await page.getByRole('button', { name: /^Leite, de vaca, integral sem dado/ }).click();
+  const milk = page.getByRole('region', { name: 'Leite, de vaca, integral' });
+  await expect(milk).toContainText('não pode ir para o catálogo');
+  await expect(milk.getByRole('button', { name: 'Usar este alimento' })).toHaveCount(0);
 });

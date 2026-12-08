@@ -71,6 +71,7 @@ import type {
   UpdateHabitInput,
   UpdateExerciseInput,
   UpdateFoodInput,
+  UseReferenceFoodResult,
   UpdateMeasurementInput,
   UpdateProfileInput,
   UpdateWeightInput,
@@ -196,6 +197,8 @@ export interface EvullyClient {
     create(input: FoodInput): Promise<FoodDto>;
     update(input: UpdateFoodInput): Promise<FoodDto>;
     remove(id: string): Promise<null>;
+    /** "Usar este alimento" (README §9.10). */
+    useReference(code: string): Promise<UseReferenceFoodResult>;
   };
   nutrition: {
     day(profileId: string, date: string): Promise<NutritionDay>;

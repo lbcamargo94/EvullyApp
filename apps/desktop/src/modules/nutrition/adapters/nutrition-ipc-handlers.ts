@@ -29,7 +29,7 @@ import {
   GetNutritionPreferences,
   SkipNutritionQuestionnaire,
 } from '../application/nutrition-preferences';
-import { GetReferenceDataset } from '../application/reference';
+import { GetReferenceDataset, UseReferenceFood } from '../application/reference';
 import type { NutritionQuestionnaireRepository } from '../ports/nutrition-questionnaire-repository';
 import type { NutritionReferenceSource } from '../ports/reference-source';
 import type { FoodRecord } from '../ports/food-repository';
@@ -39,6 +39,7 @@ type NutritionChannels =
   | 'foods:create'
   | 'foods:update'
   | 'foods:remove'
+  | 'foods:use-reference'
   | 'nutrition:day'
   | 'nutrition:history'
   | 'nutrition:add'
@@ -73,11 +74,16 @@ export function nutritionIpcHandlers(
   const create = new CreateFood(foods, clock, ids);
   const update = new UpdateFood(foods, clock);
   const remove = new RemoveFood(foods, logs, templates, clock);
+  const useReference = new UseReferenceFood(deps.reference, foods, clock, ids);
   return {
     'foods:list': async () => (await list.execute()).map(toDto),
     'foods:create': async (input) => toDto(await create.execute(input)),
     'foods:update': async (input) => toDto(await update.execute(input)),
     'foods:remove': (input) => remove.execute(input),
+    'foods:use-reference': async (input) => {
+      const { food, created } = await useReference.execute(input);
+      return { food: toDto(food), created };
+    },
     'nutrition:day': (input) => new GetNutritionDay(deps).execute(input),
     'nutrition:history': (input) => new GetNutritionHistory(deps).execute(input),
     'nutrition:add': (input) => new AddFoodLog(deps).execute(input),

@@ -27,9 +27,18 @@ export const foodIdInputSchema = z.object({ id: z.uuid() });
 /** Foods are a household catalog shared by all profiles (README §6.1). */
 export const foodSchema = foodInputSchema.extend({
   id: z.string(),
+  /** Set when the food came from a reference table (README §9.10); its values are locked. */
+  referenceSource: z.enum(['taco']).nullable(),
+  referenceCode: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
+
+/** "Usar este alimento" (README §9.10): a reference food by its code. */
+export const useReferenceFoodInputSchema = z.object({ code: z.string().regex(/^\d{1,6}$/) });
+
+/** The catalog item; `created` is false when the food was already in the catalog. */
+export const useReferenceFoodResultSchema = z.object({ food: foodSchema, created: z.boolean() });
 
 // ------------------------------------------------------------ food logs (README §9.3–9.5)
 
@@ -240,6 +249,7 @@ export type SetMealConsumedInput = z.infer<typeof setMealConsumedInputSchema>;
 export type FoodInput = z.infer<typeof foodInputSchema>;
 export type UpdateFoodInput = z.infer<typeof updateFoodInputSchema>;
 export type FoodDto = z.infer<typeof foodSchema>;
+export type UseReferenceFoodResult = z.infer<typeof useReferenceFoodResultSchema>;
 
 // ------------------------------------------------- nutrition reference (README §9.10)
 

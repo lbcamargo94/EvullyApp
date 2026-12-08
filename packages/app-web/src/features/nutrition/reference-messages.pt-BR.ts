@@ -99,4 +99,28 @@ export const referenceMessages = {
     'sem dado: a tabela não traz a análise; não conta como zero.',
   ],
   source: (citation: string, code: string) => `Fonte: ${citation} Alimento nº ${code}.`,
+  quantity: 'Calcular para (g)',
+  quantityHint: 'Os valores da coluna ao lado mudam junto; traço e sem dado continuam como estão.',
+  quantityInvalid: 'Use uma quantidade de 1 a 5.000 g.',
+  inQuantity: (grams: string) => `Em ${grams} g`,
+  use: 'Usar este alimento',
+  using: 'Adicionando…',
+  useHint:
+    'Cria um item no catálogo de Alimentos, por 100 g, com a fonte e o número da TACO. Traço e não se aplica entram como 0.',
+  created: (name: string) => `${name} foi adicionado aos Alimentos.`,
+  existing: (name: string) => `${name} já está nos Alimentos.`,
+  openInCatalog: 'Ver em Alimentos',
+  cannotUse: (nutrients: string) =>
+    `A TACO não traz ${nutrients} deste alimento, então ele não pode ir para o catálogo. Cadastre-o em Alimentos com os valores do rótulo.`,
+  useFailed: 'Não foi possível adicionar o alimento. Tente novamente.',
+  duplicate:
+    'Já existe nos Alimentos um item seu com esse nome. Renomeie esse item para usar o da TACO.',
 };
+
+/** "energia, proteína e gorduras". */
+export function listNutrients(keys: readonly ReferenceNutrientKey[]): string {
+  const names = keys.map((k) => nutrientLabels[k].toLowerCase());
+  return names.length < 2
+    ? (names[0] ?? '')
+    : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+}

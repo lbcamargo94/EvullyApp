@@ -28,6 +28,12 @@ export function useUpdateFood() {
   return useFoodMutation((input: UpdateFoodInput) => client.foods.update(input));
 }
 
+/** "Usar este alimento": creates the catalog item, or returns the one already there. */
+export function useUseReferenceFood() {
+  const client = useEvullyClient();
+  return useFoodMutation((code: string) => client.foods.useReference(code));
+}
+
 export function useRemoveFood() {
   const client = useEvullyClient();
   return useFoodMutation((id: string) => client.foods.remove(id));
