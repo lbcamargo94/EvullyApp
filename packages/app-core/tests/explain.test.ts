@@ -51,6 +51,7 @@ describe('why this number (README §21.6)', () => {
         createdAt: '2026-11-01T00:00:00.000Z',
       },
       water: { totalMl: 0, logs: [] },
+      micronutrients: [],
     } satisfies NutritionDay;
     expect(nutrientInputs(day, 'protein')).toEqual({
       consumed: 90,

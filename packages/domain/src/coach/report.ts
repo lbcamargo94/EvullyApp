@@ -1,7 +1,8 @@
 import { resultFlag, type HealthResultDraft } from '../health/exams';
 import type { Objective } from '../tracking/types';
 import type { CoachContextDraft } from './context';
-import { formatWhole, hoursOf, kgOf, signedKg } from './phrases';
+import type { MicronutrientAverage } from '../nutrition/micronutrients';
+import { formatOne, formatWhole, hoursOf, kgOf, signedKg } from './phrases';
 
 /**
  * The report for the professional (README §21.6): the figures of "Comparar
@@ -153,6 +154,26 @@ function trainingSection(training: NonNullable<Context['training']>): ReportSect
   };
 }
 
+/** Micronutrients in the report (README §9.10), with their units. */
+const REPORT_MICRONUTRIENTS = [
+  ['fiber', 'Fibra', 'g'],
+  ['sodium', 'Sódio', 'mg'],
+  ['calcium', 'Cálcio', 'mg'],
+  ['iron', 'Ferro', 'mg'],
+  ['potassium', 'Potássio', 'mg'],
+] as const;
+
+/** "2,4 g", with "(incompleto)" when some food eaten had no data. */
+function micronutrientCell(
+  list: readonly MicronutrientAverage[],
+  key: MicronutrientAverage['key'],
+  unit: string,
+) {
+  const item = list.find((m) => m.key === key);
+  const value = or(item?.average, (v) => `${v >= 100 ? number(v) : formatOne(v)} ${unit}`);
+  return item?.incomplete && item.average !== null ? `${value} (incompleto)` : value;
+}
+
 function nutritionSection(nutrition: NonNullable<Context['nutrition']>): ReportSection {
   const { current: c, previous: p } = nutrition;
   const amount = (unit: string) => (t: { average: number | null; targetPercent: number | null }) =>
@@ -173,6 +194,11 @@ function nutritionSection(nutrition: NonNullable<Context['nutrition']>): ReportS
         previous: amount('g')(p.carbohydrate),
       },
       { label: 'Gorduras', current: amount('g')(c.fat), previous: amount('g')(p.fat) },
+      ...REPORT_MICRONUTRIENTS.map(([key, label, unit]) => ({
+        label,
+        current: micronutrientCell(c.micronutrients, key, unit),
+        previous: micronutrientCell(p.micronutrients, key, unit),
+      })),
     ],
   };
 }

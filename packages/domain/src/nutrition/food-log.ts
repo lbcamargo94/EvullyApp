@@ -1,6 +1,7 @@
 import { ValidationError } from '../errors';
 import { daysBetween, parseLocalDate, type LocalDate } from '../local-date';
 import type { FoodNutrients, FoodUnit } from './food';
+import type { Micronutrients } from './micronutrients';
 
 /** Meal types of README §9.3, in the order of the day; `custom` carries a name. */
 export const MEAL_TYPES = [
@@ -24,6 +25,8 @@ export interface FoodSnapshot extends FoodNutrients {
   brand: string | null;
   referenceAmount: number;
   referenceUnit: FoodUnit;
+  /** Per the reference amount, for foods from a reference table (README §9.10); absent in older logs. */
+  micronutrients?: Micronutrients | null;
 }
 
 export interface FoodLogDraft {

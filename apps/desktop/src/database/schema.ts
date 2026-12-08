@@ -109,6 +109,8 @@ export interface FoodsTable {
   source: string | null;
   reference_source: 'taco' | null;
   reference_code: string | null;
+  /** JSON of `Micronutrients` (README §9.10). */
+  micronutrients: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

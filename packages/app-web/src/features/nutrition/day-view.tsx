@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatLongDate } from '../shell/messages.pt-BR';
 import { useState, type FormEvent } from 'react';
 import { DayComposition } from './day-composition';
+import { DayMicronutrients } from './day-micronutrients';
 import { DayTotals } from './day-totals';
 import { WaterCard } from './water-card';
 import { MealSection, type MealKey } from './meal-section';
@@ -91,6 +92,7 @@ export function DayView({ profileId }: { profileId: string }) {
         <>
           <DayTotals day={day} />
           <DayComposition day={day} />
+          <DayMicronutrients day={day} />
         </>
       )}
       {day && prefs?.trackWater && <WaterCard profileId={profileId} day={day} canLog={!isFuture} />}

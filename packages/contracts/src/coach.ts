@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { micronutrientTotalSchema } from './nutrition';
 import { muscleGroupSchema } from './workouts';
 
 /** Providers the Coach can call (README §21.5); only OpenAI in V1.6. */
@@ -197,6 +198,13 @@ export const coachContextSchema = z.strictObject({
       protein: againstTarget,
       carbohydrate: againstTarget,
       fat: againstTarget,
+      micronutrients: z.array(
+        z.strictObject({
+          key: micronutrientTotalSchema.shape.key,
+          average: optionalAmount,
+          incomplete: z.boolean(),
+        }),
+      ),
     }),
   ).optional(),
   sleep: pair(

@@ -241,16 +241,17 @@ async function sleep(ctx: Context, date: LocalDate) {
 }
 
 /**
- * Today's supper with foods from the TACO (README §9.10), still planned, kept
- * as a favorite meal so the catalog items travel with the profile.
+ * Supper with foods from the TACO (README §9.10): eaten yesterday, so the day
+ * shows its micronutrients, kept as a favorite meal and planned again today.
  */
 async function tacoSnack(ctx: Context, today: LocalDate) {
-  ctx.clock.set(today, '08:00');
+  const yesterday = addDaysToLocalDate(today, -1);
+  ctx.clock.set(yesterday, '21:00');
   for (const [code, quantity] of TACO_SNACK) {
     const { food } = await ctx.handlers['foods:use-reference']({ code });
     await ctx.handlers['nutrition:add']({
       profileId: ctx.profileId,
-      logDate: today,
+      logDate: yesterday,
       mealType: 'supper',
       mealName: null,
       foodId: food.id,
@@ -258,13 +259,16 @@ async function tacoSnack(ctx: Context, today: LocalDate) {
     });
     ctx.result.foodLogs++;
   }
-  await ctx.handlers['meal-templates:save']({
-    profileId: ctx.profileId,
-    date: today,
-    mealType: 'supper',
-    mealName: null,
+  const supper = { profileId: ctx.profileId, mealType: 'supper' as const, mealName: null };
+  await ctx.handlers['nutrition:set-meal-consumed']({ ...supper, date: yesterday, consumed: true });
+  const favorite = await ctx.handlers['meal-templates:save']({
+    ...supper,
+    date: yesterday,
     name: 'Ceia com banana e castanha',
   });
+  ctx.clock.set(today, '08:00');
+  await ctx.handlers['meal-templates:apply']({ ...supper, date: today, templateId: favorite.id });
+  ctx.result.foodLogs += TACO_SNACK.length;
 }
 
 /** Planned meals; past ones are mostly marked consumed, today only breakfast. */

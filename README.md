@@ -1207,7 +1207,8 @@ log_date        data local
 meal_type       breakfast | morning_snack | lunch | pre_workout | dinner | supper | custom
 meal_name       só em custom
 food_id
-food_snapshot   cópia do alimento (nome, marca, unidade, nutrientes de referência)
+food_snapshot   cópia do alimento (nome, marca, unidade, nutrientes de referência
+                e, se vier da TACO, micronutrientes; §9.10)
 quantity        na unidade do alimento
 calories_kcal, protein_g, carbohydrate_g, fat_g, fiber_g, sodium_mg   para a quantidade
 consumed_at     nulo = planejado
@@ -1352,6 +1353,19 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
   renomeá-lo. No item da TACO só o nome e a marca mudam; quantidade,
   nutrientes e fonte ficam como na tabela. Uma transferência de perfil pode
   trazer uma segunda cópia do mesmo alimento; o app usa a mais antiga.
+- **Micronutrientes nos registros (1.9.0-alpha.3):** o item da TACO guarda,
+  por 100 g e com o estado, colesterol, cálcio, ferro, potássio, magnésio,
+  zinco e vitamina C (coluna `foods.micronutrients`); o registro os copia em
+  `food_snapshot`, e editar o item depois não muda o passado. O card
+  "Micronutrientes do dia" soma o consumido: fibra, sódio e esses sete. Traço
+  e não se aplica somam 0; item sem dado não soma e deixa o total
+  **incompleto** ("dado em X de Y itens"); sem nenhum dado, "sem dado".
+  Alimentos digitados trazem só fibra e sódio. Sem valor de referência
+  diário nem julgamento da quantidade. O relatório para o profissional
+  (§21.6) mostra a média por dia de fibra, sódio, cálcio, ferro e potássio,
+  com "(incompleto)" quando faltou dado; o `nutrition.csv` ganha as colunas,
+  com "traço" e "não se aplica" por extenso e vazio quando não há dado. O
+  Coach não ganha regras de micronutrientes.
 - **Consulta (aba Nutrição › Composição):** busca pelo nome, sem acentos e
   com as palavras em qualquer ordem ("frango grelhado"), filtro por grupo e
   ficha por 100 g: energia e macronutrientes, micronutrientes em destaque

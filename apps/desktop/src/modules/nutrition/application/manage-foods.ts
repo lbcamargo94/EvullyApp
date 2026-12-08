@@ -37,6 +37,7 @@ export class CreateFood {
       id: this.ids.next(),
       referenceSource: null,
       referenceCode: null,
+      micronutrients: null,
       createdAt: now,
       updatedAt: now,
     };

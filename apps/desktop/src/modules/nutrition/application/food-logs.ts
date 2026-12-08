@@ -8,6 +8,8 @@ import {
   assertCanConsume,
   dailyTotals,
   effectiveAt,
+  micronutrientsFor,
+  micronutrientTotals,
   normalizeFoodLogDraft,
   normalizeLogQuantity,
   NotFoundError,
@@ -47,8 +49,13 @@ const toDto = (log: FoodLogRecord): NutritionDay['logs'][number] => ({
   quantity: log.quantity,
   unit: log.snapshot.referenceUnit,
   nutrients: log.nutrients,
+  micronutrients: micronutrientsOf(log),
   consumedAt: log.consumedAt,
 });
+
+/** The log's micronutrients for its quantity, from the copy of the food (README §9.10). */
+const micronutrientsOf = (log: FoodLogRecord) =>
+  micronutrientsFor(log.snapshot.micronutrients, log.snapshot.referenceAmount, log.quantity);
 
 /** A day of food logs with its totals, the target in force and water (README §9.5, §9.9). */
 export async function nutritionDay(
@@ -64,6 +71,11 @@ export async function nutritionDay(
     date,
     logs: records.map(toDto),
     totals: dailyTotals(records.map((r) => ({ nutrients: r.nutrients, consumed: !!r.consumedAt }))),
+    micronutrients: micronutrientTotals(
+      records
+        .filter((r) => r.consumedAt)
+        .map((r) => ({ nutrients: r.nutrients, micronutrients: micronutrientsOf(r) })),
+    ),
     target: target && {
       id: target.id,
       effectiveFrom: target.effectiveFrom,
@@ -94,6 +106,7 @@ export function snapshotOf(food: FoodRecord): FoodSnapshot {
     fatG: food.fatG,
     fiberG: food.fiberG,
     sodiumMg: food.sodiumMg,
+    micronutrients: food.micronutrients,
   };
 }
 
@@ -132,6 +145,7 @@ export class GetNutritionHistory {
         targetProteinG: target?.proteinG ?? null,
         targetCarbohydrateG: target?.carbohydrateG ?? null,
         targetFatG: target?.fatG ?? null,
+        micronutrients: d.micronutrients,
       };
     });
   }

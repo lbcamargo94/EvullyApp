@@ -154,3 +154,60 @@ describe('"Usar este alimento" (README §9.10)', () => {
     await app.dispose();
   });
 });
+
+describe('micronutrients in the records (README §9.10)', () => {
+  it('copies them into the log, adds up the consumed ones and marks what is missing', async () => {
+    const app = await createTestApp(fixedClock('2026-12-07T12:00:00.000Z', '2026-12-07'));
+    const { handlers } = app;
+    const person = { birthDate: null, sex: null, heightCm: null };
+    const lucas = await handlers['profiles:create']({ ...person, name: 'Lucas' });
+    const ana = await handlers['profiles:create']({ ...person, name: 'Ana' });
+    const { food: banana } = await handlers['foods:use-reference']({ code: '182' });
+    expect(banana.micronutrients).toMatchObject({
+      cholesterol: 'not_applicable',
+      calcium: 7.563,
+      vitaminC: 21.59,
+    });
+    const typed = await handlers['foods:create']({
+      ...inputOf(banana),
+      name: 'Pão caseiro',
+      fiberG: null,
+      sodiumMg: 200,
+      source: null,
+    });
+    const add = (foodId: string, quantity: number) =>
+      handlers['nutrition:add']({
+        profileId: lucas.id,
+        logDate: '2026-12-07',
+        mealType: 'breakfast',
+        mealName: null,
+        foodId,
+        quantity,
+      });
+    await add(banana.id, 120);
+    const day = await add(typed.id, 50);
+    const [bananaLog, breadLog] = day.logs;
+    expect(bananaLog?.micronutrients).toMatchObject({ calcium: 9.076, zinc: 0.176 });
+    expect(breadLog?.micronutrients).toBeNull();
+    // Nothing consumed yet: nothing to add up.
+    expect(day.micronutrients.every((m) => m.total === null && m.missing === 0)).toBe(true);
+
+    const eaten = await handlers['nutrition:set-meal-consumed']({
+      profileId: lucas.id,
+      date: '2026-12-07',
+      mealType: 'breakfast',
+      mealName: null,
+      consumed: true,
+    });
+    const total = (key: string) => eaten.micronutrients.find((m) => m.key === key);
+    expect(total('calcium')).toEqual({ key: 'calcium', total: 9.08, missing: 1 });
+    expect(total('cholesterol')).toEqual({ key: 'cholesterol', total: 0, missing: 1 });
+    expect(total('sodium')).toEqual({ key: 'sodium', total: 100, missing: 0 });
+    expect(total('fiber')).toEqual({ key: 'fiber', total: 2.4, missing: 1 });
+
+    const [history] = await handlers['nutrition:history']({ profileId: lucas.id });
+    expect(history?.micronutrients).toEqual(eaten.micronutrients);
+    expect(await handlers['nutrition:history']({ profileId: ana.id })).toEqual([]);
+    await app.dispose();
+  });
+});

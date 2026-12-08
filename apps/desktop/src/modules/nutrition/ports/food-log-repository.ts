@@ -1,4 +1,10 @@
-import type { FoodNutrients, FoodSnapshot, LocalDate, MealType } from '@evully/domain';
+import type {
+  FoodNutrients,
+  FoodSnapshot,
+  LocalDate,
+  MealType,
+  MicronutrientTotal,
+} from '@evully/domain';
 
 export interface FoodLogRecord {
   id: string;
@@ -29,6 +35,8 @@ export interface DailyConsumed {
   proteinG: number;
   carbohydrateG: number;
   fatG: number;
+  /** Micronutrients of the consumed logs (README §9.10). */
+  micronutrients: MicronutrientTotal[];
 }
 
 /** Every query is scoped by profile (README §6.1). */

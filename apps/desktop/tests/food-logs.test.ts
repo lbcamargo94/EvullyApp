@@ -230,6 +230,11 @@ describe('food logs (README §9.4, §9.5)', () => {
         targetProteinG: null,
         targetCarbohydrateG: null,
         targetFatG: null,
+        // Typed foods carry fiber and sodium only (README §9.10).
+        micronutrients: expect.arrayContaining([
+          { key: 'fiber', total: 2.4, missing: 0 },
+          { key: 'calcium', total: null, missing: 1 },
+        ]) as unknown,
       },
       {
         date: '2026-10-22',
@@ -241,6 +246,9 @@ describe('food logs (README §9.4, §9.5)', () => {
         targetProteinG: 190,
         targetCarbohydrateG: 250,
         targetFatG: null,
+        micronutrients: expect.arrayContaining([
+          { key: 'fiber', total: null, missing: 1 },
+        ]) as unknown,
       },
     ]);
     expect(await handlers['nutrition:history']({ profileId: ana.id })).toEqual([]);

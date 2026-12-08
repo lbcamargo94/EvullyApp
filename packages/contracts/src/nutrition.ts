@@ -6,6 +6,42 @@ export const foodUnitSchema = z.enum(['g', 'ml', 'portion']);
 
 const grams = z.number().min(0);
 
+/** A number, "traço", "não se aplica" or null (no data); never a made-up zero. */
+export const referenceValueSchema = z.union([
+  z.number().min(0),
+  z.literal('trace'),
+  z.literal('not_applicable'),
+  z.null(),
+]);
+
+/** Highlighted micronutrients a food from a reference table keeps (README §9.10). */
+export const micronutrientsSchema = z.object({
+  cholesterol: referenceValueSchema,
+  calcium: referenceValueSchema,
+  iron: referenceValueSchema,
+  potassium: referenceValueSchema,
+  magnesium: referenceValueSchema,
+  zinc: referenceValueSchema,
+  vitaminC: referenceValueSchema,
+});
+
+/** A day's total; `missing` items had no data, so the total is incomplete. */
+export const micronutrientTotalSchema = z.object({
+  key: z.enum([
+    'fiber',
+    'sodium',
+    'cholesterol',
+    'calcium',
+    'iron',
+    'potassium',
+    'magnesium',
+    'zinc',
+    'vitaminC',
+  ]),
+  total: z.number().nullable(),
+  missing: z.number().int().min(0),
+});
+
 /** Shape checks only; ranges and consistency live in packages/domain (README §9.2). */
 export const foodInputSchema = z.object({
   name: z.string().trim().min(1, 'Informe o nome').max(80, 'Use até 80 caracteres'),
@@ -30,6 +66,8 @@ export const foodSchema = foodInputSchema.extend({
   /** Set when the food came from a reference table (README §9.10); its values are locked. */
   referenceSource: z.enum(['taco']).nullable(),
   referenceCode: z.string().nullable(),
+  /** Per the reference amount; null for foods typed by the user. */
+  micronutrients: micronutrientsSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -110,6 +148,8 @@ export const foodLogSchema = z.object({
   quantity: z.number(),
   unit: foodUnitSchema,
   nutrients: nutrientsSchema,
+  /** For the logged quantity, copied with the food; null without data. */
+  micronutrients: micronutrientsSchema.nullable(),
   consumedAt: z.string().nullable(),
 });
 
@@ -146,6 +186,8 @@ export const nutritionDaySchema = z.object({
   date: localDate,
   logs: z.array(foodLogSchema),
   totals: z.object({ planned: macroTotalsSchema, consumed: macroTotalsSchema }),
+  /** Micronutrients of what was consumed (README §9.10). */
+  micronutrients: z.array(micronutrientTotalSchema),
   /** Target in force on the day, or null when the profile has none. */
   target: nutritionTargetSchema.nullable(),
   water: z.object({ totalMl: z.number(), logs: z.array(waterLogSchema) }),
@@ -167,6 +209,8 @@ export const nutritionHistorySchema = z.array(
     /** Optional targets (README §9.6). */
     targetCarbohydrateG: z.number().nullable(),
     targetFatG: z.number().nullable(),
+    /** Micronutrients consumed on the day (README §9.10). */
+    micronutrients: z.array(micronutrientTotalSchema),
   }),
 );
 
@@ -244,6 +288,7 @@ export type MealType = z.infer<typeof mealTypeSchema>;
 export type FoodLogInput = z.infer<typeof foodLogInputSchema>;
 export type FoodLogDto = z.infer<typeof foodLogSchema>;
 export type NutritionDay = z.infer<typeof nutritionDaySchema>;
+export type MicronutrientTotalDto = z.infer<typeof micronutrientTotalSchema>;
 export type NutritionHistory = z.infer<typeof nutritionHistorySchema>;
 export type SetMealConsumedInput = z.infer<typeof setMealConsumedInputSchema>;
 export type FoodInput = z.infer<typeof foodInputSchema>;
@@ -281,14 +326,6 @@ export const referenceNutrientKeySchema = z.enum([
   'niacin',
   'moisture',
   'ash',
-]);
-
-/** A number, "traço", "não se aplica" or null (no data); never a made-up zero. */
-export const referenceValueSchema = z.union([
-  z.number().min(0),
-  z.literal('trace'),
-  z.literal('not_applicable'),
-  z.null(),
 ]);
 
 export const referenceFoodSchema = z.object({
