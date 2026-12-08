@@ -3,6 +3,8 @@
  * shipped with the app, first the TACO. Each value keeps its state; nothing
  * absent becomes zero.
  */
+import { ValidationError } from '../errors';
+import { normalizeFoodDraft } from './food';
 
 /** A number, "traço", "não se aplica" or null when there is no data. */
 export type ReferenceValue = number | 'trace' | 'not_applicable' | null;
@@ -112,4 +114,61 @@ export function searchReferenceFoods(
       a.rank - b.rank || a.length - b.length || a.food.name.localeCompare(b.food.name, 'pt-BR'),
   );
   return ranked.slice(0, limit).map((r) => r.food);
+}
+
+/** Largest amount the composition can be calculated for, as in the food catalog. */
+export const REFERENCE_SCALE_MAX_G = 5000;
+
+/** A value for `grams` of the food; traço, não se aplica and sem dado keep their state. */
+export function scaleReferenceValue(value: ReferenceValue, grams: number): ReferenceValue {
+  if (typeof value !== 'number') return value;
+  return Math.round(((value * grams) / 100) * 1000) / 1000;
+}
+
+/** How a food taken from a source is labelled in the catalog's "Fonte" field. */
+export const REFERENCE_SOURCE_LABELS: Record<ReferenceDataset['source'], string> = {
+  taco: 'TACO 4ª ed.',
+};
+
+/** Energy and macronutrients a catalog item cannot be created without. */
+export const REFERENCE_REQUIRED_NUTRIENTS = [
+  'energyKcal',
+  'protein',
+  'carbohydrate',
+  'fat',
+] as const satisfies readonly ReferenceNutrientKey[];
+
+/** Nutrients of a reference food that have no data and block "Usar este alimento". */
+export function missingRequiredNutrients(food: ReferenceFood): ReferenceNutrientKey[] {
+  return REFERENCE_REQUIRED_NUTRIENTS.filter((key) => food.values[key] === null);
+}
+
+/** Traço and não se aplica count as 0 in a catalog item; sem dado stays null. */
+const catalogValue = (value: ReferenceValue): number | null =>
+  value === 'trace' || value === 'not_applicable' ? 0 : value;
+
+/**
+ * The catalog item (README §9.2) for a reference food, per 100 g (README §9.10).
+ * Refuses a food without energy or a macronutrient; fiber and sodium without
+ * data stay empty.
+ */
+export function referenceFoodDraft(food: ReferenceFood, source: ReferenceDataset['source']) {
+  if (missingRequiredNutrients(food).length > 0) {
+    throw new ValidationError('reference.missing_macro', 'Reference food lacks a macronutrient');
+  }
+  const required = (key: (typeof REFERENCE_REQUIRED_NUTRIENTS)[number]) =>
+    catalogValue(food.values[key]) ?? 0;
+  return normalizeFoodDraft({
+    name: food.name,
+    brand: null,
+    referenceAmount: 100,
+    referenceUnit: 'g',
+    caloriesKcal: required('energyKcal'),
+    proteinG: required('protein'),
+    carbohydrateG: required('carbohydrate'),
+    fatG: required('fat'),
+    fiberG: catalogValue(food.values.fiber),
+    sodiumMg: catalogValue(food.values.sodium),
+    source: `${REFERENCE_SOURCE_LABELS[source]}, nº ${food.code}`,
+  });
 }

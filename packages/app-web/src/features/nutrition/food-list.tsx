@@ -75,6 +75,11 @@ export function FoodList({ foods, onEdit }: { foods: FoodDto[]; onEdit: (food: F
               <span className="font-semibold">
                 {f.name}
                 {f.brand && <span className="font-normal text-text-muted"> · {f.brand}</span>}
+                {f.referenceCode && (
+                  <span className="ml-2 rounded-sm bg-surface-muted px-1.5 py-0.5 text-caption font-normal text-text-muted">
+                    {m.referenceTag(f.referenceCode)}
+                  </span>
+                )}
               </span>
               <span className="text-caption text-text-muted tabular-nums">{describe(f)}</span>
             </div>

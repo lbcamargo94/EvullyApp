@@ -1,3 +1,4 @@
+import type { ReferenceDataset } from '@evully/domain';
 import type { Kysely, Selectable } from 'kysely';
 import type { DatabaseSchema, FoodsTable } from '../../../database/schema';
 import type { FoodRecord, FoodRepository } from '../ports/food-repository';
@@ -15,6 +16,8 @@ const toRecord = (r: Selectable<FoodsTable>): FoodRecord => ({
   fiberG: r.fiber_g,
   sodiumMg: r.sodium_mg,
   source: r.source,
+  referenceSource: r.reference_source,
+  referenceCode: r.reference_code,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -31,6 +34,8 @@ const toRow = (f: FoodRecord) => ({
   fiber_g: f.fiberG,
   sodium_mg: f.sodiumMg,
   source: f.source,
+  reference_source: f.referenceSource,
+  reference_code: f.referenceCode,
   updated_at: f.updatedAt,
 });
 
@@ -48,6 +53,19 @@ export class KyselyFoodRepository implements FoodRepository {
 
   async findById(id: string): Promise<FoodRecord | null> {
     const row = await this.active().where('id', '=', id).executeTakeFirst();
+    return row ? toRecord(row) : null;
+  }
+
+  async findByReference(
+    source: ReferenceDataset['source'],
+    code: string,
+  ): Promise<FoodRecord | null> {
+    const row = await this.active()
+      .where('reference_source', '=', source)
+      .where('reference_code', '=', code)
+      .orderBy('created_at')
+      .orderBy('id')
+      .executeTakeFirst();
     return row ? toRecord(row) : null;
   }
 

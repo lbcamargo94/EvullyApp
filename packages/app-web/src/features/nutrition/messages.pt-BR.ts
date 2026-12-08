@@ -48,6 +48,9 @@ export const foodMessages = {
   removeBody: (name: string) =>
     `“${name}” sai do catálogo de todos os perfis. Registros já feitos não mudam.`,
   removeConfirm: 'Excluir',
+  referenceTag: (code: string) => `TACO nº ${code}`,
+  referenceLocked:
+    'Valores da TACO: a quantidade, os nutrientes e a fonte ficam como na tabela. O nome e a marca podem mudar.',
 } as const;
 
 export const foodErrorByCode: Record<string, string> = {
@@ -63,6 +66,8 @@ export const foodErrorByCode: Record<string, string> = {
     'Proteína, carboidratos e gorduras somam mais que a quantidade informada.',
   'food.duplicate': 'Já existe um alimento com esse nome e marca.',
   'food.not_found': 'Alimento não encontrado. Recarregue a tela.',
+  'food.reference_locked':
+    'Os valores de um alimento da TACO não mudam. Para outros valores, cadastre um alimento novo.',
   'food.in_use':
     'Este alimento já foi usado em refeições ou favoritas e não pode ser excluído. Você pode editá-lo.',
 };

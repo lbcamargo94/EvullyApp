@@ -1,5 +1,11 @@
 import type { FoodInput, UpdateFoodInput } from '@evully/contracts';
-import { assertUniqueFood, ConflictError, normalizeFoodDraft, NotFoundError } from '@evully/domain';
+import {
+  assertReferenceValuesKept,
+  assertUniqueFood,
+  ConflictError,
+  normalizeFoodDraft,
+  NotFoundError,
+} from '@evully/domain';
 import type { Clock, IdGenerator } from '../../shared/ports';
 import type { FoodLogRepository } from '../ports/food-log-repository';
 import type { FoodRecord, FoodRepository } from '../ports/food-repository';
@@ -26,13 +32,24 @@ export class CreateFood {
     const draft = normalizeFoodDraft(input);
     assertUniqueFood(draft, await this.foods.list());
     const now = this.clock.nowIso();
-    const food: FoodRecord = { ...draft, id: this.ids.next(), createdAt: now, updatedAt: now };
+    const food: FoodRecord = {
+      ...draft,
+      id: this.ids.next(),
+      referenceSource: null,
+      referenceCode: null,
+      createdAt: now,
+      updatedAt: now,
+    };
     await this.foods.insert(food);
     return food;
   }
 }
 
-/** Editing a food never changes what was already logged (records copy nutrients, README §9.4). */
+/**
+ * Editing a food never changes what was already logged (records copy
+ * nutrients, README §9.4). A food from a reference table keeps its values
+ * (README §9.10).
+ */
 export class UpdateFood {
   constructor(
     private readonly foods: FoodRepository,
@@ -43,6 +60,7 @@ export class UpdateFood {
     const current = await this.foods.findById(id);
     if (!current) throw notFound();
     const draft = normalizeFoodDraft(input);
+    if (current.referenceSource !== null) assertReferenceValuesKept(current, draft);
     assertUniqueFood(
       draft,
       (await this.foods.list()).filter((f) => f.id !== id),

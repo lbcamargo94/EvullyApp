@@ -107,6 +107,8 @@ export interface FoodsTable {
   fiber_g: number | null;
   sodium_mg: number | null;
   source: string | null;
+  reference_source: 'taco' | null;
+  reference_code: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

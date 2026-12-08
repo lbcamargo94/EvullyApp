@@ -135,6 +135,9 @@ describe('profile transfer between computers (README §14.4)', () => {
       heightCm: null,
     });
 
+    // This computer already took the same TACO food: its own copy stays (README §9.10).
+    const local = await handlers['foods:use-reference']({ code: '182' });
+
     disk.state.next = zipPath;
     const preview = must(await handlers['transfer:prepare-import'](undefined), 'preview');
     expect(preview).toMatchObject({
@@ -157,6 +160,19 @@ describe('profile transfer between computers (README §14.4)', () => {
       demo.workouts,
     );
     expect(await handlers['weights:list']({ profileId: bia.id })).toEqual([]);
+    const bananas = (await handlers['foods:list'](undefined)).filter(
+      (f) => f.referenceCode === '182',
+    );
+    expect(bananas.map((f) => f.id).sort()).toEqual(
+      [
+        local.food.id,
+        (await source.handlers['foods:use-reference']({ code: '182' })).food.id,
+      ].sort(),
+    );
+    expect(await handlers['foods:use-reference']({ code: '182' })).toEqual({
+      food: local.food,
+      created: false,
+    });
     // The exam PDF travels as base64 and comes back byte for byte (README §24.2).
     const pdfOf = (db: typeof target.db) =>
       db.selectFrom('health_documents').select(['sha256', 'content']).execute();

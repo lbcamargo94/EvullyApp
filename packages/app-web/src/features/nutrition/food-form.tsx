@@ -84,6 +84,8 @@ export function FoodForm({ editing, onDone }: { editing: FoodDto | null; onDone:
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
+  // A food from the TACO keeps the table's values (README §9.10).
+  const locked = editing?.referenceSource != null;
   const set = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));
 
   const submit = async (event: FormEvent) => {
@@ -132,6 +134,7 @@ export function FoodForm({ editing, onDone }: { editing: FoodDto | null; onDone:
               <Input
                 id="food-amount"
                 inputMode="decimal"
+                disabled={locked}
                 value={values.referenceAmount}
                 onChange={(e) => set({ referenceAmount: e.target.value })}
               />
@@ -139,6 +142,7 @@ export function FoodForm({ editing, onDone }: { editing: FoodDto | null; onDone:
             <Field id="food-unit" label={m.unit}>
               <NativeSelect
                 id="food-unit"
+                disabled={locked}
                 value={values.referenceUnit}
                 onChange={(e) => set({ referenceUnit: e.target.value as FoodUnit })}
               >
@@ -163,6 +167,7 @@ export function FoodForm({ editing, onDone }: { editing: FoodDto | null; onDone:
                 id={`food-${key}`}
                 inputMode="decimal"
                 autoComplete="off"
+                disabled={locked}
                 value={values[key]}
                 onChange={(e) => set({ [key]: e.target.value })}
               />
@@ -172,12 +177,14 @@ export function FoodForm({ editing, onDone }: { editing: FoodDto | null; onDone:
         <Field id="food-source" label={m.source} hint={m.optional}>
           <Input
             id="food-source"
+            disabled={locked}
             maxLength={120}
             placeholder={m.sourcePlaceholder}
             value={values.source}
             onChange={(e) => set({ source: e.target.value })}
           />
         </Field>
+        {locked && <p className="text-caption text-text-muted">{m.referenceLocked}</p>}
         {error && (
           <p role="alert" className="text-body text-danger">
             {error}
