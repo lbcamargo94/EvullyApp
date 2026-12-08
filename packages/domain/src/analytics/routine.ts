@@ -1,5 +1,10 @@
 import type { LocalDate } from '../local-date';
 import { isHabitDone, type HabitDraft } from '../habits/habit';
+import {
+  micronutrientAverages,
+  type MicronutrientAverage,
+  type MicronutrientTotal,
+} from '../nutrition/micronutrients';
 import type { StatPoint } from '../stats/series';
 import {
   inRange,
@@ -29,6 +34,8 @@ export interface NutritionDayInput {
   targetProteinG: number | null;
   targetCarbohydrateG: number | null;
   targetFatG: number | null;
+  /** Consumed micronutrients of the day (README §9.10); absent counts as no data. */
+  micronutrients?: readonly MicronutrientTotal[];
 }
 
 export interface AgainstTarget {
@@ -45,6 +52,8 @@ export interface NutritionWindow {
   protein: AgainstTarget;
   carbohydrate: AgainstTarget;
   fat: AgainstTarget;
+  /** Means per day with data, flagged when some item had none (README §9.10). */
+  micronutrients: MicronutrientAverage[];
 }
 
 export interface SleepWindow {
@@ -81,7 +90,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const percent = (part: number, whole: number) => Math.round((part / whole) * 100);
 
 type Macro = 'calories' | 'protein' | 'carbohydrate' | 'fat';
-type Numeric = Exclude<keyof NutritionDayInput, 'date'>;
+type Numeric = Exclude<keyof NutritionDayInput, 'date' | 'micronutrients'>;
 const FIELDS: Record<Macro, [Numeric, Numeric]> = {
   calories: ['caloriesKcal', 'targetCaloriesKcal'],
   protein: ['proteinG', 'targetProteinG'],
@@ -134,6 +143,9 @@ export function nutritionComparison(
       protein: againstTarget(inside, 'protein'),
       carbohydrate: againstTarget(inside, 'carbohydrate'),
       fat: againstTarget(inside, 'fat'),
+      micronutrients: micronutrientAverages(
+        inside.map((d) => ({ micronutrients: d.micronutrients ?? [] })),
+      ),
     };
   });
 }

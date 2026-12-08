@@ -1,10 +1,12 @@
-import type { FoodDraft, ReferenceDataset } from '@evully/domain';
+import type { FoodDraft, Micronutrients, ReferenceDataset } from '@evully/domain';
 
 export interface FoodRecord extends FoodDraft {
   id: string;
   /** Set when the food came from a reference table (README §9.10). */
   referenceSource: ReferenceDataset['source'] | null;
   referenceCode: string | null;
+  /** Per the reference amount; null for foods typed by the user. */
+  micronutrients: Micronutrients | null;
   createdAt: string;
   updatedAt: string;
 }

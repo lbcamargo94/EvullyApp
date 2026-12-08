@@ -2,6 +2,7 @@ import {
   assertUniqueFood,
   NotFoundError,
   referenceFoodDraft,
+  referenceMicronutrients,
   type ReferenceDataset,
 } from '@evully/domain';
 import type { Clock, IdGenerator } from '../../shared/ports';
@@ -49,6 +50,7 @@ export class UseReferenceFood {
       id: this.ids.next(),
       referenceSource: dataset.source,
       referenceCode: code,
+      micronutrients: referenceMicronutrients(reference),
       createdAt: now,
       updatedAt: now,
     };

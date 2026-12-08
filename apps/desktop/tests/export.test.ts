@@ -178,6 +178,16 @@ describe('profile export (README §14.3)', () => {
     expect(parseCsv(must(zip['workouts.csv'], 'workouts')).rows).toHaveLength(demo.workouts);
     expect(parseCsv(must(zip['sleep.csv'], 'sleep')).rows).toHaveLength(demo.nights);
     expect(zip['nutrition.csv']).not.toContain('Ana');
+    // README §9.10: micronutrients of foods from the TACO; typed foods leave them empty.
+    const nutrition = parseCsv(must(zip['nutrition.csv'], 'nutrition'));
+    const column = (name: string) => nutrition.header.indexOf(name);
+    expect(column('vitamina_c_mg')).toBeGreaterThan(column('calcio_mg'));
+    const rowOf = (food: string) =>
+      must(nutrition.rows.find((r) => r.cells[column('alimento')] === food)?.cells);
+    const banana = rowOf('Banana, prata, crua');
+    expect(banana[column('colesterol_mg')]).toBe('não se aplica');
+    expect(banana[column('calcio_mg')]).toMatch(/^\d+(,\d+)?$/);
+    expect(rowOf('Arroz branco cozido (demo)')[column('calcio_mg')]).toBe('');
 
     csv = must(zip['weights.csv'], 'weights');
     const weightPreview = await handlers['import:preview']({ profileId: ana.id, kind: 'weights' });

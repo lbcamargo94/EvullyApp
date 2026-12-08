@@ -6,6 +6,20 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 1.9.0-alpha.3
+
+- **Micronutrientes do dia:** card no Dia com fibra, sódio, colesterol,
+  cálcio, ferro, potássio, magnésio, zinco e vitamina C do que foi consumido;
+  quando algum alimento não traz o dado, o total aparece como
+  **incompleto**, com quantos itens tinham o dado; nada que falta vira zero;
+- alimentos da TACO levam esses valores para os registros; alimentos
+  cadastrados à mão trazem fibra e sódio;
+- o **relatório para o profissional** mostra a média de fibra, sódio, cálcio,
+  ferro e potássio, marcando "(incompleto)" quando faltou dado;
+- a exportação em CSV da alimentação ganha as colunas de fibra, sódio e
+  micronutrientes;
+- o perfil Demo comeu ontem a ceia com alimentos da TACO.
+
 ### 1.9.0-alpha.2
 
 - **Calcular para** na ficha da Composição: os valores para a quantidade em

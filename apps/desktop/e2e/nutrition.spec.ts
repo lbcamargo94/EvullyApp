@@ -116,6 +116,16 @@ test('reads a food composition from the TACO, offline (README §9.10)', async ({
   await lunch.getByRole('button', { name: 'Adicionar' }).click();
   await expect(page.getByRole('region', { name: 'Total do dia' })).toContainText('159,2 kcal');
 
+  // README §9.10: eaten, its micronutrients add up; missing data is flagged, never 0.
+  await lunch.getByRole('checkbox', { name: /Frango, peito/ }).check();
+  const micronutrients = page.getByRole('table', { name: 'Micronutrientes do dia' });
+  await expect(micronutrients.getByRole('row', { name: /Fibra alimentar/ })).toContainText(
+    'completo',
+  );
+  await expect(micronutrients.getByRole('row', { name: /Vitamina C/ })).toContainText(
+    'sem dadoincompleto: dado em 0 de 1 item',
+  );
+
   // A food without its macronutrients in the TACO cannot become a catalog item.
   await page.getByRole('tab', { name: 'Composição' }).click();
   await page.getByRole('searchbox', { name: 'Buscar na TACO' }).fill('leite vaca integral');

@@ -1,4 +1,4 @@
-import type { ReferenceDataset } from '@evully/domain';
+import type { Micronutrients, ReferenceDataset } from '@evully/domain';
 import type { Kysely, Selectable } from 'kysely';
 import type { DatabaseSchema, FoodsTable } from '../../../database/schema';
 import type { FoodRecord, FoodRepository } from '../ports/food-repository';
@@ -18,6 +18,7 @@ const toRecord = (r: Selectable<FoodsTable>): FoodRecord => ({
   source: r.source,
   referenceSource: r.reference_source,
   referenceCode: r.reference_code,
+  micronutrients: r.micronutrients ? (JSON.parse(r.micronutrients) as Micronutrients) : null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -36,6 +37,7 @@ const toRow = (f: FoodRecord) => ({
   source: f.source,
   reference_source: f.referenceSource,
   reference_code: f.referenceCode,
+  micronutrients: f.micronutrients && JSON.stringify(f.micronutrients),
   updated_at: f.updatedAt,
 });
 

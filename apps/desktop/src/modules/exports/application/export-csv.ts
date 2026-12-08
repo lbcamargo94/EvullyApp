@@ -1,10 +1,13 @@
 import {
   formatCsvDate,
+  LOGGED_MICRONUTRIENTS,
+  micronutrientsFor,
   sessionStats,
   writeCsv,
   type CsvValue,
   type FoodSnapshot,
   type MealType,
+  type ReferenceValue,
 } from '@evully/domain';
 import type { Clock } from '../../shared/ports';
 import type { ExportTables } from '../ports/export-ports';
@@ -233,6 +236,21 @@ function workoutCsvs(data: ExportTables, clock: Clock, time: TimeOf) {
   };
 }
 
+/** Micronutrient columns of a food log (README §9.10), in LOGGED_MICRONUTRIENTS order. */
+const MICRONUTRIENT_COLUMNS = [
+  'colesterol_mg',
+  'calcio_mg',
+  'ferro_mg',
+  'potassio_mg',
+  'magnesio_mg',
+  'zinco_mg',
+  'vitamina_c_mg',
+];
+
+/** Traço and não se aplica written out; no data stays empty, never 0. */
+const referenceCell = (value: ReferenceValue): CsvValue =>
+  value === 'trace' ? 'traço' : value === 'not_applicable' ? 'não se aplica' : value;
+
 function nutritionCsv(data: ExportTables) {
   const mealOrder = (m: MealType) => Object.keys(MEALS).indexOf(m);
   const logs = [...data.food_logs].sort(
@@ -253,10 +271,18 @@ function nutritionCsv(data: ExportTables) {
       'proteina_g',
       'carboidrato_g',
       'gordura_g',
+      'fibra_g',
+      'sodio_mg',
+      ...MICRONUTRIENT_COLUMNS,
       'consumido',
     ],
     logs.map((l) => {
       const food = JSON.parse(l.food_snapshot) as FoodSnapshot;
+      const micronutrients = micronutrientsFor(
+        food.micronutrients,
+        food.referenceAmount,
+        l.quantity,
+      );
       return [
         formatCsvDate(l.log_date),
         l.meal_type === 'custom' && l.meal_name ? l.meal_name : MEALS[l.meal_type],
@@ -268,6 +294,11 @@ function nutritionCsv(data: ExportTables) {
         l.protein_g,
         l.carbohydrate_g,
         l.fat_g,
+        l.fiber_g,
+        l.sodium_mg,
+        ...LOGGED_MICRONUTRIENTS.map((key) =>
+          micronutrients ? referenceCell(micronutrients[key]) : null,
+        ),
         yesNo(l.consumed_at !== null),
       ];
     }),

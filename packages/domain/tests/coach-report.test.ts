@@ -53,6 +53,11 @@ describe('report for the professional (README §21.6)', () => {
         targetProteinG: 150,
         targetCarbohydrateG: null,
         targetFatG: null,
+        micronutrients: [
+          { key: 'fiber' as const, total: 24.5, missing: 0 },
+          { key: 'sodium' as const, total: 2100, missing: 1 },
+          { key: 'calcium' as const, total: null, missing: 3 },
+        ],
       })),
     },
     ['body', 'nutrition'],
@@ -89,6 +94,14 @@ describe('report for the professional (README §21.6)', () => {
       current: '2.500 kcal (125% da meta)',
       previous: '—',
     });
+    // README §9.10: micronutrient means, marked when some food eaten had no data.
+    expect(report.sections[1]?.rows.slice(5)).toEqual([
+      { label: 'Fibra', current: '24,5 g', previous: '—' },
+      { label: 'Sódio', current: '2.100 mg (incompleto)', previous: '—' },
+      { label: 'Cálcio', current: '—', previous: '—' },
+      { label: 'Ferro', current: '—', previous: '—' },
+      { label: 'Potássio', current: '—', previous: '—' },
+    ]);
   });
 
   it('lists only the results outside the range of the latest exam, when marked', () => {

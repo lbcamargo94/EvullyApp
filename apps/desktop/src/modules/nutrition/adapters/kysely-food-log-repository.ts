@@ -1,4 +1,9 @@
-import type { FoodSnapshot, LocalDate } from '@evully/domain';
+import {
+  micronutrientsFor,
+  micronutrientTotals,
+  type FoodSnapshot,
+  type LocalDate,
+} from '@evully/domain';
 import type { Kysely, Selectable } from 'kysely';
 import type { DatabaseSchema, FoodLogsTable } from '../../../database/schema';
 import type {
@@ -133,28 +138,35 @@ export class KyselyFoodLogRepository implements FoodLogRepository {
   }
 
   async dailyConsumed(profileId: string): Promise<DailyConsumed[]> {
-    const rows = await this.db
-      .selectFrom('food_logs')
-      .select((eb) => [
-        'log_date',
-        eb.fn.sum<number>('calories_kcal').as('calories'),
-        eb.fn.sum<number>('protein_g').as('protein'),
-        eb.fn.sum<number>('carbohydrate_g').as('carbohydrate'),
-        eb.fn.sum<number>('fat_g').as('fat'),
-      ])
-      .where('profile_id', '=', profileId)
-      .where('deleted_at', 'is', null)
+    const rows = await this.active(profileId)
       .where('consumed_at', 'is not', null)
-      .groupBy('log_date')
       .orderBy('log_date')
       .execute();
-    return rows.map((r) => ({
-      date: r.log_date as LocalDate,
-      caloriesKcal: Number(r.calories),
-      proteinG: Number(r.protein),
-      carbohydrateG: Number(r.carbohydrate),
-      fatG: Number(r.fat),
-    }));
+    const byDate = new Map<LocalDate, FoodLogRecord[]>();
+    for (const row of rows.map(toRecord)) {
+      byDate.set(row.logDate, [...(byDate.get(row.logDate) ?? []), row]);
+    }
+    return [...byDate].map(([date, logs]) => {
+      const sum = (pick: (n: FoodLogRecord['nutrients']) => number) =>
+        logs.reduce((total, log) => total + pick(log.nutrients), 0);
+      return {
+        date,
+        caloriesKcal: sum((n) => n.caloriesKcal),
+        proteinG: sum((n) => n.proteinG),
+        carbohydrateG: sum((n) => n.carbohydrateG),
+        fatG: sum((n) => n.fatG),
+        micronutrients: micronutrientTotals(
+          logs.map((log) => ({
+            nutrients: log.nutrients,
+            micronutrients: micronutrientsFor(
+              log.snapshot.micronutrients,
+              log.snapshot.referenceAmount,
+              log.quantity,
+            ),
+          })),
+        ),
+      };
+    });
   }
 
   async isFoodUsed(foodId: string): Promise<boolean> {

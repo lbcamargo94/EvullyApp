@@ -113,6 +113,14 @@ export const referenceMessages = {
   cannotUse: (nutrients: string) =>
     `A TACO não traz ${nutrients} deste alimento, então ele não pode ir para o catálogo. Cadastre-o em Alimentos com os valores do rótulo.`,
   useFailed: 'Não foi possível adicionar o alimento. Tente novamente.',
+  dayTitle: 'Micronutrientes do dia',
+  dayIntro:
+    'Soma do que foi marcado como consumido. Alimentos cadastrados à mão trazem só fibra e sódio; os da TACO trazem os outros também.',
+  dayTotal: 'Consumido',
+  dayData: 'Dados',
+  complete: 'completo',
+  incomplete: (withData: number, items: number) =>
+    `incompleto: dado em ${withData} de ${items} ${items === 1 ? 'item' : 'itens'}`,
   duplicate:
     'Já existe nos Alimentos um item seu com esse nome. Renomeie esse item para usar o da TACO.',
 };
