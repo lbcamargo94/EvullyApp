@@ -6,47 +6,52 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
-### 1.9.0-alpha.3
+## [1.9.0] - 2026-12-10
 
-- **Micronutrientes do dia:** card no Dia com fibra, sódio, colesterol,
-  cálcio, ferro, potássio, magnésio, zinco e vitamina C do que foi consumido;
-  quando algum alimento não traz o dado, o total aparece como
-  **incompleto**, com quantos itens tinham o dado; nada que falta vira zero;
+V1.9, Composição Nutricional: a TACO (Tabela Brasileira de Composição de
+Alimentos, NEPA/UNICAMP) dentro do app, sem internet, para consultar,
+calcular por quantidade e registrar com micronutrientes. Nada que falta na
+tabela vira zero.
+
+### Consulta na TACO
+
+- nova aba **Composição** na Nutrição: busque um alimento e veja a
+  composição por 100 g;
+- energia e macronutrientes, micronutrientes em destaque (fibra,
+  colesterol, sódio, cálcio, ferro, potássio, magnésio, zinco e vitamina C)
+  e, se quiser, todos os nutrientes da tabela;
+- cada valor mostra o que a tabela diz: um número, "traço", "não se aplica"
+  ou "sem dado";
+- **Calcular para:** os valores para a quantidade em gramas, ao lado da
+  coluna por 100 g;
+- a fonte aparece na ficha e em Configurações › Sobre.
+
+### Usar um alimento da TACO
+
+- **Usar este alimento** cria o item nos Alimentos, por 100 g, com a fonte e
+  o número da TACO, e ele entra nas refeições, favoritas e metas como
+  qualquer outro; se já está no catálogo, o app avisa e abre o que existe;
+- traço e "não se aplica" entram no item como 0; um alimento sem energia ou
+  sem algum macronutriente na TACO não pode ser usado, com a explicação;
+- num item da TACO, só o nome e a marca podem mudar; o catálogo mostra a
+  etiqueta "TACO nº".
+
+### Micronutrientes nos registros
+
+- card **Micronutrientes do dia** no Dia, com o que foi consumido; quando
+  algum alimento não traz o dado, o total aparece como **incompleto**, com
+  quantos itens tinham o dado;
 - alimentos da TACO levam esses valores para os registros; alimentos
   cadastrados à mão trazem fibra e sódio;
 - o **relatório para o profissional** mostra a média de fibra, sódio, cálcio,
   ferro e potássio, marcando "(incompleto)" quando faltou dado;
 - a exportação em CSV da alimentação ganha as colunas de fibra, sódio e
-  micronutrientes;
-- o perfil Demo comeu ontem a ceia com alimentos da TACO.
+  micronutrientes.
 
-### 1.9.0-alpha.2
+### Perfil Demo
 
-- **Calcular para** na ficha da Composição: os valores para a quantidade em
-  gramas, ao lado da coluna por 100 g; traço e sem dado continuam como estão;
-- **Usar este alimento:** cria o item nos Alimentos, por 100 g, com a fonte e
-  o número da TACO, e entra nas refeições, favoritas e metas como qualquer
-  outro; se o alimento já está no catálogo, o app avisa e abre o que existe;
-- traço e "não se aplica" entram no item como 0; um alimento sem energia ou
-  sem algum macronutriente na TACO não pode ser usado, com a explicação;
-- num item da TACO, só o nome e a marca podem mudar; o catálogo mostra a
-  etiqueta "TACO nº";
-- o perfil Demo ganha uma ceia planejada com alimentos da TACO, salva como
-  favorita.
-
-### 1.9.0-alpha.1
-
-Início da V1.9, Composição Nutricional.
-
-- nova aba **Composição** na Nutrição: busque um alimento na **TACO**
-  (Tabela Brasileira de Composição de Alimentos, NEPA/UNICAMP) e veja a
-  composição por 100 g, sem internet;
-- energia e macronutrientes, micronutrientes em destaque (fibra,
-  colesterol, sódio, cálcio, ferro, potássio, magnésio, zinco e vitamina C)
-  e, se quiser, todos os nutrientes da tabela;
-- cada valor mostra o que a tabela diz: um número, "traço", "não se aplica"
-  ou "sem dado"; nada que falta vira zero;
-- a fonte aparece na ficha e em Configurações › Sobre.
+- uma ceia com banana e castanha-do-brasil da TACO: consumida ontem, salva
+  como favorita e planejada para hoje.
 
 ## [1.8.0] - 2026-12-03
 
