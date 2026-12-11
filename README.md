@@ -234,9 +234,9 @@ Este é o **único** roadmap do projeto.
 | **V1.7** ✓ 1.7.0 (02/12/2026) | Gráficos claros: escalas e eixos certos, valores visíveis, médias semanais, cores por meta e roscas onde fazem sentido (§20.3) |
 | **V1.8** ✓ 1.8.0 (03/12/2026) | Evully Coach local, sem IA: check-in da semana, perguntas prontas, "por que este número", propostas por regra e relatório para o profissional (§21.6) |
 | **V1.9** ✓ 1.9.0 (10/12/2026) | Composição Nutricional: base de referência TACO, consulta e cálculo por quantidade, micronutrientes (§9.10) |
-| V2.0 | API NestJS + PostgreSQL + conta e login (e-mail, Google, Apple) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
+| V2.0 | API NestJS + PostgreSQL + conta e login (e-mail e Google) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
 | V2.1 | App Android (React Native com Expo) na Google Play: dados locais com sincronização |
-| V2.2 | App iPhone na App Store (o mesmo app) |
+| V2.2 | App iPhone na App Store (o mesmo app) + Sign in with Apple |
 | V2.3 | App web (PWA) + site completo |
 | V2.x | Evully Cloud + IA server-side |
 | V2.x | WhatsApp oficial / push / e-mail / Google Agenda (§25) |
@@ -3006,6 +3006,34 @@ App mobile (RN)   ├── HTTPS ──▶ API NestJS ──▶ PostgreSQL
 Desktop (sync)    ─┘                  └──────▶ Storage S3 · Fila pg-boss
 ```
 
+### 29.3 V2.0 — plano de entrega
+
+Decidido em 11/12/2026. As alphas 1 a 5 rodam só no computador de
+desenvolvimento, sem serviço externo.
+
+- 2.0.0-alpha.1: base da API (`apps/api`: NestJS com Fastify, Kysely no
+  PostgreSQL, configuração validada com zod, verificação de saúde),
+  ambiente local com Docker Compose, testes com Testcontainers e
+  [SECURITY.md](SECURITY.md) ampliado para a Fase 2;
+- 2.0.0-alpha.2: contas (Conta → Família → Perfis), cadastro com e-mail e
+  senha, verificação de e-mail, redefinição de senha, sessões e
+  dispositivos;
+- 2.0.0-alpha.3: no desktop, entrar na conta e conectar um perfil; token
+  no `safeStorage`; `server_version` e `sync_state` nas tabelas;
+- 2.0.0-alpha.4: sincronização (envio, recebimento, conflitos) de corpo e
+  acompanhamento, com simulação de vários dispositivos;
+- 2.0.0-alpha.5: sincronização de nutrição, treino, cardio, hábitos e sono;
+- 2.0.0-alpha.6: login com Google; exportação e exclusão da conta (30 dias
+  de carência); páginas de termos e privacidade;
+- 2.0.0-alpha.7: homologação e produção em São Paulo, provedor de e-mail,
+  observabilidade e backup;
+- 2.0.0.
+
+Ficam fora da V2.0: **exames** (Evully Health) e **Coach** continuam só
+no computador, por serem dados sensíveis; decisão própria depois.
+**Sign in with Apple** vai para a V2.2, com o app de iPhone, que é quando
+a Apple o exige.
+
 ---
 
 ## 30. Fase 3 — SaaS comercial
@@ -3186,6 +3214,14 @@ Decisões que serão tomadas quando a versão correspondente começar.
 |---|---|
 | Passos vêm de hábitos, de cardio ou de ambos? | Os dois, sem somar: o total do dia é um hábito de quantidade (com meta); uma sessão de cardio pode guardar os passos dela, só como dado da sessão (§11.1, §11.2). |
 
+**Decididas em 11/12/2026 (início da V2.0):**
+
+| Questão | Decisão |
+|---|---|
+| Confirmar Better Auth como solução de autenticação. | Confirmado: dados de login no nosso banco, sem custo por usuário ([BACKEND.md](BACKEND.md), §6). |
+| Exames e Coach sincronizam na V2.0? | Não; ficam só no computador (§29.3). |
+| Sign in with Apple na V2.0? | Não; vai para a V2.2, com o app de iPhone (§29.3). |
+
 **Decididas em 27/10/2026 (V0.5):**
 
 | Questão | Decisão |
@@ -3210,8 +3246,7 @@ recursos futuros é coletado pelos passos 6 e 7 e pelo uso real (§33.1).
 | Questão | Versão |
 |---|---|
 | Fotos de progresso são criptografadas em disco? | futuro |
-| Confirmar Better Auth como solução de autenticação. | Início da Fase 2 |
-| Provedor de hospedagem e de pagamentos. | Início da Fase 2 / Fase 3 |
+| Provedor de hospedagem e de pagamentos. | V2.0 alpha.7 / Fase 3 |
 | Tipos de medida personalizados por perfil. | futuro |
 | Acompanhamento do ciclo menstrual (opcional, ativado no perfil): registrar início do ciclo, mostrar fases no gráfico de peso, comparar o mesmo ponto entre ciclos. Dado sensível: privado, fora dos logs, exportação só com escolha explícita. Sem previsões nem interpretações. | após conversa (V0.1.1 ou V0.4) |
 | Status "pausado" no projeto (gestação, lesão, viagem): congela a contagem de dias e as diferenças, sem incentivar perda de peso no período. | após conversa |
