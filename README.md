@@ -233,7 +233,7 @@ Este é o **único** roadmap do projeto.
 | **V1.6** ✓ 1.6.0 (01/12/2026) | Evully Coach AI opcional: chat com contexto escolhido, resumos e propostas de meta e de treino; escondido até o teste com chave real (§21.5) |
 | **V1.7** ✓ 1.7.0 (02/12/2026) | Gráficos claros: escalas e eixos certos, valores visíveis, médias semanais, cores por meta e roscas onde fazem sentido (§20.3) |
 | **V1.8** ✓ 1.8.0 (03/12/2026) | Evully Coach local, sem IA: check-in da semana, perguntas prontas, "por que este número", propostas por regra e relatório para o profissional (§21.6) |
-| **V1.9** ✓ 1.9.0 (10/12/2026) | Composição Nutricional: base de referência TACO, consulta e cálculo por quantidade, micronutrientes (§9.10) |
+| **V1.9** ✓ 1.9.0 (11/12/2026) | Composição Nutricional: base de referência TACO, consulta e cálculo por quantidade, micronutrientes (§9.10) |
 | V2.0 | API NestJS + PostgreSQL + conta e login (e-mail, Google, Apple) + sincronização do desktop (todos os módulos da Fase 1) + páginas públicas de termos e privacidade + exclusão de conta |
 | V2.1 | App Android (React Native com Expo) na Google Play: dados locais com sincronização |
 | V2.2 | App iPhone na App Store (o mesmo app) |
@@ -1384,7 +1384,7 @@ Decidido em 01/12/2026; o escopo detalhado sai no planejamento da versão.
   - 1.9.0-alpha.1: base TACO e consulta na aba Composição;
   - 1.9.0-alpha.2: cálculo por quantidade e "Usar este alimento";
   - 1.9.0-alpha.3: micronutrientes nos registros;
-  - 1.9.0 (lançado em 10/12/2026).
+  - 1.9.0 (lançado em 11/12/2026).
 
 ---
 
