@@ -6,7 +6,7 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
-## [1.9.0] - 2026-12-10
+## [1.9.0] - 2026-12-11
 
 V1.9, Composição Nutricional: a TACO (Tabela Brasileira de Composição de
 Alimentos, NEPA/UNICAMP) dentro do app, sem internet, para consultar,
