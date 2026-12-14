@@ -8,10 +8,11 @@ import { join } from 'node:path';
 
 const OUTPUT = 'THIRD_PARTY_NOTICES';
 
-// Production dependencies of every workspace, plus packages the desktop app bundles from its
-// devDependencies (Vite inlines them into out/). Electron's runtime ships, its tooling does not.
+// Production dependencies of every workspace except the API (a server, never shipped in the
+// desktop app), plus packages the desktop app bundles from its devDependencies (Vite inlines
+// them into out/). Electron's runtime ships, its tooling does not.
 const SELECTOR = [
-  '.prod',
+  '.workspace:not([name="@evully/api"]) .prod',
   ...['react', 'react-dom', 'react-router', 'zod', '@fontsource-variable/inter'].flatMap((n) => [
     `#${n}`,
     `#${n} *`,

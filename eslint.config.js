@@ -90,6 +90,16 @@ export default tseslint.config(
     rules: forbid('application/ports', [...inner, '**/database/**']),
   },
   {
+    // NestJS modules are decorated classes with no body.
+    files: ['apps/api/src/**'],
+    rules: { '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }] },
+  },
+  {
+    // API use cases and ports: plain TypeScript, no NestJS, Kysely or zod (ARCHITECTURE.md §4.3).
+    files: ['apps/api/src/modules/*/application/**', 'apps/api/src/modules/*/ports/**'],
+    rules: forbid('application/ports', [...inner, '**/database/**', 'fastify', '@fastify/*']),
+  },
+  {
     // The export works on raw table rows (ARCHITECTURE.md §9, 10/11/2026): it may
     // name the row types of database/schema, never import database code.
     files: [

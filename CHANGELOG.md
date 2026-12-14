@@ -6,6 +6,20 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.1
+
+Início da V2.0: servidor, contas e sincronização do desktop (README §29.3).
+Nada muda no app do computador.
+
+- base da **API** em `apps/api`: NestJS com Fastify, PostgreSQL com Kysely,
+  configuração validada na inicialização e verificações de saúde
+  (`/health/live` e `/health/ready`);
+- erros no formato ProblemDetails com código estável, cabeçalhos de
+  segurança e limite no tamanho das requisições;
+- PostgreSQL local com Docker Compose e testes de integração com um banco
+  de verdade (Testcontainers), num passo próprio do CI;
+- [SECURITY.md](SECURITY.md) ganha as regras e o checklist da Fase 2.
+
 ## [1.9.0] - 2026-12-11
 
 V1.9, Composição Nutricional: a TACO (Tabela Brasileira de Composição de

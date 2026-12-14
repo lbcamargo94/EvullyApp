@@ -241,7 +241,7 @@ PostgreSQL, com novas tentativas e fila de falhas.
 
 | Ambiente | Uso |
 |---|---|
-| Local | Docker Compose: PostgreSQL, armazenamento S3 local (MinIO) e caixa de e-mail de teste (Mailpit) |
+| Local | `docker-compose.yml` na raiz: PostgreSQL desde a 2.0.0-alpha.1; caixa de e-mail de teste (Mailpit) com as contas e armazenamento S3 local quando os arquivos chegarem. Comandos: `docker compose up -d`, `npm run api:migrate`, `npm run api:dev` e `npm run api:test` |
 | Homologação | Cópia da produção sem dados reais; usada pelos builds de teste dos apps |
 | Produção | Região São Paulo |
 
@@ -267,8 +267,8 @@ PostgreSQL, com novas tentativas e fila de falhas.
 
 ## 14. Segurança e LGPD
 
-O [SECURITY.md](SECURITY.md) será ampliado antes da Fase 2. Pontos já
-definidos:
+As regras da API e o checklist da V2.0 estão no [SECURITY.md](SECURITY.md),
+§4. Pontos gerais:
 
 - HTTPS obrigatório, CORS restrito aos domínios do Evully, cabeçalhos de
   segurança, rate limiting e proteção contra força bruta.

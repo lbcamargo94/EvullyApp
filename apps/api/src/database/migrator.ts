@@ -1,0 +1,17 @@
+import type { Kysely } from 'kysely';
+import type { Database } from './schema';
+import { Migrator, type Migration, type MigrationProvider } from 'kysely/migration';
+
+// Migrations are imported statically, like the desktop's. Never edit a published
+// migration; add a new one, expand/contract style (BACKEND.md §8).
+const migrations: Record<string, Migration> = {};
+
+const provider: MigrationProvider = { getMigrations: () => Promise.resolve(migrations) };
+
+/** Applies pending migrations; returns the names applied in this run. */
+export async function migrateToLatest(db: Kysely<Database>): Promise<string[]> {
+  const migrator = new Migrator({ db, provider });
+  const { error, results } = await migrator.migrateToLatest();
+  if (error) throw error instanceof Error ? error : new Error('Migration failed');
+  return (results ?? []).map((result) => result.migrationName);
+}
