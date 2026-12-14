@@ -44,3 +44,18 @@ jobs:
           name: Evully-Setup
           path: apps/desktop/release/*.exe
           retention-days: 7
+
+  # API integration tests (BACKEND.md §13): Testcontainers needs Linux containers,
+  # which the Windows runner cannot run. Lint and typecheck of the API run above.
+  api:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run api:test

@@ -1,0 +1,33 @@
+{
+  "name": "@evully/api",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Evully API (Phase 2): NestJS on Fastify with PostgreSQL",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/main.ts",
+    "start": "tsx src/main.ts",
+    "migrate": "tsx --env-file=.env src/database/migrate.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:api": "vitest run"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^12.6.3",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-fastify": "^12.6.3",
+    "fastify": "5.12.8",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  }
+}

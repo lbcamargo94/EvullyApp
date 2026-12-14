@@ -223,13 +223,65 @@ Antes de concluir qualquer versão:
 - [ ] `npm run e2e` aprovado; `EVULLY_DATA_DIR` continua ignorado no app
       instalado (§2.3).
 
-## 4. Fases futuras
+## 4. Fase 2 — API e contas (V2.0)
 
-Na Fase 2 (web) entram autenticação, autorização por recurso,
-criptografia em trânsito (TLS), proteção contra OWASP Top 10, rate
-limiting, gestão de segredos no servidor, auditoria e conformidade com a
-LGPD (ver README, §27). Este documento será ampliado antes do início da
-Fase 2.
+A partir da V2.0 (README §29.3) os dados de um perfil conectado também
+ficam no servidor. As regras desta seção valem para `apps/api` e para o
+lado do desktop que conversa com ela; as da Fase 1 continuam valendo.
+
+### 4.1 Modelo de ameaças
+
+| Objetivo | Ameaças consideradas |
+|---|---|
+| **Proteger as contas** | Força bruta e reuso de senha, roubo de sessão ou de token, CSRF, enumeração de e-mails. |
+| **Proteger os dados no servidor** | Acesso a dados de outra conta ou de outro perfil (autorização por recurso), injeção, vazamento em logs, respostas de erro ou backups. |
+| **Proteger o serviço** | Abuso e excesso de requisições, corpos gigantes, dependências comprometidas, segredos expostos. |
+
+Ficam fora da sincronização na V2.0, e portanto do servidor: exames do
+Evully Health e conversas do Coach.
+
+### 4.2 Regras da API
+
+- **Configuração validada na inicialização** (zod): variável inválida
+  impede a API de subir, e o erro cita o nome da variável, nunca o valor.
+- **Segredos** só em variáveis de ambiente, vindos do cofre do provedor;
+  `.env` é ignorado pelo git e `apps/api/.env.example` traz apenas valores
+  de desenvolvimento local.
+- **Erros** sempre em ProblemDetails com `code` estável; mensagens
+  internas, pilhas e URLs de conexão nunca chegam ao cliente. Erros
+  inesperados são registrados só pelo nome.
+- **Logs** sem dados pessoais ou de saúde (BACKEND.md §11), como no
+  desktop (§2.6).
+- **Cabeçalhos de segurança** (`@fastify/helmet`) em toda resposta e
+  limite de 1 MB no corpo da requisição.
+- **CORS** desligado até existir um cliente web (V2.3); depois, restrito
+  aos domínios do Evully.
+- **SQL** só pelo Kysely, com parâmetros; nada de SQL montado com texto do
+  usuário.
+- **Autorização por recurso**: toda rota de dados pessoais confere que o
+  perfil pertence à conta da sessão, com teste de isolamento entre contas
+  (a partir da alpha.2).
+- **Ambiente local** (Docker Compose) só em `127.0.0.1`, com senha de
+  desenvolvimento que não serve em nenhum outro ambiente.
+
+### 4.3 Checklist da V2.0
+
+Além do checklist do §3:
+
+- [ ] Configuração validada e testes de que variável inválida impede a
+      inicialização sem mostrar o valor (alpha.1).
+- [ ] Senhas com o hash do Better Auth, limite de tentativas e resposta
+      igual para e-mail existente ou não (alpha.2).
+- [ ] Rate limiting por IP e por conta, com `429` e `Retry-After`
+      (alpha.2).
+- [ ] Token do desktop guardado com `safeStorage`, nunca no SQLite em
+      texto puro nem no renderer (alpha.3).
+- [ ] Testes de isolamento entre contas e entre perfis em toda rota e na
+      sincronização (alphas 2 a 5).
+- [ ] Exclusão de conta com carência e exclusão definitiva por tarefa
+      agendada (alpha.6).
+- [ ] TLS, segredos no cofre do provedor, backups com PITR e teste de
+      restauração (alpha.7).
 
 ## 5. Como reportar uma vulnerabilidade
 

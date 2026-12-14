@@ -12,6 +12,9 @@
   },
   "scripts": {
     "dev": "npm run dev -w @evully/desktop",
+    "api:dev": "npm run dev -w @evully/api",
+    "api:migrate": "npm run migrate -w @evully/api",
+    "api:test": "npm run test:api -w @evully/api",
     "build": "npm run build -w @evully/desktop",
     "dist": "npm run dist -w @evully/desktop",
     "lint": "eslint . && node scripts/check-colors.mjs && node scripts/check-icons.mjs",

@@ -1,4 +1,4 @@
-/** Error shape shared by IPC and, in Phase 2, the HTTP API (README §5.5). */
+/** Error shape of the desktop IPC; the HTTP API carries the same `code` in ProblemDetails (contracts/api.ts). */
 export interface ApiError {
   code: string;
   message: string;

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // NestJS decorators. Injection is always explicit (`@Inject(TOKEN)`), so no
+    // decorator metadata is emitted and esbuild/tsx run the code as is.
+    "experimentalDecorators": true,
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "vitest.config.ts"]
+}
