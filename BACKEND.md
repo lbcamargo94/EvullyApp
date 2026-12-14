@@ -29,7 +29,7 @@ sincronizados. Ele atende:
 | Validação | **zod** (`nestjs-zod`) com schemas de `packages/contracts` | Sem `class-validator` |
 | Banco | **PostgreSQL** gerenciado | Região São Paulo |
 | Acesso a dados | **Kysely** (`pg`) | Migrations próprias para PostgreSQL |
-| Autenticação | **Better Auth** (a confirmar no início da Fase 2) | Dados de login no nosso banco |
+| Autenticação | **Better Auth** (confirmado em 11/12/2026) | Dados de login no nosso banco |
 | Filas e agendamento | **pg-boss** | Sem Redis até a escala exigir |
 | Arquivos | Armazenamento compatível com S3 | URLs assinadas |
 | E-mail | Provedor transacional (ex.: Resend ou Amazon SES) | — |
@@ -118,7 +118,7 @@ atualizar.
 
 | Tema | Plano |
 |---|---|
-| Métodos | E-mail e senha (com verificação de e-mail), Google, **Sign in with Apple** |
+| Métodos | E-mail e senha (com verificação de e-mail) e Google na V2.0; **Sign in with Apple** na V2.2, com o app de iPhone |
 | Regra da Apple | Se o app iOS oferecer login social (Google), deve oferecer também Sign in with Apple |
 | Web | Sessão em cookie `httpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF |
 | Mobile e desktop | Token de acesso curto + *refresh token* rotativo, guardados em armazenamento seguro |
@@ -287,7 +287,7 @@ definidos:
 
 | Versão | Entrega |
 |---|---|
-| V2.0 | `accounts`, `auth`, `sync` e `privacy` (com exclusão de conta), mais os módulos de todos os dados da Fase 1 (`tracking`, `body`, nutrição, treino, cardio, hábitos e sono) para a sincronização do desktop; `notifications` (e-mail) |
+| V2.0 | `accounts`, `auth`, `sync` e `privacy` (com exclusão de conta), mais os módulos de todos os dados da Fase 1 (`tracking`, `body`, nutrição, treino, cardio, hábitos e sono) para a sincronização do desktop; `notifications` (e-mail). Exames e Coach fora (README §29.3) |
 | V2.1–V2.2 | Sincronização do app mobile (Android, depois iPhone) |
 | V2.3 | Suporte ao app web e ao site; push; `coach` |
 | V3.0 | `billing` com lojas (RevenueCat) e web |
@@ -297,8 +297,7 @@ definidos:
 
 | Questão | Quando |
 |---|---|
-| Confirmar Better Auth (ou alternativa gerenciada) | Início da Fase 2 |
-| Provedores: hospedagem, PostgreSQL, armazenamento, e-mail | Início da Fase 2 |
+| Provedores: hospedagem, PostgreSQL, armazenamento, e-mail | V2.0 alpha.7 |
 | Provedor de pagamento web (Stripe, Asaas ou Mercado Pago) | Antes da V3.0 |
 | Row Level Security no PostgreSQL | Antes da Fase 3 |
 | Política de conflitos por campo (em vez de por registro) | Se os conflitos forem frequentes no uso real |
