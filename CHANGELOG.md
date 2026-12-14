@@ -20,7 +20,7 @@ Nada muda no app do computador.
   de verdade (Testcontainers), num passo próprio do CI;
 - [SECURITY.md](SECURITY.md) ganha as regras e o checklist da Fase 2.
 
-## [1.9.0] - 2026-12-10
+## [1.9.0] - 2026-12-11
 
 V1.9, Composição Nutricional: a TACO (Tabela Brasileira de Composição de
 Alimentos, NEPA/UNICAMP) dentro do app, sem internet, para consultar,
