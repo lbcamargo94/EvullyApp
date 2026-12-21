@@ -1,10 +1,28 @@
 import { z } from 'zod';
 
+const list = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+
 const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_HOST: z.string().min(1).default('127.0.0.1'),
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  /** Public base URL of the API, used in auth callbacks. */
+  API_PUBLIC_URL: z.url({ protocol: /^https?$/ }),
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\/\S+$/),
+  /** Signs sessions and tokens; at least 32 characters, never committed. */
+  AUTH_SECRET: z.string().min(32),
+  SMTP_URL: z.string().regex(/^smtps?:\/\/\S+$/),
+  MAIL_FROM: z.string().min(3),
+  /** Comma-separated e-mails allowed to create an account (README §29.3). */
+  SIGNUP_ALLOWLIST: list,
 });
 
 export type ApiConfig = z.infer<typeof configSchema>;

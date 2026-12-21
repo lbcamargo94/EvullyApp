@@ -1,27 +1,13 @@
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { healthReadySchema, problemDetailsSchema } from '@evully/contracts';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CheckReadiness } from '../src/modules/health/application/check-readiness';
-import type { ApiConfig } from '../src/common/config';
 import { createApp } from '../src/create-app';
 import { createDatabase } from '../src/database/connection';
 import { migrateToLatest } from '../src/database/migrator';
-
-const configFor = (databaseUrl: string): ApiConfig => ({
-  NODE_ENV: 'test',
-  API_HOST: '127.0.0.1',
-  API_PORT: 3000,
-  DATABASE_URL: databaseUrl,
-});
-
-async function started(databaseUrl: string): Promise<NestFastifyApplication> {
-  const app = await createApp(configFor(databaseUrl));
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
-  return app;
-}
+import { CheckReadiness } from '../src/modules/health/application/check-readiness';
+import { startApp, testConfig } from './support/app';
+import { startDatabase, type TestDatabase } from './support/database';
 
 describe('CheckReadiness', () => {
   it('is unavailable while the database does not answer', async () => {
@@ -34,17 +20,17 @@ describe('CheckReadiness', () => {
 });
 
 describe('API with PostgreSQL', () => {
-  let container: StartedPostgreSqlContainer;
+  let database: TestDatabase;
   let app: NestFastifyApplication;
 
   beforeAll(async () => {
-    container = await new PostgreSqlContainer('postgres:17-alpine').start();
-    app = await started(container.getConnectionUri());
+    database = await startDatabase();
+    app = await startApp(database.url);
   });
 
   afterAll(async () => {
     await app?.close();
-    await container?.stop();
+    await database?.stop();
   });
 
   it('answers liveness and readiness', async () => {
@@ -60,11 +46,12 @@ describe('API with PostgreSQL', () => {
     });
   });
 
-  it('sends the security headers', async () => {
+  it('sends the security headers and the rate limit', async () => {
     const response = await app.inject({ method: 'GET', url: '/health/live' });
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['strict-transport-security']).toBeDefined();
     expect(response.headers['x-powered-by']).toBeUndefined();
+    expect(response.headers['x-ratelimit-limit']).toBe('300');
   });
 
   it('answers unknown routes with ProblemDetails', async () => {
@@ -77,15 +64,24 @@ describe('API with PostgreSQL', () => {
     });
   });
 
-  it('migrates an empty database and runs again without changes', async () => {
-    const db = createDatabase(container.getConnectionUri());
+  it('migrates once and then has nothing to apply', async () => {
+    const db = createDatabase(database.url);
     try {
-      expect(await migrateToLatest(db)).toEqual([]);
       expect(await migrateToLatest(db)).toEqual([]);
       const tables = await sql<{ name: string }>`
         select table_name as name from information_schema.tables
-        where table_name = 'kysely_migration'`.execute(db);
-      expect(tables.rows).toEqual([{ name: 'kysely_migration' }]);
+        where table_schema = 'public' order by table_name`.execute(db);
+      expect(tables.rows.map((row) => row.name)).toEqual([
+        'auth_accounts',
+        'household_members',
+        'households',
+        'kysely_migration',
+        'kysely_migration_lock',
+        'rate_limits',
+        'sessions',
+        'users',
+        'verifications',
+      ]);
     } finally {
       await db.destroy();
     }
@@ -95,7 +91,8 @@ describe('API with PostgreSQL', () => {
 describe('API without a database', () => {
   it('is not ready and says so with 503', async () => {
     // Nothing listens on port 1; the probe fails fast and the URL is never echoed.
-    const app = await started('postgres://evully:s3cr3t@127.0.0.1:1/evully');
+    const app = await createApp(testConfig('postgres://evully:s3cr3t@127.0.0.1:1/evully'));
+    await app.init();
     try {
       const response = await app.inject({ method: 'GET', url: '/health/ready' });
       expect(response.statusCode).toBe(503);

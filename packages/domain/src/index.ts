@@ -1,4 +1,5 @@
 export * from './errors';
+export * from './accounts/account';
 export * from './local-date';
 export * from './profiles/profile';
 export * from './projects/project';

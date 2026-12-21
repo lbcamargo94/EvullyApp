@@ -6,6 +6,26 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.2
+
+Contas na API. Nada muda no app do computador.
+
+- **cadastro com e-mail e senha** (de 10 a 128 caracteres), só para os
+  e-mails convidados até o lançamento;
+- **confirmação do e-mail** e **redefinição de senha** por código de 6
+  dígitos enviado por e-mail, válido por 10 minutos;
+- entrar, sair, ver as sessões abertas e encerrar qualquer uma; redefinir a
+  senha encerra as outras sessões;
+- cada conta ganha uma **família** ("Casa de …") e `GET /v1/me` mostra só os
+  dados da própria conta;
+- limites de tentativas no login e no cadastro e limite geral de
+  requisições por IP; o log nunca recebe e-mails;
+- Mailpit no Docker Compose para ver os e-mails em desenvolvimento; os
+  testes da API também rodam com `TEST_DATABASE_URL` quando o Docker não
+  está disponível;
+- vite 7.3.8 (alerta crítico do servidor de desenvolvimento) e correções do
+  `npm audit fix` em ferramentas de desenvolvimento.
+
 ### 2.0.0-alpha.1
 
 Início da V2.0: servidor, contas e sincronização do desktop (README §29.3).

@@ -3015,10 +3015,11 @@ desenvolvimento, sem serviço externo.
   PostgreSQL, configuração validada com zod, verificação de saúde),
   ambiente local com Docker Compose, testes com Testcontainers e
   [SECURITY.md](SECURITY.md) ampliado para a Fase 2;
-- 2.0.0-alpha.2: contas (Conta → Família → Perfis), cadastro com e-mail e
-  senha, verificação de e-mail, redefinição de senha, sessões e
-  dispositivos;
-- 2.0.0-alpha.3: no desktop, entrar na conta e conectar um perfil; token
+- 2.0.0-alpha.2: contas (Conta → Família), cadastro com e-mail e senha só
+  para e-mails convidados, confirmação do e-mail e redefinição de senha
+  por código enviado por e-mail, sessões;
+- 2.0.0-alpha.3: no desktop, entrar na conta e conectar um perfil
+  (perfis e dispositivos no servidor); token
   no `safeStorage`; `server_version` e `sync_state` nas tabelas;
 - 2.0.0-alpha.4: sincronização (envio, recebimento, conflitos) de corpo e
   acompanhamento, com simulação de vários dispositivos;

@@ -10,16 +10,12 @@ const OUTPUT = 'THIRD_PARTY_NOTICES';
 
 // Production dependencies of every workspace except the API (a server, never shipped in the
 // desktop app), plus packages the desktop app bundles from its devDependencies (Vite inlines
-// them into out/). Electron's runtime ships, its tooling does not.
-const SELECTOR = [
-  '.workspace:not([name="@evully/api"]) .prod',
-  ...['react', 'react-dom', 'react-router', 'zod', '@fontsource-variable/inter'].flatMap((n) => [
-    `#${n}`,
-    `#${n} *`,
-  ]),
-  '#electron',
-].join(', ');
-
+// them into out/), each with its production dependencies. Electron's runtime ships, its tooling
+// does not. The tree is walked here instead of trusting npm's "prod" flag: an optional peer
+// (better-auth → vitest) marks the whole test toolchain as production.
+const EXCLUDED_WORKSPACES = new Set(['@evully/api']);
+const BUNDLED = ['react', 'react-dom', 'react-router', 'zod', '@fontsource-variable/inter'];
+const RUNTIME_ONLY = ['electron'];
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)(\.(md|txt|markdown))?$/i;
 
 const licenseOf = (p) =>
@@ -38,9 +34,51 @@ function licenseTexts(dir) {
     .map((f) => readFileSync(join(dir, f), 'utf8').replaceAll('\r\n', '\n').trim());
 }
 
-const packages = JSON.parse(
-  execSync(`npm query "${SELECTOR}"`, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }),
+const nodes = JSON.parse(
+  execSync('npm query "*"', { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }),
 );
+const byLocation = new Map(nodes.map((n) => [n.location.replaceAll('\\', '/'), n]));
+
+/** Node's module resolution: `<dir>/node_modules/<name>`, from `from` up to the root. */
+function resolve(from, name) {
+  const parts = from.split('/');
+  for (let i = parts.length; i >= 0; i--) {
+    const dir = parts.slice(0, i).join('/');
+    const node = byLocation.get(dir ? `${dir}/node_modules/${name}` : `node_modules/${name}`);
+    if (node) return node;
+  }
+  return null;
+}
+
+/** Names a package needs at run time: dependencies, optional ones and required peers. */
+function runtimeDependencies(node) {
+  const optionalPeers = node.peerDependenciesMeta ?? {};
+  return [
+    ...Object.keys(node.dependencies ?? {}),
+    ...Object.keys(node.optionalDependencies ?? {}),
+    ...Object.keys(node.peerDependencies ?? {}).filter((n) => !optionalPeers[n]?.optional),
+  ];
+}
+
+const shipped = new Map();
+function visit(node) {
+  if (!node || shipped.has(node.location)) return;
+  shipped.set(node.location, node);
+  for (const name of runtimeDependencies(node)) visit(resolve(node.location, name));
+}
+
+const workspaces = nodes.filter(
+  (n) => /^(apps|packages)\/[^/]+$/.test(n.location) && !EXCLUDED_WORKSPACES.has(n.name),
+);
+for (const workspace of workspaces) {
+  for (const name of runtimeDependencies(workspace)) visit(resolve(workspace.location, name));
+}
+for (const name of BUNDLED) visit(resolve('apps/desktop', name));
+for (const name of RUNTIME_ONLY) {
+  const node = resolve('apps/desktop', name);
+  if (node) shipped.set(node.location, node);
+}
+const packages = [...shipped.values()];
 const unique = new Map();
 for (const p of packages) {
   if (!p.name || p.name === 'evully' || p.name.startsWith('@evully/')) continue;

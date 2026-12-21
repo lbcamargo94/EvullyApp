@@ -261,6 +261,20 @@ Evully Health e conversas do Coach.
 - **Autorização por recurso**: toda rota de dados pessoais confere que o
   perfil pertence à conta da sessão, com teste de isolamento entre contas
   (a partir da alpha.2).
+- **Contas** (Better Auth, BACKEND.md §6): cadastro só para os e-mails de
+  `SIGNUP_ALLOWLIST` até o lançamento comercial; senha de 10 a 128
+  caracteres (hash scrypt); confirmação de e-mail e redefinição de senha
+  por **código de 6 dígitos**, guardado só como hash, válido por 10
+  minutos e com 5 tentativas; redefinir a senha encerra as outras sessões.
+  Cadastro com e-mail já usado e pedido de redefinição para e-mail
+  desconhecido respondem igual ao caso normal (sem enumeração). Entrada
+  sem senha, links por e-mail e troca de e-mail ficam desligados.
+- **Limites de requisições**: 300 por minuto por IP em toda a API; 5 por
+  minuto por IP no login e no cadastro, gravados no banco. O IP vem do
+  socket, num cabeçalho que a API sobrescreve; o cliente não consegue
+  forjá-lo.
+- **Better Auth** sem telemetria; as mensagens dele chegam ao log só a
+  partir de aviso e com os e-mails trocados por `[e-mail]`.
 - **Ambiente local** (Docker Compose) só em `127.0.0.1`, com senha de
   desenvolvimento que não serve em nenhum outro ambiente.
 
@@ -268,12 +282,12 @@ Evully Health e conversas do Coach.
 
 Além do checklist do §3:
 
-- [ ] Configuração validada e testes de que variável inválida impede a
+- [x] Configuração validada e testes de que variável inválida impede a
       inicialização sem mostrar o valor (alpha.1).
-- [ ] Senhas com o hash do Better Auth, limite de tentativas e resposta
+- [x] Senhas com o hash do Better Auth, limite de tentativas e resposta
       igual para e-mail existente ou não (alpha.2).
-- [ ] Rate limiting por IP e por conta, com `429` e `Retry-After`
-      (alpha.2).
+- [x] Rate limiting por IP, com `429` e `Retry-After` (alpha.2).
+- [ ] Rate limiting por conta, além do IP (antes da produção, alpha.7).
 - [ ] Token do desktop guardado com `safeStorage`, nunca no SQLite em
       texto puro nem no renderer (alpha.3).
 - [ ] Testes de isolamento entre contas e entre perfis em toda rota e na
