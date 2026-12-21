@@ -2,7 +2,7 @@
 
 Local-first fitness app (Electron + React + TS + SQLite), multi-profile,
 growing to web (NestJS API + React SPA/PWA + Next.js site) and native
-mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alpha.1 (API foundation) in progress. 1.9.0 released (Coach AI still hidden).**
+mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alpha.1 (API foundation) done, alpha.2 (accounts) in progress. 1.9.0 released (Coach AI still hidden).**
 
 ## Language
 - Talk to the user in **Portuguese (pt-BR)**. UI text in pt-BR.
@@ -67,6 +67,7 @@ Same for any doc over ~300 lines.
 | Tests (desktop tests run under Electron) | `npm test` |
 | API: local PostgreSQL, migrate, run (copy `apps/api/.env.example` to `.env`) | `docker compose up -d`, `npm run api:migrate`, `npm run api:dev` |
 | API integration tests (Testcontainers; Docker running) | `npm run api:test` |
+| API tests without Docker: any PostgreSQL, e.g. `npx pglite-server` | `TEST_DATABASE_URL=postgres://… npm run api:test` |
 | End-to-end flows (builds first, Playwright on the real app) | `npm run e2e` |
 | Format | `npm run format` / `npm run format:check` |
 | Docs references | `npm run docs:check` |

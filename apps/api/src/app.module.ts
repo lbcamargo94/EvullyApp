@@ -1,18 +1,35 @@
 import { Module, type DynamicModule } from '@nestjs/common';
+import { CommonModule } from './common/common.module';
 import type { ApiConfig } from './common/config';
 import { API_CONFIG } from './common/tokens';
 import { DatabaseModule } from './database/database.module';
+import { AccountsModule } from './modules/accounts/accounts.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import type { EmailSender } from './modules/notifications/ports/email-sender';
+
+/** Replacements for external services, used by tests. */
+export interface AppOverrides {
+  emailSender?: EmailSender;
+}
 
 @Module({})
 export class AppModule {
-  static forRoot(config: ApiConfig): DynamicModule {
+  static forRoot(config: ApiConfig, overrides: AppOverrides = {}): DynamicModule {
     return {
       module: AppModule,
       global: true,
       providers: [{ provide: API_CONFIG, useValue: config }],
       exports: [API_CONFIG],
-      imports: [DatabaseModule, HealthModule],
+      imports: [
+        CommonModule,
+        DatabaseModule,
+        NotificationsModule.forRoot(overrides.emailSender),
+        AuthModule,
+        AccountsModule,
+        HealthModule,
+      ],
     };
   }
 }

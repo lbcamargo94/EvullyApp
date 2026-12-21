@@ -105,7 +105,7 @@ Conta (pessoa com login)
 | Filtros | Intervalos de data: `?from=2026-10-01&to=2026-10-31` |
 | Idempotência | Header `Idempotency-Key` em todo `POST` que cria dados; obrigatório para a fila offline e webhooks |
 | Concorrência | `updatedAt`/versão no corpo; conflito retorna `409` com o estado atual |
-| Erros | ProblemDetails (RFC 9457) com `code` estável (ex.: `weight.out_of_range`), igual ao IPC do desktop |
+| Erros | ProblemDetails (RFC 9457) com `code` estável (ex.: `weight.out_of_range`), igual ao IPC do desktop. Exceção: `/v1/auth/*` responde no formato do Better Auth (`{ code, message }`), que os clientes dele esperam |
 | Limites | Rate limiting por IP e por conta; `429` com `Retry-After` |
 | Saúde | `GET /health/live` e `GET /health/ready` |
 | Documentação | OpenAPI a partir dos schemas zod |
@@ -118,12 +118,14 @@ atualizar.
 
 | Tema | Plano |
 |---|---|
-| Métodos | E-mail e senha (com verificação de e-mail) e Google na V2.0; **Sign in with Apple** na V2.2, com o app de iPhone |
+| Métodos | E-mail e senha e Google na V2.0; **Sign in with Apple** na V2.2, com o app de iPhone. Até o lançamento comercial, só e-mails convidados criam conta (`SIGNUP_ALLOWLIST`) |
+| Implementação | Better Auth em `/v1/auth/*` (`apps/api/src/modules/auth`), com as tabelas `users`, `sessions`, `auth_accounts`, `verifications` e `rate_limits` criadas pela nossa migration; telemetria desligada |
+| Confirmação e redefinição | Por **código de 6 dígitos** enviado por e-mail (plugin email OTP), não por link: o desktop e os apps não dependem de uma página web até a V2.3 |
 | Regra da Apple | Se o app iOS oferecer login social (Google), deve oferecer também Sign in with Apple |
 | Web | Sessão em cookie `httpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF |
 | Mobile e desktop | Token de acesso curto + *refresh token* rotativo, guardados em armazenamento seguro |
 | 2FA | Opcional (TOTP) na Fase 2; recomendado para profissionais na Fase 3 |
-| Senha | Hash forte (padrão do Better Auth), proteção contra força bruta, redefinição por e-mail |
+| Senha | De 10 a 128 caracteres, sem regras de composição (NIST SP 800-63B); hash scrypt do Better Auth; limite de tentativas; redefinição por código, que encerra as outras sessões |
 | Sessões | Lista de dispositivos conectados, com opção de encerrar cada um |
 | Exclusão de conta | Disponível no app (exigência da App Store e da LGPD): confirmação, período de carência de 30 dias, exportação oferecida antes, exclusão definitiva por tarefa agendada |
 

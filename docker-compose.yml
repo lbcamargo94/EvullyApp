@@ -1,6 +1,5 @@
 # Local development services for the API (BACKEND.md §12). Development only:
 # ports bind to 127.0.0.1 and the password below is not a secret.
-# Mailpit (e-mail) arrives with accounts in 2.0.0-alpha.2.
 services:
   postgres:
     image: postgres:17-alpine
@@ -17,6 +16,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Catches every e-mail the API sends; inbox at http://127.0.0.1:8025.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
 
 volumes:
   evully-postgres:

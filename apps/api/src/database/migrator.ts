@@ -1,10 +1,13 @@
 import type { Kysely } from 'kysely';
 import type { Database } from './schema';
 import { Migrator, type Migration, type MigrationProvider } from 'kysely/migration';
+import * as m0001 from './migrations/0001_accounts';
 
 // Migrations are imported statically, like the desktop's. Never edit a published
 // migration; add a new one, expand/contract style (BACKEND.md §8).
-const migrations: Record<string, Migration> = {};
+const migrations: Record<string, Migration> = {
+  '0001_accounts': m0001,
+};
 
 const provider: MigrationProvider = { getMigrations: () => Promise.resolve(migrations) };
 
