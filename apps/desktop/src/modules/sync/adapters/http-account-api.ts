@@ -1,0 +1,156 @@
+import {
+  meSchema,
+  profileConnectionSchema,
+  type AccountResetPasswordInput,
+  type AccountSignUpInput,
+  type AccountVerifyInput,
+  type Me,
+  type RegisterDeviceInput,
+} from '@evully/contracts';
+import { ConflictError, ValidationError, type DomainError } from '@evully/domain';
+import { z } from 'zod';
+import type { AccountApi } from '../ports/account-ports';
+
+/** `fetch` from main (Electron `net.fetch`); tests pass a fake. */
+export type HttpFetch = (url: string, init: RequestInit) => Promise<Response>;
+
+const TIMEOUT_MS = 15_000;
+
+/** Error bodies: Better Auth's `{ code, message }` on `/v1/auth`, ProblemDetails elsewhere. */
+const errorBodySchema = z.object({ code: z.string().max(100).optional() }).loose();
+
+type Call = 'sign-in' | 'public' | 'session';
+
+const CODE_ERRORS: Record<string, string> = {
+  SIGNUP_NOT_ALLOWED: 'account.signup_not_allowed',
+  EMAIL_NOT_VERIFIED: 'account.email_not_verified',
+  INVALID_OTP: 'account.invalid_code',
+  OTP_EXPIRED: 'account.code_expired',
+  TOO_MANY_ATTEMPTS: 'account.code_expired',
+  PASSWORD_TOO_SHORT: 'account.invalid_password',
+  PASSWORD_TOO_LONG: 'account.invalid_password',
+  INVALID_EMAIL: 'account.invalid_email',
+};
+
+const CONFLICTS: Record<string, string> = {
+  'profile.taken': 'account.profile_taken',
+  'device.taken': 'account.device_taken',
+};
+
+/** Maps an API failure to a stable `account.*` code; messages never carry user data. */
+function errorOf(status: number, code: string | undefined, call: Call): DomainError {
+  const conflict = code ? CONFLICTS[code] : undefined;
+  if (conflict) return new ConflictError(conflict, 'Account conflict');
+  const mapped = code ? CODE_ERRORS[code] : undefined;
+  if (mapped) return new ValidationError(mapped, 'Account request refused');
+  if (status === 429) return new ValidationError('account.rate_limited', 'Too many attempts');
+  if (status === 401) {
+    return call === 'sign-in'
+      ? new ValidationError('account.invalid_credentials', 'Wrong e-mail or password')
+      : new ValidationError('account.session_expired', 'Session expired');
+  }
+  return new ValidationError('account.server_error', `Server answered ${status}`);
+}
+
+/** Parses an answer; a malformed one becomes a code, never a ZodError with its values in the log. */
+async function bodyOf<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  const parsed = schema.safeParse(await response.json().catch(() => null));
+  if (!parsed.success) throw new ValidationError('account.server_error', 'Unexpected answer');
+  return parsed.data;
+}
+
+/**
+ * The Evully API over HTTP (BACKEND.md §6, §7.2), called from main only. The
+ * token goes in the `Authorization` header; bodies with passwords are never
+ * logged, and errors carry only a code.
+ */
+export class HttpAccountApi implements AccountApi {
+  constructor(
+    private readonly baseUrl: string,
+    private readonly fetch: HttpFetch,
+  ) {}
+
+  private async request(
+    method: 'GET' | 'POST' | 'PUT',
+    path: string,
+    call: Call,
+    body?: object,
+    token?: string,
+  ): Promise<Response> {
+    const headers: Record<string, string> = { accept: 'application/json' };
+    if (body) headers['content-type'] = 'application/json';
+    if (token) headers['authorization'] = `Bearer ${token}`;
+    let response: Response;
+    try {
+      const init: RequestInit = { method, headers, signal: AbortSignal.timeout(TIMEOUT_MS) };
+      if (body) init.body = JSON.stringify(body);
+      response = await this.fetch(new URL(path, this.baseUrl).toString(), init);
+    } catch {
+      throw new ValidationError('account.unreachable', 'Server unreachable');
+    }
+    if (response.ok) return response;
+    const parsed = errorBodySchema.safeParse(await response.json().catch(() => null));
+    throw errorOf(response.status, parsed.success ? parsed.data.code : undefined, call);
+  }
+
+  async signUp({ name, email, password }: AccountSignUpInput): Promise<void> {
+    await this.request('POST', '/v1/auth/sign-up/email', 'public', { name, email, password });
+  }
+
+  async sendVerificationCode(email: string): Promise<void> {
+    await this.request('POST', '/v1/auth/email-otp/send-verification-otp', 'public', {
+      email,
+      type: 'email-verification',
+    });
+  }
+
+  async verifyEmail({ email, code }: AccountVerifyInput): Promise<void> {
+    await this.request('POST', '/v1/auth/email-otp/verify-email', 'public', { email, otp: code });
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.request('POST', '/v1/auth/email-otp/request-password-reset', 'public', { email });
+  }
+
+  async resetPassword({ email, code, password }: AccountResetPasswordInput): Promise<void> {
+    await this.request('POST', '/v1/auth/email-otp/reset-password', 'public', {
+      email,
+      otp: code,
+      password,
+    });
+  }
+
+  async signIn(email: string, password: string): Promise<string> {
+    const response = await this.request('POST', '/v1/auth/sign-in/email', 'sign-in', {
+      email,
+      password,
+    });
+    const token = response.headers.get('set-auth-token');
+    if (!token) throw new ValidationError('account.server_error', 'Sign-in without a token');
+    return token;
+  }
+
+  async me(token: string): Promise<Me> {
+    const response = await this.request('GET', '/v1/me', 'session', undefined, token);
+    return bodyOf(response, meSchema);
+  }
+
+  async registerDevice(token: string, deviceId: string, device: RegisterDeviceInput) {
+    await this.request('PUT', `/v1/devices/${deviceId}`, 'session', device, token);
+  }
+
+  async connectProfile(token: string, profileId: string, householdId: string): Promise<string> {
+    const response = await this.request(
+      'PUT',
+      `/v1/profiles/${profileId}/connection`,
+      'session',
+      { householdId },
+      token,
+    );
+    return (await bodyOf(response, profileConnectionSchema)).connectedAt;
+  }
+
+  async signOut(token: string): Promise<void> {
+    await this.request('POST', '/v1/auth/sign-out', 'session', {}, token);
+  }
+}

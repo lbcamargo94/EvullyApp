@@ -379,3 +379,56 @@ export const remindersMessages = {
   startHint:
     'Vale para todos os perfis. O Evully abre na bandeja ao ligar o computador, para os lembretes funcionarem sem abrir a janela.',
 } as const;
+
+export const accountMessages = {
+  title: 'Conta Evully',
+  description:
+    'Conecte este perfil à sua conta para sincronizar com outros aparelhos quando a sincronização chegar. Por enquanto, nenhum dado do perfil é enviado.',
+  name: 'Nome',
+  email: 'E-mail',
+  password: 'Senha',
+  newPassword: 'Nova senha',
+  passwordHint: 'De 10 a 128 caracteres.',
+  code: 'Código',
+  codeHint: 'Enviamos um código de 6 números para o seu e-mail. Ele vale por 10 minutos.',
+  signIn: 'Entrar e conectar',
+  createAccount: 'Criar conta',
+  haveAccount: 'Já tenho conta',
+  forgot: 'Esqueci a senha',
+  sendResetCode: 'Enviar código',
+  confirm: 'Confirmar e-mail',
+  resend: 'Reenviar código',
+  resent: 'Enviamos um novo código.',
+  resetPassword: 'Redefinir senha',
+  back: 'Voltar',
+  verified: 'E-mail confirmado. Agora entre para conectar este perfil.',
+  passwordChanged: 'Senha alterada. Entre com a nova senha.',
+  connectedTo: (name: string, email: string) => `Conectado à conta de ${name} (${email}).`,
+  connectedSince: (date: string) => `Desde ${date}.`,
+  notSynced: 'A sincronização dos dados chega nas próximas versões.',
+  needsSignIn: 'Entre de novo para manter este perfil conectado.',
+  needsSignInHint:
+    'A sessão deste computador não foi encontrada, por exemplo depois de restaurar um backup.',
+  disconnect: 'Desconectar',
+  disconnectTitle: 'Desconectar este perfil?',
+  disconnectBody:
+    'O perfil continua neste computador com todos os registros. A sessão da conta é encerrada aqui e nada é apagado na conta.',
+  cancel: 'Cancelar',
+  errors: {
+    'account.invalid_credentials': 'E-mail ou senha incorretos.',
+    'account.email_not_verified': 'Confirme o seu e-mail antes de entrar.',
+    'account.signup_not_allowed': 'Por enquanto, só e-mails convidados podem criar conta.',
+    'account.invalid_code': 'Código incorreto. Confira e tente de novo.',
+    'account.code_expired': 'O código expirou ou teve tentativas demais. Peça um novo.',
+    'account.invalid_password': 'A senha precisa ter de 10 a 128 caracteres.',
+    'account.invalid_email': 'Informe um e-mail válido.',
+    'account.rate_limited': 'Muitas tentativas. Espere um minuto e tente de novo.',
+    'account.unreachable': 'Não foi possível falar com o servidor. Verifique a internet.',
+    'account.session_expired': 'A sessão expirou. Entre de novo.',
+    'account.profile_taken': 'Este perfil já está conectado a outra conta.',
+    'account.other_account': 'Este perfil está conectado a outra conta. Entre com ela.',
+    'account.encryption_unavailable':
+      'O Windows não conseguiu proteger a sessão neste computador, então ela não foi salva.',
+  } as Record<string, string>,
+  genericError: 'Não foi possível concluir agora. Tente de novo.',
+};

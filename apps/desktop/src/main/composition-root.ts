@@ -94,6 +94,9 @@ import { KyselyWorkoutPlanRepository } from '../modules/workouts/adapters/kysely
 import { KyselyConsultQuestionRepository } from '../modules/coach/adapters/kysely-consult-question-repository';
 import { KyselySessionRepository } from '../modules/workouts/adapters/kysely-session-repository';
 import { workoutIpcHandlers } from '../modules/workouts/adapters/workout-ipc-handlers';
+import { accountIpcHandlers } from '../modules/sync/adapters/account-ipc-handlers';
+import { KyselySyncConnectionRepository } from '../modules/sync/adapters/kysely-sync-connection-repository';
+import type { AccountApi, SessionTokenStore } from '../modules/sync/ports/account-ports';
 import type { IpcHandlers } from '../shared/ipc-channels';
 
 interface Dependencies {
@@ -124,6 +127,11 @@ interface Dependencies {
   /** Saves the report for the professional as a PDF (README §21.6). */
   reportFiles: CoachReportFiles;
   updater: Updater;
+  /**
+   * Account and profile connection (README §29.3): the API and the encrypted
+   * token store; `available` only in development with `EVULLY_API_URL`.
+   */
+  account: { available: boolean; api: AccountApi; tokens: SessionTokenStore };
   reminders: {
     notifier: Notifier;
     opens: ReminderOpenBox;
@@ -148,6 +156,7 @@ export function buildApp({
   coach,
   reportFiles,
   updater,
+  account,
   reminders,
 }: Dependencies) {
   const profiles = new KyselyProfileRepository(db);
@@ -335,14 +344,24 @@ export function buildApp({
       clock,
       ids,
     }),
+    ...accountIpcHandlers({
+      ...account,
+      connections: new KyselySyncConnectionRepository(db),
+      profiles,
+      ids,
+    }),
   };
 
-  // The API key lives outside the database (SECURITY.md §2.5): deleting the
-  // profile for good removes it too.
+  // The API key and the session token live outside the database (SECURITY.md
+  // §2.5, §4.3): deleting the profile for good removes them too, and ends the
+  // session. The connection row goes with the profile (ON DELETE CASCADE).
   const deleteProfile = handlers['profiles:delete-permanently'];
   handlers['profiles:delete-permanently'] = async (input) => {
+    const token = await account.tokens.read(input.id);
     const result = await deleteProfile(input);
     await coach.secrets.remove(input.id);
+    await account.tokens.remove(input.id);
+    if (token !== null) await account.api.signOut(token).catch(() => undefined);
     return result;
   };
 

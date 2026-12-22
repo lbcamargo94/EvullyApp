@@ -11,6 +11,7 @@ export * from './features/nutrition/use-nutrition-day';
 export * from './features/cardio/use-cardio';
 export * from './features/sleep/use-sleep';
 export * from './features/health/use-health';
+export * from './features/account/use-account';
 export * from './features/coach/use-coach';
 export * from './features/habits/use-habits';
 export * from './features/settings/use-app-settings';

@@ -1,4 +1,10 @@
 import {
+  accountConnectInputSchema,
+  accountEmailInputSchema,
+  accountResetPasswordInputSchema,
+  accountSignUpInputSchema,
+  accountStatusSchema,
+  accountVerifyInputSchema,
   acceptTrackingInputSchema,
   reminderOpenSchema,
   reminderSettingsSchema,
@@ -471,6 +477,15 @@ export const ipcChannels = {
   'projects:set-rate-band': { input: setProjectRateBandInputSchema, output: projectSchema },
   'tags:rename': { input: renameTagInputSchema, output: tagSchema },
   'tags:remove': { input: tagIdInputSchema, output: z.null() },
+  // Account and profile connection (README §29.3); the token never crosses IPC.
+  'account:status': { input: profileScopedInputSchema, output: accountStatusSchema },
+  'account:sign-up': { input: accountSignUpInputSchema, output: z.null() },
+  'account:send-code': { input: accountEmailInputSchema, output: z.null() },
+  'account:verify': { input: accountVerifyInputSchema, output: z.null() },
+  'account:request-reset': { input: accountEmailInputSchema, output: z.null() },
+  'account:reset-password': { input: accountResetPasswordInputSchema, output: z.null() },
+  'account:connect': { input: accountConnectInputSchema, output: accountStatusSchema },
+  'account:disconnect': { input: profileScopedInputSchema, output: accountStatusSchema },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;

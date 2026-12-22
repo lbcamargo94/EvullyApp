@@ -1,3 +1,6 @@
+import type { SyncState } from '@evully/domain';
+import type { Generated } from 'kysely';
+
 /** Kysely table types. Tables are added here together with their migration. */
 
 export interface ProfilesTable {
@@ -602,39 +605,60 @@ export interface BodyMeasurementValuesTable {
   updated_at: string;
 }
 
+/** Sync bookkeeping on the tables that sync (migration 0032, BACKEND.md §7.1). */
+export interface SyncColumns {
+  /** The server's version of the row; null until it is sent. */
+  server_version: Generated<number | null>;
+  sync_state: Generated<SyncState>;
+}
+
+type Synced<T> = T & SyncColumns;
+
+/** A local profile connected to an account (README §29.3); the token is not here. */
+export interface SyncConnectionsTable {
+  profile_id: string;
+  account_id: string;
+  account_name: string;
+  account_email: string;
+  household_id: string;
+  device_id: string;
+  connected_at: string;
+  pull_cursor: number | null;
+}
+
 export interface DatabaseSchema {
-  profiles: ProfilesTable;
+  profiles: Synced<ProfilesTable>;
   settings: SettingsTable;
   measurement_types: MeasurementTypesTable;
-  projects: ProjectsTable;
-  profile_questionnaires: ProfileQuestionnairesTable;
-  tracking_configs: TrackingConfigsTable;
-  profile_measurement_types: ProfileMeasurementTypesTable;
-  tags: TagsTable;
-  body_weights: BodyWeightsTable;
-  body_weight_tags: BodyWeightTagsTable;
-  body_measurements: BodyMeasurementsTable;
-  body_measurement_values: BodyMeasurementValuesTable;
+  projects: Synced<ProjectsTable>;
+  profile_questionnaires: Synced<ProfileQuestionnairesTable>;
+  tracking_configs: Synced<TrackingConfigsTable>;
+  profile_measurement_types: Synced<ProfileMeasurementTypesTable>;
+  tags: Synced<TagsTable>;
+  body_weights: Synced<BodyWeightsTable>;
+  body_weight_tags: Synced<BodyWeightTagsTable>;
+  body_measurements: Synced<BodyMeasurementsTable>;
+  body_measurement_values: Synced<BodyMeasurementValuesTable>;
   foods: FoodsTable;
-  food_logs: FoodLogsTable;
-  meal_templates: MealTemplatesTable;
-  meal_template_items: MealTemplateItemsTable;
-  nutrition_targets: NutritionTargetsTable;
-  water_logs: WaterLogsTable;
-  exercises: ExercisesTable;
-  workout_plans: WorkoutPlansTable;
-  workout_days: WorkoutDaysTable;
-  workout_plan_exercises: WorkoutPlanExercisesTable;
-  workout_sessions: WorkoutSessionsTable;
-  exercise_performances: ExercisePerformancesTable;
-  exercise_sets: ExerciseSetsTable;
-  profile_exercise_settings: ProfileExerciseSettingsTable;
-  cardio_sessions: CardioSessionsTable;
-  cardio_targets: CardioTargetsTable;
-  habit_definitions: HabitDefinitionsTable;
-  habit_logs: HabitLogsTable;
-  sleep_logs: SleepLogsTable;
-  sleep_targets: SleepTargetsTable;
+  food_logs: Synced<FoodLogsTable>;
+  meal_templates: Synced<MealTemplatesTable>;
+  meal_template_items: Synced<MealTemplateItemsTable>;
+  nutrition_targets: Synced<NutritionTargetsTable>;
+  water_logs: Synced<WaterLogsTable>;
+  exercises: Synced<ExercisesTable>;
+  workout_plans: Synced<WorkoutPlansTable>;
+  workout_days: Synced<WorkoutDaysTable>;
+  workout_plan_exercises: Synced<WorkoutPlanExercisesTable>;
+  workout_sessions: Synced<WorkoutSessionsTable>;
+  exercise_performances: Synced<ExercisePerformancesTable>;
+  exercise_sets: Synced<ExerciseSetsTable>;
+  profile_exercise_settings: Synced<ProfileExerciseSettingsTable>;
+  cardio_sessions: Synced<CardioSessionsTable>;
+  cardio_targets: Synced<CardioTargetsTable>;
+  habit_definitions: Synced<HabitDefinitionsTable>;
+  habit_logs: Synced<HabitLogsTable>;
+  sleep_logs: Synced<SleepLogsTable>;
+  sleep_targets: Synced<SleepTargetsTable>;
   recommendation_events: RecommendationEventsTable;
   recommendation_decisions: RecommendationDecisionsTable;
   notification_preferences: NotificationPreferencesTable;
@@ -647,4 +671,5 @@ export interface DatabaseSchema {
   coach_messages: CoachMessagesTable;
   coach_proposals: CoachProposalsTable;
   coach_consult_questions: CoachConsultQuestionsTable;
+  sync_connections: SyncConnectionsTable;
 }

@@ -282,6 +282,16 @@ export const ipcEvullyClient: EvullyClient = {
     confirmImport: (token) => call('transfer:import', { token }),
     cancelImport: (token) => call('transfer:cancel', { token }),
   },
+  account: {
+    status: (profileId) => call('account:status', { profileId }),
+    signUp: (input) => call('account:sign-up', input),
+    sendCode: (email) => call('account:send-code', { email }),
+    verify: (input) => call('account:verify', input),
+    requestReset: (email) => call('account:request-reset', { email }),
+    resetPassword: (input) => call('account:reset-password', input),
+    connect: (input) => call('account:connect', input),
+    disconnect: (profileId) => call('account:disconnect', { profileId }),
+  },
   backup: {
     status: () => call('backup:status', undefined),
     createManual: () => call('backup:create-manual', undefined),

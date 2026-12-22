@@ -1,4 +1,10 @@
-import type { DatabaseSchema, HealthDocumentsTable, ProfilesTable } from '../../../database/schema';
+import type {
+  DatabaseSchema,
+  ExercisesTable,
+  HealthDocumentsTable,
+  ProfilesTable,
+  SyncColumns,
+} from '../../../database/schema';
 
 /** Tables with a `profile_id` column, exported as rows of the profile (README §14.3). */
 export const PROFILE_EXPORT_TABLES = [
@@ -63,15 +69,26 @@ export const SHARED_EXPORT_TABLES = [
   'measurement_types',
 ] as const satisfies readonly (keyof DatabaseSchema)[];
 
+/**
+ * Tables that belong to this computer and are never exported or transferred:
+ * the link of a profile to an account (README §29.3).
+ */
+export const LOCAL_EXPORT_EXCLUDED_TABLES = [
+  'sync_connections',
+] as const satisfies readonly (keyof DatabaseSchema)[];
+
 export type ExportTable =
   | (typeof PROFILE_EXPORT_TABLES)[number]
   | (typeof CHILD_EXPORT_TABLES)[number]
   | (typeof SHARED_EXPORT_TABLES)[number];
 
-/** A row as exported: BLOB columns (the exam PDFs) travel as base64 text (README §14.4). */
+/**
+ * A row as exported: BLOB columns (the exam PDFs) travel as base64 text
+ * (README §14.4); the sync columns stay on this computer (BACKEND.md §7.1).
+ */
 export type ExportRow<K extends ExportTable> = K extends 'health_documents'
   ? Omit<HealthDocumentsTable, 'content'> & { content: string }
-  : DatabaseSchema[K];
+  : Omit<DatabaseSchema[K], keyof SyncColumns>;
 
 export type ExportTables = { [K in ExportTable]: ExportRow<K>[] };
 
@@ -98,7 +115,7 @@ export interface ExportRepository {
   sharedRows(ids: SharedIds): Promise<{
     foods: DatabaseSchema['foods'][];
     measurement_types: DatabaseSchema['measurement_types'][];
-    exercises: DatabaseSchema['exercises'][];
+    exercises: ExercisesTable[];
   }>;
 }
 
