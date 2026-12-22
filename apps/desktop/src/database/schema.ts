@@ -624,6 +624,10 @@ export interface SyncConnectionsTable {
   device_id: string;
   connected_at: string;
   pull_cursor: number | null;
+  /** Added in 0033. ISO 8601 UTC of the last sync that finished. */
+  last_synced_at: string | null;
+  /** Added in 0033. Code of the last failed sync. */
+  sync_error: string | null;
 }
 
 export interface DatabaseSchema {

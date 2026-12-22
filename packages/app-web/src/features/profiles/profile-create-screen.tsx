@@ -2,6 +2,7 @@ import { useCreateProfile, useCurrentProfile, useProfiles } from '@evully/app-co
 import { Card, ScreenHeader, WelcomeIllustration } from '@evully/ui';
 import { useNavigate } from 'react-router';
 import { Logo } from '../shell/logo';
+import { DownloadProfileButton } from './download-profile-button';
 import { ImportProfileButton } from './import-profile-button';
 import { profileMessages as m, transferMessages } from './messages.pt-BR';
 import { ProfileForm, emptyProfile } from './profile-form';
@@ -37,6 +38,12 @@ export function ProfileCreateScreen() {
             <ImportProfileButton
               variant="ghost"
               onImported={() => void navigate('/profiles', { replace: true })}
+            />
+            <DownloadProfileButton
+              onDownloaded={(profileId) => {
+                select(profileId);
+                void navigate('/app', { replace: true });
+              }}
             />
           </div>
         )}

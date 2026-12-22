@@ -44,10 +44,42 @@ export interface DevicesTable {
   revoked_at: Timestamp | null;
 }
 
+/** The synced profile data (migration 0003); its id is the profile's. Only the name is read here. */
+export interface ProfileDetailsTable {
+  id: string;
+  profile_id: string;
+  name: string;
+  deleted_at: Timestamp | null;
+}
+
+export interface SyncConflictsTable {
+  id: string;
+  profile_id: string;
+  table_name: string;
+  record_id: string;
+  device_id: string;
+  kind: 'edit' | 'delete';
+  /** JSON text on insert; parsed on read. */
+  discarded: ColumnType<unknown, string, string>;
+  created_at: Timestamp;
+}
+
+export interface SyncReceiptsTable {
+  device_id: string;
+  idempotency_key: string;
+  profile_id: string;
+  /** JSON text on insert; parsed on read. */
+  response: ColumnType<unknown, string, string>;
+  created_at: Timestamp;
+}
+
 export interface Database {
   users: UsersTable;
   households: HouseholdsTable;
   household_members: HouseholdMembersTable;
   profiles: ProfilesTable;
   devices: DevicesTable;
+  profile_details: ProfileDetailsTable;
+  sync_conflicts: SyncConflictsTable;
+  sync_receipts: SyncReceiptsTable;
 }

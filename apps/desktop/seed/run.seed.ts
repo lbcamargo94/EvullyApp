@@ -54,6 +54,7 @@ test('seed the development database', { timeout: 600_000 }, async () => {
       updater: noUpdates,
       // The demo profile stays only on this computer (not connected).
       account: memoryAccount(false),
+      logError: () => undefined,
       reminders: noReminders(),
     });
     const { days, weights, workouts, cardio, nights } = await seedDemo(handlers, clock, today);

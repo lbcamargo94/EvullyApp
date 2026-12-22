@@ -277,6 +277,16 @@ Evully Health e conversas do Coach.
   partir de aviso e com os e-mails trocados por `[e-mail]`.
 - **Ambiente local** (Docker Compose) só em `127.0.0.1`, com senha de
   desenvolvimento que não serve em nenhum outro ambiente.
+- **Sessão no desktop**: o token assinado fica criptografado pelo Windows
+  (`safeStorage`) fora do banco, só o processo principal o lê, e nunca vai
+  ao renderer nem ao log. Sem criptografia disponível, a conexão é
+  recusada. Excluir o perfil definitivamente encerra a sessão; a conta só
+  aparece em desenvolvimento com `EVULLY_API_URL` (`http` ou `https`).
+- **Sincronização**: o envio e o recebimento conferem que o perfil e o
+  dispositivo são da conta da sessão; um registro com id de outro perfil
+  (`409`) ou uma etiqueta de outro perfil (`422`) é recusado, e o lote
+  inteiro volta atrás. O desktop registra falhas só pelo código, nunca com
+  os dados.
 
 ### 4.3 Checklist da V2.0
 
@@ -288,7 +298,7 @@ Além do checklist do §3:
       igual para e-mail existente ou não (alpha.2).
 - [x] Rate limiting por IP, com `429` e `Retry-After` (alpha.2).
 - [ ] Rate limiting por conta, além do IP (antes da produção, alpha.7).
-- [ ] Token do desktop guardado com `safeStorage`, nunca no SQLite em
+- [x] Token do desktop guardado com `safeStorage`, nunca no SQLite em
       texto puro nem no renderer (alpha.3).
 - [ ] Testes de isolamento entre contas e entre perfis em toda rota e na
       sincronização (alphas 2 a 5).

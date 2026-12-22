@@ -1,9 +1,15 @@
 import type {
+  AccountProfile,
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountVerifyInput,
   Me,
   RegisterDeviceInput,
+  SyncPulledChange,
+  SyncPullResult,
+  SyncPushChange,
+  SyncPushInput,
+  SyncPushResult,
 } from '@evully/contracts';
 
 /**
@@ -25,6 +31,10 @@ export interface AccountApi {
   /** Returns when the server first connected the profile, ISO UTC. */
   connectProfile(token: string, profileId: string, householdId: string): Promise<string>;
   signOut(token: string): Promise<void>;
+  /** The account's profiles, with their names once synced. */
+  listProfiles(token: string): Promise<AccountProfile[]>;
+  push(token: string, input: SyncPushInput, idempotencyKey: string): Promise<SyncPushResult>;
+  pull(token: string, profileId: string, cursor: number): Promise<SyncPullResult>;
 }
 
 /** The session token of each connected profile, encrypted by Windows (SECURITY.md §4.3). */
@@ -33,6 +43,44 @@ export interface SessionTokenStore {
   read(profileId: string): Promise<string | null>;
   save(profileId: string, token: string): Promise<void>;
   remove(profileId: string): Promise<void>;
+}
+
+/** A sent change and what the server answered for it. */
+export interface SyncAck {
+  change: SyncPushChange;
+  serverVersion: number;
+  /** The server's state when it refused the change (a deleted record). */
+  current: SyncPulledChange | null;
+}
+
+/**
+ * The synced rows of this computer (BACKEND.md §7.3). Rows changed by the
+ * app are `pending`; sync writes `synced` rows with their server version.
+ */
+export interface LocalSyncStore {
+  /** Pending records of the profile, parents first, at most `limit`. */
+  pending(profileId: string, limit: number): Promise<SyncPushChange[]>;
+  pendingCount(profileId: string): Promise<number>;
+  /**
+   * Records the server's answer. A row edited again since it was read keeps
+   * `pending`, with the new base version; a refused one takes the server's state.
+   */
+  acknowledge(acks: SyncAck[]): Promise<void>;
+  /**
+   * Writes received changes and the new cursor in one transaction. Rows with
+   * local changes not sent yet are kept; they go up on the next push.
+   */
+  applyRemote(profileId: string, changes: SyncPulledChange[], cursor: number): Promise<void>;
+  /** Creates a profile downloaded from the account, with its connection, in one transaction. */
+  importProfile(
+    connection: SyncConnection,
+    changes: SyncPulledChange[],
+    cursor: number,
+  ): Promise<void>;
+  /** Whether the id exists on this computer, deleted or not. */
+  hasProfile(profileId: string): Promise<boolean>;
+  /** After disconnecting: every row of the profile goes up again on the next connection. */
+  resetProfile(profileId: string): Promise<void>;
 }
 
 export interface SyncConnection {
@@ -46,10 +94,24 @@ export interface SyncConnection {
   connectedAt: string;
 }
 
+/** How far a connected profile got (BACKEND.md §7.3). */
+export interface SyncProgress {
+  /** Last server version received; null before the first pull. */
+  pullCursor: number | null;
+  /** ISO 8601 UTC of the last sync that finished. */
+  lastSyncedAt: string | null;
+  /** Code of the last failed sync; null when it worked. */
+  syncError: string | null;
+}
+
 export interface SyncConnectionRepository {
-  find(profileId: string): Promise<SyncConnection | null>;
+  find(profileId: string): Promise<(SyncConnection & SyncProgress) | null>;
+  /** Profiles connected on this computer. */
+  listProfileIds(): Promise<string[]>;
   /** The device id this installation already uses for an account, if any. */
   deviceIdFor(accountId: string): Promise<string | null>;
   save(connection: SyncConnection): Promise<void>;
   remove(profileId: string): Promise<void>;
+  finished(profileId: string, at: string): Promise<void>;
+  failed(profileId: string, code: string): Promise<void>;
 }

@@ -54,6 +54,7 @@ describe('database', () => {
       '0030_food_reference',
       '0031_food_micronutrients',
       '0032_sync',
+      '0033_sync_tracking',
     ]);
     expect(await migrateToLatest(db)).toEqual([]);
     await db.destroy();

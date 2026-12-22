@@ -32,6 +32,7 @@ import * as m0029 from './migrations/0029_coach_consult_questions';
 import * as m0030 from './migrations/0030_food_reference';
 import * as m0031 from './migrations/0031_food_micronutrients';
 import * as m0032 from './migrations/0032_sync';
+import * as m0033 from './migrations/0033_sync_tracking';
 
 // Migrations are imported statically so they are bundled into the app.
 // Never edit a published migration; add a new one (README §6.4).
@@ -68,6 +69,7 @@ const migrations: Record<string, Migration> = {
   '0030_food_reference': m0030,
   '0031_food_micronutrients': m0031,
   '0032_sync': m0032,
+  '0033_sync_tracking': m0033,
 };
 
 /** Latest migration of this app: a backup with a newer one cannot be restored (README §14.2). */

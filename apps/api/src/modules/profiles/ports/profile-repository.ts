@@ -7,6 +7,8 @@ export interface ServerProfile {
   /** ISO 8601 UTC. */
   createdAt: string;
   deletedAt: string | null;
+  /** From the synced profile data; null until it arrives. */
+  name: string | null;
 }
 
 export interface NewServerProfile {
@@ -42,7 +44,13 @@ export interface DeviceRegistration {
   now: string;
 }
 
+export interface DeviceOwner {
+  userId: string;
+  revoked: boolean;
+}
+
 export interface DeviceRepository {
+  find(id: string): Promise<DeviceOwner | null>;
   /**
    * Creates the device, or refreshes its name and last access when it already
    * belongs to the same account. Returns null when the id belongs to another
