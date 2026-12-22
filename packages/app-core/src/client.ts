@@ -1,4 +1,9 @@
 import type {
+  AccountConnectInput,
+  AccountResetPasswordInput,
+  AccountSignUpInput,
+  AccountStatus,
+  AccountVerifyInput,
   AcceptTrackingInput,
   SetProjectRateBandInput,
   DecideRecommendationInput,
@@ -414,6 +419,20 @@ export interface EvullyClient {
     prepareImport(): Promise<TransferPreview | null>;
     confirmImport(token: string): Promise<TransferImportResult>;
     cancelImport(token: string): Promise<null>;
+  };
+  /**
+   * Account and profile connection (README §29.3); desktop only for now. The
+   * password goes to the platform once; the session token never comes back.
+   */
+  account?: {
+    status(profileId: string): Promise<AccountStatus>;
+    signUp(input: AccountSignUpInput): Promise<null>;
+    sendCode(email: string): Promise<null>;
+    verify(input: AccountVerifyInput): Promise<null>;
+    requestReset(email: string): Promise<null>;
+    resetPassword(input: AccountResetPasswordInput): Promise<null>;
+    connect(input: AccountConnectInput): Promise<AccountStatus>;
+    disconnect(profileId: string): Promise<AccountStatus>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {

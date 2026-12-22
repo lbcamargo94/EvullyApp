@@ -1,5 +1,5 @@
 import { sql, type Kysely } from 'kysely';
-import type { DatabaseSchema } from '../../../database/schema';
+import type { DatabaseSchema, SyncColumns } from '../../../database/schema';
 import {
   CHILD_PARENT,
   PROFILE_EXPORT_TABLES,
@@ -7,6 +7,17 @@ import {
   type ProfileTables,
   type SharedIds,
 } from '../ports/export-ports';
+
+/**
+ * Sync bookkeeping belongs to this computer (BACKEND.md §7.1): exports and
+ * transfers leave it out, so a transferred profile arrives `pending`.
+ */
+function withoutSyncColumns<T extends object>(row: T): Omit<T, keyof SyncColumns> {
+  const copy = { ...row } as unknown as Record<string, unknown>;
+  delete copy['server_version'];
+  delete copy['sync_state'];
+  return copy as unknown as Omit<T, keyof SyncColumns>;
+}
 
 /** The PDF bytes as base64, so the transfer's `profile.json` can carry them (README §14.4). */
 const withBase64Content = (row: Record<string, unknown>) => ({
@@ -24,7 +35,7 @@ export class KyselyExportRepository implements ExportRepository {
       .where('id', '=', profileId)
       .where('deleted_at', 'is', null)
       .executeTakeFirst()
-      .then((row) => row ?? null);
+      .then((row) => (row ? withoutSyncColumns(row) : null));
   }
 
   async profileRows(profileId: string): Promise<ProfileTables> {
@@ -34,7 +45,10 @@ export class KyselyExportRepository implements ExportRepository {
       const { rows } = await sql<Record<string, unknown>>`
         SELECT * FROM ${sql.table(table)} WHERE profile_id = ${profileId} ORDER BY id
       `.execute(this.db);
-      tables[table] = table === 'health_documents' ? rows.map(withBase64Content) : rows;
+      tables[table] =
+        table === 'health_documents'
+          ? rows.map(withBase64Content)
+          : rows.map((row) => withoutSyncColumns(row));
     }
     for (const [table, { parent, column }] of Object.entries(CHILD_PARENT)) {
       const { rows } = await sql<Record<string, unknown>>`
@@ -43,7 +57,7 @@ export class KyselyExportRepository implements ExportRepository {
         WHERE p.profile_id = ${profileId}
         ORDER BY c.${sql.ref(column)}
       `.execute(this.db);
-      tables[table as keyof ProfileTables] = rows;
+      tables[table as keyof ProfileTables] = rows.map((row) => withoutSyncColumns(row));
     }
     return tables as ProfileTables;
   }
@@ -71,6 +85,10 @@ export class KyselyExportRepository implements ExportRepository {
             .execute()
         : [],
     ]);
-    return { foods, measurement_types: measurementTypes, exercises };
+    return {
+      foods,
+      measurement_types: measurementTypes,
+      exercises: exercises.map((row) => withoutSyncColumns(row)),
+    };
   }
 }

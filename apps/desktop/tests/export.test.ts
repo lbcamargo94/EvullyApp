@@ -7,6 +7,7 @@ import {
   CHILD_EXPORT_TABLES,
   PROFILE_EXPORT_TABLES,
   SHARED_EXPORT_TABLES,
+  LOCAL_EXPORT_EXCLUDED_TABLES,
   type ExportFiles,
 } from '../src/modules/exports/ports/export-ports';
 import { createTestApp, noDialogs, noImportFiles, must } from './helpers';
@@ -92,6 +93,8 @@ describe('profile export (README §14.3)', () => {
     expect(doc.data.sleep_logs).toHaveLength(demo.nights);
     expect(doc.data.habit_logs.length).toBeGreaterThan(0);
     expect(doc.data.water_logs.length).toBeGreaterThan(0);
+    // Sync bookkeeping stays on this computer (BACKEND.md §7.1).
+    expect(saved.json).not.toMatch(/server_version|sync_state/);
 
     // Isolation: no row of another profile; system exercises have no profile.
     for (const table of PROFILE_EXPORT_TABLES) {
@@ -150,6 +153,7 @@ describe('profile export (README §14.3)', () => {
       ...PROFILE_EXPORT_TABLES,
       ...CHILD_EXPORT_TABLES,
       ...SHARED_EXPORT_TABLES,
+      ...LOCAL_EXPORT_EXCLUDED_TABLES,
     ]);
     expect(rows.map((r) => r.name).filter((name) => !known.has(name))).toEqual([]);
   });

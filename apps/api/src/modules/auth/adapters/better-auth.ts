@@ -1,6 +1,7 @@
 import { isSignupAllowed, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@evully/domain';
 import { betterAuth } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { bearer } from 'better-auth/plugins/bearer';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import type { Kysely } from 'kysely';
 import type { ApiConfig } from '../../../common/config';
@@ -135,6 +136,9 @@ export function createAuth(deps: AuthDependencies) {
       revokeSessionsOnPasswordReset: true,
     },
     plugins: [
+      // Desktop and mobile send `Authorization: Bearer <token>`; the token comes
+      // in the `set-auth-token` header of the sign-in. Only signed tokens count.
+      bearer({ requireSignature: true }),
       emailOTP({
         otpLength: 6,
         expiresIn: CODE_MINUTES * 60,

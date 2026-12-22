@@ -30,6 +30,8 @@ export async function launch(
   for (const [key, value] of Object.entries(process.env)) {
     if (value !== undefined && key !== 'ELECTRON_RUN_AS_NODE') env[key] = value;
   }
+  // A developer's API for the account section never leaks into a test run.
+  delete env['EVULLY_API_URL'];
   Object.assign(env, extraEnv);
   env['EVULLY_DATA_DIR'] = dataDir;
   const app = await electron.launch({ args: ['.'], cwd: desktopDir, env });

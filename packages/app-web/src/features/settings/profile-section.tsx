@@ -9,6 +9,7 @@ import type { ArchivedProfile } from '@evully/contracts';
 import { Button, Card, ConfirmDialog } from '@evully/ui';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { AccountSection } from './account-section';
 import { DeleteProfileDialog } from './delete-profile-dialog';
 import { ExportCard } from './export-card';
 import { TransferCard } from './transfer-card';
@@ -17,11 +18,12 @@ import { settingsError } from './settings-feedback';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' });
 
-/** Settings › Perfil: archive or export this profile; restore or permanently delete archived ones (README §8.3.1). */
+/** Settings › Perfil: archive, connect (README §29.3) or export this profile; restore or permanently delete archived ones (README §8.3.1). */
 export function ProfileSection({ profileId }: { profileId: string }) {
   return (
     <>
       <CurrentProfileCard profileId={profileId} />
+      <AccountSection profileId={profileId} />
       <ExportCard profileId={profileId} />
       <TransferCard profileId={profileId} />
       <ArchivedProfilesCard />

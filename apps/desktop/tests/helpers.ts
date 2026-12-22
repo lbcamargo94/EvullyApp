@@ -19,6 +19,7 @@ import type {
 import type { HealthDocumentFiles } from '../src/modules/health/ports/health-repository';
 import type { ImportFiles } from '../src/modules/imports/ports/import-ports';
 import type { Updater } from '../src/modules/updates/ports/updater';
+import type { AccountApi, SessionTokenStore } from '../src/modules/sync/ports/account-ports';
 import { ReminderOpenBox } from '../src/modules/reminders/adapters/reminder-open-box';
 import type { ReminderNotice } from '../src/modules/reminders/ports/reminder-ports';
 import type { Clock, IdGenerator } from '../src/modules/shared/ports';
@@ -126,6 +127,92 @@ export function memoryCoach(
   return { state, secrets, provider, reportFiles };
 }
 
+/**
+ * The Evully API in memory: one account per e-mail, sessions as tokens.
+ * `fail` makes the next call of that method throw; `calls` records method
+ * names (never passwords).
+ */
+export function memoryAccount(available = true) {
+  const tokens = new Map<string, string>();
+  const state = {
+    calls: [] as string[],
+    sessions: new Set<string>(),
+    devices: new Map<string, string>(),
+    profiles: new Map<string, string>(),
+    password: 'correct horse battery',
+    accounts: new Map([
+      ['ana@example.com', { id: '0190a000-0000-7000-8000-00000000a001', name: 'Ana Souza' }],
+      ['bia@example.com', { id: '0190a000-0000-7000-8000-00000000b001', name: 'Bia Lima' }],
+    ]),
+    fail: new Map<keyof AccountApi, Error>(),
+    encryption: true,
+    nextToken: 1,
+  };
+  const call = (name: keyof AccountApi) => {
+    state.calls.push(name);
+    const error = state.fail.get(name);
+    if (error) {
+      state.fail.delete(name);
+      throw error;
+    }
+  };
+  const accountOf = (token: string) => {
+    const email = token.split('|')[0] ?? '';
+    const account = state.accounts.get(email);
+    if (!state.sessions.has(token) || !account) throw new Error('session expired');
+    return { email, ...account };
+  };
+  const api: AccountApi = {
+    signUp: async () => call('signUp'),
+    sendVerificationCode: async () => call('sendVerificationCode'),
+    verifyEmail: async () => call('verifyEmail'),
+    requestPasswordReset: async () => call('requestPasswordReset'),
+    resetPassword: async () => call('resetPassword'),
+    signIn: async (email, password) => {
+      call('signIn');
+      if (!state.accounts.has(email) || password !== state.password) {
+        throw new Error('invalid credentials');
+      }
+      const token = `${email}|${state.nextToken++}`;
+      state.sessions.add(token);
+      return token;
+    },
+    me: async (token) => {
+      call('me');
+      const account = accountOf(token);
+      return {
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        emailVerified: true,
+        households: [{ id: `${account.id.slice(0, -4)}h001`, name: 'Casa', role: 'owner' }],
+      };
+    },
+    registerDevice: async (token, deviceId) => {
+      call('registerDevice');
+      state.devices.set(deviceId, accountOf(token).id);
+    },
+    connectProfile: async (token, profileId) => {
+      call('connectProfile');
+      const owner = accountOf(token).id;
+      if ((state.profiles.get(profileId) ?? owner) !== owner) throw new Error('profile taken');
+      state.profiles.set(profileId, owner);
+      return '2026-10-07T10:00:05.000Z';
+    },
+    signOut: async (token) => {
+      call('signOut');
+      state.sessions.delete(token);
+    },
+  };
+  const store: SessionTokenStore = {
+    available: () => state.encryption,
+    read: async (id) => tokens.get(id) ?? null,
+    save: async (id, token) => void tokens.set(id, token),
+    remove: async (id) => void tokens.delete(id),
+  };
+  return { available, api, tokens: store, saved: tokens, state };
+}
+
 /** Reminders that are never shown (seed). */
 export const noReminders = () => ({
   notifier: { show: () => undefined },
@@ -160,6 +247,7 @@ export async function createTestApp(
     available?: boolean;
     reportFiles?: CoachReportFiles;
   } = memoryCoach(),
+  account: Pick<ReturnType<typeof memoryAccount>, 'available' | 'api' | 'tokens'> = memoryAccount(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));
   const db = openDatabase(join(dir, 'evully.db'));
@@ -187,6 +275,7 @@ export async function createTestApp(
     coach: { available: true, ...coach },
     reportFiles: coach.reportFiles ?? memoryCoach().reportFiles,
     updater: noUpdates,
+    account,
     reminders: {
       notifier: { show: (notice) => notices.push(notice) },
       opens: new ReminderOpenBox(),

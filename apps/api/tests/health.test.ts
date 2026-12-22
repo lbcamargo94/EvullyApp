@@ -73,10 +73,12 @@ describe('API with PostgreSQL', () => {
         where table_schema = 'public' order by table_name`.execute(db);
       expect(tables.rows.map((row) => row.name)).toEqual([
         'auth_accounts',
+        'devices',
         'household_members',
         'households',
         'kysely_migration',
         'kysely_migration_lock',
+        'profiles',
         'rate_limits',
         'sessions',
         'users',

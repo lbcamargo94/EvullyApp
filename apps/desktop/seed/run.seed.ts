@@ -6,6 +6,7 @@ import { migrateToLatest } from '../src/database/migrator';
 import { buildApp } from '../src/main/composition-root';
 import { systemClock, uuidV7Generator } from '../src/modules/shared/system-adapters';
 import {
+  memoryAccount,
   noDialogs,
   noExportFiles,
   noImportFiles,
@@ -51,6 +52,8 @@ test('seed the development database', { timeout: 600_000 }, async () => {
       coach: seedCoach,
       reportFiles: seedCoach.reportFiles,
       updater: noUpdates,
+      // The demo profile stays only on this computer (not connected).
+      account: memoryAccount(false),
       reminders: noReminders(),
     });
     const { days, weights, workouts, cardio, nights } = await seedDemo(handlers, clock, today);

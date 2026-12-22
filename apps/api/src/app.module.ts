@@ -7,6 +7,7 @@ import { AccountsModule } from './modules/accounts/accounts.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ProfilesModule } from './modules/profiles/profiles.module';
 import type { EmailSender } from './modules/notifications/ports/email-sender';
 
 /** Replacements for external services, used by tests. */
@@ -28,6 +29,7 @@ export class AppModule {
         NotificationsModule.forRoot(overrides.emailSender),
         AuthModule,
         AccountsModule,
+        ProfilesModule,
         HealthModule,
       ],
     };

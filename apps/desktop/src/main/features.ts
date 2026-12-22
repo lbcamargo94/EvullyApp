@@ -12,3 +12,14 @@ export function coachAvailable(): boolean {
   if (COACH_RELEASED) return true;
   return !app.isPackaged && process.env['EVULLY_COACH'] === '1';
 }
+
+/**
+ * The Evully API for accounts (README §29.3). Until there is a public server
+ * (alpha.7), only `npm run dev` with `EVULLY_API_URL` shows the section; the
+ * installed app ignores the variable.
+ */
+export function accountApiUrl(): string | null {
+  if (app.isPackaged) return null;
+  const url = process.env['EVULLY_API_URL'];
+  return url && /^https?:\/\/[^\s]+$/.test(url) ? url : null;
+}
