@@ -62,6 +62,8 @@ export interface SyncConflictsTable {
   /** JSON text on insert; parsed on read. */
   discarded: ColumnType<unknown, string, string>;
   created_at: Timestamp;
+  /** bigint, read as text; null for conflicts recorded before migration 0004. */
+  server_version: ColumnType<string | null, number, never>;
 }
 
 export interface SyncReceiptsTable {

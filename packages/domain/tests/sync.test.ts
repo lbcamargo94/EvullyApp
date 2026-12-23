@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  keepsOldestRecord,
   LOCAL_ONLY_TABLES,
   resolveSyncChange,
+  SYNC_HISTORY_TABLES,
+  SYNC_RECORD_TABLES,
   SYNC_RECORD_TABLES_BODY,
+  SYNC_RECORD_TABLES_ROUTINE,
   SYNC_TABLES,
   SYNC_TABLES_BODY,
   SYNC_TABLES_ROUTINE,
@@ -33,6 +37,36 @@ describe('sync records (BACKEND.md §7.3)', () => {
     const order: readonly string[] = SYNC_RECORD_TABLES_BODY;
     expect(order.indexOf('tags')).toBeLessThan(order.indexOf('body_weights'));
     expect(order[0]).toBe('profiles');
+  });
+
+  it('sends every routine table, template items inside their template', () => {
+    expect([...SYNC_RECORD_TABLES_ROUTINE].sort()).toEqual(
+      SYNC_TABLES_ROUTINE.filter((table) => table !== 'meal_template_items').sort(),
+    );
+    const order: readonly string[] = SYNC_RECORD_TABLES;
+    const before = (parent: string, child: string) =>
+      expect(order.indexOf(parent)).toBeLessThan(order.indexOf(child));
+    before('exercises', 'workout_plan_exercises');
+    before('workout_plans', 'workout_days');
+    before('workout_days', 'workout_plan_exercises');
+    before('workout_plan_exercises', 'exercise_performances');
+    before('workout_sessions', 'exercise_performances');
+    before('exercise_performances', 'exercise_sets');
+    before('habit_definitions', 'habit_logs');
+    expect(SYNC_RECORD_TABLES).toEqual([...SYNC_RECORD_TABLES_BODY, ...SYNC_RECORD_TABLES_ROUTINE]);
+  });
+
+  it('treats targets as insert-only history', () => {
+    expect(SYNC_HISTORY_TABLES).toEqual(
+      expect.arrayContaining(['nutrition_targets', 'cardio_targets', 'sleep_targets']),
+    );
+  });
+
+  it('keeps the record with the oldest id on every device', () => {
+    const older = '0190a000-0000-7000-8000-000000000001';
+    const newer = '0190a000-0000-7000-8000-000000000002';
+    expect(keepsOldestRecord(older, newer)).toBe(true);
+    expect(keepsOldestRecord(newer, older)).toBe(false);
   });
 });
 

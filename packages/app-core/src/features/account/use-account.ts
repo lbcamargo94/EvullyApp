@@ -5,6 +5,7 @@ import type {
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountStatus,
+  AccountSyncNotice,
   AccountVerifyInput,
 } from '@evully/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -146,5 +147,32 @@ export function useDownloadProfile() {
   return useMutation({
     mutationFn: (input: AccountDownloadInput) => accountOf(client).download(input),
     onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+/**
+ * Sync notices of the profile (BACKEND.md §7.4); `count` is the status's, so
+ * the list reloads when a sync brings new ones.
+ */
+export function useSyncNotices(profileId: string, count: number) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: ['account-notices', profileId, count],
+    queryFn: (): Promise<AccountSyncNotice[]> => accountOf(client).notices(profileId),
+    enabled: count > 0,
+  });
+}
+
+/** "Entendi": hides the notice on this computer. */
+export function useDismissSyncNotice(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (noticeId: string) => accountOf(client).dismissNotice({ profileId, noticeId }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: statusKey(profileId) }),
+        queryClient.invalidateQueries({ queryKey: ['account-notices', profileId] }),
+      ]),
   });
 }

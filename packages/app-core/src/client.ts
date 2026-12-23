@@ -1,11 +1,13 @@
 import type {
   AccountConnectInput,
+  AccountDismissNoticeInput,
   AccountDownloadInput,
   AccountRemoteProfile,
   AccountSignInInput,
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountStatus,
+  AccountSyncNotice,
   AccountVerifyInput,
   AcceptTrackingInput,
   SetProjectRateBandInput,
@@ -442,6 +444,9 @@ export interface EvullyClient {
     /** Signs in and lists the account's profiles not on this computer. */
     listRemote(input: AccountSignInInput): Promise<AccountRemoteProfile[]>;
     download(input: AccountDownloadInput): Promise<{ profileId: string }>;
+    /** Sync notices not dismissed yet (BACKEND.md §7.4). */
+    notices(profileId: string): Promise<AccountSyncNotice[]>;
+    dismissNotice(input: AccountDismissNoticeInput): Promise<null>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {

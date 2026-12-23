@@ -1,8 +1,11 @@
 import {
   SYNC_BATCH_LIMIT,
+  type AccountDismissNoticeInput,
   type AccountDownloadInput,
   type AccountRemoteProfile,
   type AccountSignInInput,
+  type AccountSyncNotice,
+  type SyncNotice,
   type SyncPulledChange,
   type SyncPushChange,
 } from '@evully/contracts';
@@ -40,16 +43,18 @@ async function pullAll(
   token: string,
   profileId: string,
   start: number,
-): Promise<{ changes: SyncPulledChange[]; cursor: number }> {
+): Promise<{ changes: SyncPulledChange[]; notices: SyncNotice[]; cursor: number }> {
   const changes: SyncPulledChange[] = [];
+  const notices: SyncNotice[] = [];
   let cursor = start;
   for (let page = 0; page < MAX_PULL_PAGES; page += 1) {
     const result = await api.pull(token, profileId, cursor);
     changes.push(...result.changes);
+    notices.push(...result.notices);
     cursor = result.nextCursor;
     if (!result.hasMore) break;
   }
-  return { changes, cursor };
+  return { changes, notices, cursor };
 }
 
 /**
@@ -90,7 +95,7 @@ export class SyncProfile {
     try {
       await this.push(profileId, connection.deviceId, token);
       const pulled = await pullAll(this.deps.api, token, profileId, connection.pullCursor ?? 0);
-      await this.deps.store.applyRemote(profileId, pulled.changes, pulled.cursor);
+      await this.deps.store.applyRemote(profileId, pulled.changes, pulled.notices, pulled.cursor);
       await connections.finished(profileId, clock.nowIso());
     } catch (error) {
       const code = error instanceof DomainError ? error.code : 'account.sync_failed';
@@ -117,6 +122,26 @@ export class SyncProfile {
       }
       await store.acknowledge(acks);
     }
+  }
+}
+
+/** Notices of a connected profile not dismissed yet (BACKEND.md §7.4). */
+export class ListSyncNotices {
+  constructor(private readonly deps: AccountDeps) {}
+
+  async execute({ profileId }: { profileId: string }): Promise<AccountSyncNotice[]> {
+    availableGuard(this.deps);
+    return this.deps.store.notices(profileId);
+  }
+}
+
+/** "Entendi": the notice leaves the list of this computer only. */
+export class DismissSyncNotice {
+  constructor(private readonly deps: AccountDeps) {}
+
+  async execute({ profileId, noticeId }: AccountDismissNoticeInput): Promise<void> {
+    availableGuard(this.deps);
+    await this.deps.store.dismissNotice(profileId, noticeId);
   }
 }
 

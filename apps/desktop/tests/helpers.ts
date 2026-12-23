@@ -1,4 +1,9 @@
-import { SYNC_BATCH_LIMIT, type SyncPulledChange, type SyncPushResult } from '@evully/contracts';
+import {
+  SYNC_BATCH_LIMIT,
+  type SyncNotice,
+  type SyncPulledChange,
+  type SyncPushResult,
+} from '@evully/contracts';
 import {
   parseLocalDate,
   resolveSyncChange,
@@ -166,7 +171,7 @@ export function memoryAccount(available = true) {
     records: new Map<string, ServerRecord>(),
     version: 0,
     receipts: new Map<string, SyncPushResult>(),
-    conflicts: [] as { table: string; id: string; kind: string }[],
+    conflicts: [] as SyncNotice[],
     pageSize: SYNC_BATCH_LIMIT,
   };
   const call = (name: keyof AccountApi) => {
@@ -271,7 +276,14 @@ export function memoryAccount(available = true) {
         );
         if (decision.conflict) {
           result.conflicts += 1;
-          state.conflicts.push({ table, id, kind: decision.conflict });
+          state.conflicts.push({
+            id: `0190f000-0000-7000-8000-${String(state.conflicts.length + 1).padStart(12, '0')}`,
+            table,
+            recordId: id,
+            kind: decision.conflict,
+            serverVersion: ++state.version,
+            occurredAt: '2026-10-07T12:00:00.000Z',
+          });
         }
         if (!decision.apply && current) {
           const { serverVersion } = current.change;
@@ -299,14 +311,23 @@ export function memoryAccount(available = true) {
     pull: async (token, profileId, cursor) => {
       call('pull');
       ownProfile(token, profileId);
-      const after = [...state.records.values()]
-        .filter((r) => r.profileId === profileId && r.change.serverVersion > cursor)
-        .map((r) => r.change)
-        .sort((a, b) => a.serverVersion - b.serverVersion);
-      const changes = structuredClone(after.slice(0, state.pageSize));
+      const owned = new Set(
+        [...state.records.values()].filter((r) => r.profileId === profileId).map((r) => r.change),
+      );
+      const conflictsOf = state.conflicts.filter((c) =>
+        [...owned].some((change) => change.table === c.table && change.data.id === c.recordId),
+      );
+      const after = [
+        ...[...owned].map((change) => ({ version: change.serverVersion, change })),
+        ...conflictsOf.map((notice) => ({ version: notice.serverVersion, notice })),
+      ]
+        .filter((item) => item.version > cursor)
+        .sort((a, b) => a.version - b.version);
+      const page = structuredClone(after.slice(0, state.pageSize));
       return {
-        changes,
-        nextCursor: changes.at(-1)?.serverVersion ?? cursor,
+        changes: page.flatMap((item) => ('change' in item ? [item.change] : [])),
+        notices: page.flatMap((item) => ('notice' in item ? [item.notice] : [])),
+        nextCursor: page.at(-1)?.version ?? cursor,
         hasMore: after.length > state.pageSize,
       };
     },

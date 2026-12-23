@@ -170,7 +170,7 @@ export function buildApp({
     ...account,
     connections: new KyselySyncConnectionRepository(db),
     profiles,
-    store: new KyselyLocalSyncStore(db),
+    store: new KyselyLocalSyncStore(db, clock, ids),
     ids,
     clock,
   };

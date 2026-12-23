@@ -286,7 +286,9 @@ Evully Health e conversas do Coach.
   dispositivo são da conta da sessão; um registro com id de outro perfil
   (`409`) ou uma etiqueta de outro perfil (`422`) é recusado, e o lote
   inteiro volta atrás. O desktop registra falhas só pelo código, nunca com
-  os dados.
+  os dados. Exames e Coach nunca saem do computador; um aviso de
+  sincronização guarda só a tabela, o id, a data e o tipo, sem o conteúdo
+  descartado.
 
 ### 4.3 Checklist da V2.0
 

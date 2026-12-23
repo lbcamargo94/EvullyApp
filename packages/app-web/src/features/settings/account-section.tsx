@@ -21,6 +21,7 @@ import {
 import { Alert, Button, Card, ConfirmDialog, Field, Input } from '@evully/ui';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { accountMessages as m } from './messages.pt-BR';
+import { SyncNotices } from './sync-notices';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' });
 const momentFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -101,6 +102,7 @@ function Connected({
           {sync.isError ? messageOf(sync.error) : messageOfCode(syncError ?? '')} {m.syncRetry}
         </Alert>
       )}
+      <SyncNotices profileId={profileId} count={connection.notices} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => sync.mutate()} disabled={sync.isPending}>
           {sync.isPending ? m.syncing : m.syncNow}

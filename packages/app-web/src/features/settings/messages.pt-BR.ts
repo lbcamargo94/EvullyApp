@@ -413,6 +413,47 @@ export const accountMessages = {
   syncRetry: 'O Evully tenta de novo a cada 5 minutos enquanto estiver aberto.',
   syncNow: 'Sincronizar agora',
   syncing: 'Sincronizando…',
+  noticesTitle: 'Avisos de sincronização',
+  noticeDismiss: 'Entendi',
+  /** Title of a notice: what the record is and, when it has one, its date. */
+  noticeSubject: (table: string, date: string | null) => {
+    const subjects: Record<string, string> = {
+      profiles: 'Dados do perfil',
+      projects: 'Projeto',
+      profile_questionnaires: 'Questionário',
+      tracking_configs: 'Configuração de acompanhamento',
+      profile_measurement_types: 'Medida escolhida',
+      tags: 'Etiqueta',
+      body_weights: 'Pesagem',
+      body_measurements: 'Registro de medidas',
+      food_logs: 'Alimento registrado',
+      meal_templates: 'Refeição salva',
+      nutrition_targets: 'Meta de nutrição',
+      water_logs: 'Registro de água',
+      exercises: 'Exercício',
+      workout_plans: 'Plano de treino',
+      workout_days: 'Dia de treino',
+      workout_plan_exercises: 'Exercício do plano',
+      workout_sessions: 'Treino',
+      exercise_performances: 'Exercício de um treino',
+      exercise_sets: 'Série de um treino',
+      profile_exercise_settings: 'Ajuste de carga de um exercício',
+      cardio_sessions: 'Cardio',
+      cardio_targets: 'Meta de cardio',
+      habit_definitions: 'Hábito',
+      habit_logs: 'Registro de hábito',
+      sleep_logs: 'Noite de sono',
+      sleep_targets: 'Meta de sono',
+    };
+    const subject = subjects[table] ?? 'Registro';
+    return date ? `${subject} de ${date}` : subject;
+  },
+  noticeBody: {
+    edit: 'Houve alterações em dois aparelhos ao mesmo tempo. Ficou a última recebida; confira se está como você quer.',
+    delete: 'Houve uma exclusão em um aparelho e uma alteração em outro. A exclusão foi mantida.',
+    duplicate:
+      'Os dois aparelhos registraram a mesma noite. Ficou o registro mais antigo, e o outro foi excluído.',
+  },
   needsSignIn: 'Entre de novo para manter este perfil conectado.',
   needsSignInHint:
     'A sessão deste computador não foi encontrada, por exemplo depois de restaurar um backup.',

@@ -56,13 +56,69 @@ export const SYNC_RECORD_TABLES_BODY = [
   'body_weights',
   'body_measurements',
 ] as const;
-export type SyncRecordTableName = (typeof SYNC_RECORD_TABLES_BODY)[number];
+
+/**
+ * Records sent from alpha.5, parents before children (a set needs its
+ * exercise performance, which needs its session). `meal_template_items`
+ * travel inside their template; a food log and a template item carry their
+ * food, created on the other computer when it is missing (BACKEND.md §7.3).
+ * Only exercises created by the profile sync: the library has the same ids on
+ * every computer.
+ */
+export const SYNC_RECORD_TABLES_ROUTINE = [
+  'food_logs',
+  'meal_templates',
+  'nutrition_targets',
+  'water_logs',
+  'exercises',
+  'workout_plans',
+  'workout_days',
+  'workout_plan_exercises',
+  'workout_sessions',
+  'exercise_performances',
+  'exercise_sets',
+  'profile_exercise_settings',
+  'cardio_sessions',
+  'cardio_targets',
+  'habit_definitions',
+  'habit_logs',
+  'sleep_logs',
+  'sleep_targets',
+] as const;
+
+/** Every synced record, in the order they are sent and written. */
+export const SYNC_RECORD_TABLES = [
+  ...SYNC_RECORD_TABLES_BODY,
+  ...SYNC_RECORD_TABLES_ROUTINE,
+] as const;
+export type SyncRecordTableName = (typeof SYNC_RECORD_TABLES)[number];
 
 /** Insert-only history (BACKEND.md §7.4): a new version is a new row, never a conflict. */
 export const SYNC_HISTORY_TABLES: readonly SyncRecordTableName[] = [
   'profile_questionnaires',
   'tracking_configs',
+  'nutrition_targets',
+  'cardio_targets',
+  'sleep_targets',
 ];
+
+/**
+ * Notice shown to the user about a synced record (BACKEND.md §7.4): `edit`
+ * and `delete` come from the server's conflicts; `duplicate` is made on this
+ * computer when two devices recorded the same night of sleep and only the
+ * oldest record stays.
+ */
+export type SyncNoticeKind = 'edit' | 'delete' | 'duplicate';
+
+/**
+ * Two devices may each create the record that must be unique for a key (a
+ * measurement type of the profile, the settings of an exercise, the night of
+ * sleep). Every device keeps the one with the oldest id (UUID v7), so all
+ * converge without asking.
+ */
+export function keepsOldestRecord(incomingId: string, localId: string): boolean {
+  return incomingId < localId;
+}
 
 /** The state of a record on the server, before a change arrives. */
 export interface StoredSyncVersion {
@@ -113,9 +169,8 @@ export type SyncTable = (typeof SYNC_TABLES)[number];
  * Tables that stay on the computer in V2.0 (README §29.3): exams and the Coach
  * are sensitive; reminders, recommendations and settings belong to this
  * installation; measurement types are a fixed catalog. Foods are shared by
- * the computer's profiles, with no `profile_id`: whether they sync as a
- * household resource is decided in alpha.5 (a food log already carries a copy
- * of its food).
+ * the computer's profiles, with no `profile_id`: they travel inside the food
+ * logs and meal templates that use them (alpha.5), never as a catalog.
  */
 export const LOCAL_ONLY_TABLES = [
   'settings',

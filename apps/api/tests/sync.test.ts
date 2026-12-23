@@ -206,8 +206,8 @@ function bodyChanges(profileId: string): SyncPushChange[] {
         targetDate: '2027-03-01',
         status: 'active',
         notes: null,
-        weeklyRateMinKg: 0.25,
-        weeklyRateMaxKg: 0.5,
+        weeklyRateMinKg: -0.75,
+        weeklyRateMaxKg: -0.25,
         createdAt: T0,
         updatedAt: T0,
         deletedAt: null,
@@ -286,6 +286,302 @@ function bodyChanges(profileId: string): SyncPushChange[] {
   ];
 }
 
+/** A library exercise: the same id on every computer, never on the server. */
+const LIBRARY_EXERCISE = '01930000-0000-7000-8000-000000000001';
+
+const food = (id = newId()) => ({
+  id,
+  name: 'Arroz, integral, cozido',
+  brand: null,
+  referenceAmount: 100,
+  referenceUnit: 'g' as const,
+  caloriesKcal: 123.53,
+  proteinG: 2.59,
+  carbohydrateG: 25.81,
+  fatG: 1,
+  fiberG: 2.75,
+  sodiumMg: 1.24,
+  source: null,
+  referenceSource: 'taco' as const,
+  referenceCode: '1',
+  micronutrients: '{"calciumMg":5.2}',
+  createdAt: T0,
+  updatedAt: T0,
+  deletedAt: null,
+});
+
+const nutrients = {
+  caloriesKcal: 185.3,
+  proteinG: 3.89,
+  carbohydrateG: 38.72,
+  fatG: 1.5,
+  fiberG: 4.13,
+  sodiumMg: null,
+};
+
+const stamped = { createdAt: T0, updatedAt: T0, deletedAt: null };
+
+/** One record of every routine table (README §29.3, alpha.5). */
+function routineChanges(profileId: string): SyncPushChange[] {
+  const exerciseId = newId();
+  const planId = newId();
+  const dayId = newId();
+  const planExerciseId = newId();
+  const sessionId = newId();
+  const performanceId = newId();
+  const habitId = newId();
+  const eaten = food();
+  const records: Omit<SyncPushChange, 'baseVersion'>[] = [
+    {
+      table: 'food_logs',
+      data: {
+        id: newId(),
+        profileId,
+        logDate: '2026-12-01',
+        mealType: 'lunch',
+        mealName: null,
+        foodId: eaten.id,
+        foodSnapshot: '{"name":"Arroz, integral, cozido"}',
+        quantity: 150,
+        ...nutrients,
+        consumedAt: T0,
+        sortOrder: 0,
+        ...stamped,
+        food: eaten,
+      },
+    },
+    {
+      table: 'meal_templates',
+      data: {
+        id: newId(),
+        profileId,
+        name: 'Almoço de sempre',
+        ...stamped,
+        items: [
+          {
+            id: newId(),
+            foodId: eaten.id,
+            quantity: 150,
+            sortOrder: 0,
+            createdAt: T0,
+            food: eaten,
+          },
+        ],
+      },
+    },
+    {
+      table: 'nutrition_targets',
+      data: {
+        id: newId(),
+        profileId,
+        effectiveFrom: '2026-12-01',
+        caloriesKcal: 1900,
+        proteinG: 130,
+        carbohydrateG: null,
+        fatG: 60,
+        waterMl: 2500,
+        reason: null,
+        source: 'manual',
+        createdAt: T0,
+      },
+    },
+    {
+      table: 'water_logs',
+      data: {
+        id: newId(),
+        profileId,
+        logDate: '2026-12-01',
+        amountMl: 250,
+        loggedAt: T0,
+        ...stamped,
+      },
+    },
+    {
+      table: 'exercises',
+      data: {
+        id: exerciseId,
+        profileId,
+        code: null,
+        name: 'Remada no banco',
+        muscleGroup: 'back',
+        secondaryMuscles: '["biceps"]',
+        equipment: 'Halteres',
+        instructions: null,
+        notes: null,
+        loadIncrementKg: 2.5,
+        isActive: 1,
+        createdAt: T0,
+        updatedAt: T0,
+      },
+    },
+    {
+      table: 'workout_plans',
+      data: { id: planId, profileId, name: 'ABC', status: 'active', ...stamped },
+    },
+    {
+      table: 'workout_days',
+      data: { id: dayId, profileId, planId, name: 'A', weekday: 1, sortOrder: 0, ...stamped },
+    },
+    {
+      table: 'workout_plan_exercises',
+      data: {
+        id: planExerciseId,
+        profileId,
+        workoutDayId: dayId,
+        exerciseId: LIBRARY_EXERCISE,
+        sortOrder: 0,
+        sets: 3,
+        targetType: 'reps',
+        minReps: 8,
+        maxReps: 12,
+        minSeconds: null,
+        maxSeconds: null,
+        perSide: 0,
+        minRir: 1,
+        maxRir: 2,
+        minRestSeconds: 60,
+        maxRestSeconds: 90,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'workout_sessions',
+      data: {
+        id: sessionId,
+        profileId,
+        workoutDayId: dayId,
+        startedAt: T0,
+        finishedAt: T1,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'exercise_performances',
+      data: {
+        id: performanceId,
+        profileId,
+        sessionId,
+        exerciseId: LIBRARY_EXERCISE,
+        planExerciseId,
+        sortOrder: 0,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'exercise_sets',
+      data: {
+        id: newId(),
+        profileId,
+        performanceId,
+        setNumber: 1,
+        weightKg: 22.5,
+        repetitions: 10,
+        durationSeconds: null,
+        rir: 2,
+        completed: 1,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'profile_exercise_settings',
+      data: {
+        id: newId(),
+        profileId,
+        exerciseId: LIBRARY_EXERCISE,
+        loadIncrementKg: 1.25,
+        createdAt: T0,
+        updatedAt: T0,
+      },
+    },
+    {
+      table: 'cardio_sessions',
+      data: {
+        id: newId(),
+        profileId,
+        sessionDate: '2026-12-01',
+        startedAt: T0,
+        activityType: 'walking',
+        activityName: null,
+        durationMinutes: 40,
+        distanceKm: 3.2,
+        steps: 4500,
+        intensity: 'moderate',
+        heartRateAverage: null,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'cardio_targets',
+      data: {
+        id: newId(),
+        profileId,
+        effectiveFrom: '2026-12-01',
+        sessionsPerWeek: 3,
+        minutesPerWeek: 150,
+        createdAt: T0,
+      },
+    },
+    {
+      table: 'habit_definitions',
+      data: {
+        id: habitId,
+        profileId,
+        name: 'Leitura',
+        type: 'duration',
+        unit: 'min',
+        targetValue: 20,
+        sortOrder: 0,
+        isActive: 1,
+        createdAt: T0,
+        updatedAt: T0,
+      },
+    },
+    {
+      table: 'habit_logs',
+      data: {
+        id: newId(),
+        profileId,
+        habitDefinitionId: habitId,
+        logDate: '2026-12-01',
+        value: 25,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'sleep_logs',
+      data: {
+        id: newId(),
+        profileId,
+        sleepDate: '2026-12-01',
+        bedTime: '2026-12-01T01:30:00.000Z',
+        sleepTime: null,
+        wakeTime: '2026-12-01T09:00:00.000Z',
+        durationMinutes: 450,
+        quality: 4,
+        notes: null,
+        ...stamped,
+      },
+    },
+    {
+      table: 'sleep_targets',
+      data: {
+        id: newId(),
+        profileId,
+        effectiveFrom: '2026-12-01',
+        minutesPerNight: 480,
+        createdAt: T0,
+      },
+    },
+  ];
+  return records.map((record) => ({ ...record, baseVersion: null }) as SyncPushChange);
+}
+
 describe('sync between devices (BACKEND.md §7.3)', () => {
   let ana: Account;
   let bia: Account;
@@ -310,6 +606,26 @@ describe('sync between devices (BACKEND.md §7.3)', () => {
     for (const change of changes) {
       expect(byId.get(change.data.id)?.data).toEqual(change.data);
     }
+  });
+
+  it('sends every routine record, foods and template items included, exactly as it was', async () => {
+    const before = await pull(ana.b, ana.profileId);
+    const changes = routineChanges(ana.profileId);
+    const pushed = await pushOk(ana.a, ana.profileId, changes);
+    expect(pushed.results.map((r) => r.status)).toEqual(changes.map(() => 'applied'));
+    const pulled = await pull(ana.b, ana.profileId, before.nextCursor);
+    const byId = new Map(pulled.changes.map((c) => [c.data.id, c]));
+    for (const change of changes) {
+      expect(byId.get(change.data.id)?.data, change.table).toEqual(change.data);
+    }
+  });
+
+  it('never makes a conflict of a target, which is insert-only history', async () => {
+    const [target] = routineChanges(ana.profileId).filter((c) => c.table === 'sleep_targets');
+    if (!target) throw new Error('missing target');
+    const first = await pushOk(ana.a, ana.profileId, [target]);
+    const again = await pushOk(ana.b, ana.profileId, [{ ...target, baseVersion: 1 }]);
+    expect(first.conflicts + again.conflicts).toBe(0);
   });
 
   it('shows the profile name in the account list once it synced', async () => {
@@ -346,6 +662,14 @@ describe('sync between devices (BACKEND.md §7.3)', () => {
     expect(last?.table === 'body_weights' && last.data.weightKg).toBe(70);
     const conflicts = await countConflicts(id);
     expect(conflicts).toEqual([{ kind: 'edit', discarded_kg: 71 }]);
+
+    // Both devices get the notice, in the same cursor as the records (BACKEND.md §7.4).
+    for (const from of [ana.a, ana.b]) {
+      const notices = (await pull(from, ana.profileId, base)).notices;
+      expect(notices).toEqual([
+        expect.objectContaining({ table: 'body_weights', recordId: id, kind: 'edit' }),
+      ]);
+    }
   });
 
   it('keeps a deletion over an edit made from an older version', async () => {
@@ -390,7 +714,12 @@ describe('sync between devices (BACKEND.md §7.3)', () => {
     expect(second.changes).toHaveLength(1);
     expect(second.hasMore).toBe(false);
     const empty = await pull(own.b, own.profileId, second.nextCursor);
-    expect(empty).toEqual({ changes: [], nextCursor: second.nextCursor, hasMore: false });
+    expect(empty).toEqual({
+      changes: [],
+      notices: [],
+      nextCursor: second.nextCursor,
+      hasMore: false,
+    });
   });
 
   it('rolls back an interrupted batch as a whole', async () => {

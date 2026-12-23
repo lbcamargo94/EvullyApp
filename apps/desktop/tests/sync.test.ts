@@ -1,6 +1,8 @@
-import { ValidationError } from '@evully/domain';
+import { parseLocalDate, SYNC_TABLES_ROUTINE, ValidationError } from '@evully/domain';
 import { sql } from 'kysely';
 import { afterEach, describe, expect, it } from 'vitest';
+import { seedClock, seedCoach, seedDemo, seedHealthFiles } from '../seed/demo-seed';
+import type { Clock } from '../src/modules/shared/ports';
 import type { SessionTokenStore } from '../src/modules/sync/ports/account-ports';
 import {
   createTestApp,
@@ -33,7 +35,7 @@ afterEach(async () => {
 });
 
 /** A computer with its own database and its own encrypted token store. */
-async function computer(server: Server, device: number) {
+async function computer(server: Server, device: number, clock: Clock = fixedClock()) {
   const saved = new Map<string, string>();
   const tokens: SessionTokenStore = {
     available: () => true,
@@ -42,14 +44,14 @@ async function computer(server: Server, device: number) {
     remove: async (id) => void saved.delete(id),
   };
   const app = await createTestApp(
-    fixedClock(),
+    clock,
     noDialogs,
     noImportFiles,
     { restart: () => undefined },
     noExportFiles,
     noTransferFiles,
-    noHealthFiles,
-    memoryCoach(),
+    device === 1 ? seedHealthFiles : noHealthFiles,
+    device === 1 ? seedCoach : memoryCoach(),
     { available: true, api: server.api, tokens },
     sequentialIds(device),
   );
@@ -260,8 +262,29 @@ describe('two computers (BACKEND.md §7.3)', () => {
     expect((await a.handlers['weights:list']({ profileId }))[0]?.weightKg).toBe(77);
     expect((await b.handlers['weights:list']({ profileId }))[0]?.weightKg).toBe(77);
     expect(server.state.conflicts).toEqual([
-      { table: 'body_weights', id: weight.id, kind: 'edit' },
+      expect.objectContaining({ table: 'body_weights', recordId: weight.id, kind: 'edit' }),
     ]);
+
+    // Both computers show the notice; each dismisses its own (BACKEND.md §7.4).
+    for (const app of [a, b]) {
+      expect(await app.handlers['account:notices']({ profileId })).toEqual([
+        {
+          id: server.state.conflicts[0]?.id,
+          table: 'body_weights',
+          kind: 'edit',
+          recordDate: '2026-10-06',
+          occurredAt: '2026-10-07T12:00:00.000Z',
+        },
+      ]);
+    }
+    const [notice] = await a.handlers['account:notices']({ profileId });
+    await a.handlers['account:dismiss-notice']({ profileId, noticeId: must(notice).id });
+    expect(await a.handlers['account:notices']({ profileId })).toEqual([]);
+    expect((await a.handlers['account:status']({ profileId })).connection?.notices).toBe(0);
+    expect((await b.handlers['account:status']({ profileId })).connection?.notices).toBe(1);
+    // A later sync never brings a dismissed notice back.
+    await sync(a, profileId);
+    expect(await a.handlers['account:notices']({ profileId })).toEqual([]);
   });
 
   it('keeps a deletion over an edit made from an older version', async () => {
@@ -385,5 +408,84 @@ describe('measurement types added on both computers', () => {
       expect(rows.map((r) => r.id)).toEqual([must(rows[0]).id]);
       expect(rows[0]?.id).toBe('01900000-0001-7000-8000-00000000aaaa');
     }
+  });
+});
+
+/** Every column but the sync bookkeeping, in id order. */
+async function rowsOf(app: Computer, table: string, where: string) {
+  const { rows } = await sql<Record<string, unknown>>`
+    select * from ${sql.table(table)} where ${sql.raw(where)} order by id`.execute(app.db);
+  return rows.map(({ sync_state: _state, server_version: _version, ...row }) => row);
+}
+
+describe('nutrition, training, cardio, habits and sleep (alpha.5)', () => {
+  it('carries a whole demo history to the other computer, foods included', async () => {
+    const server = memoryAccount();
+    const today = parseLocalDate('2026-11-03');
+    const clock = seedClock(today);
+    const a = await computer(server, 1, clock);
+    const { profileId } = await seedDemo(a.handlers, clock, today);
+    await a.handlers['account:connect']({ profileId, email: EMAIL, password: PASSWORD });
+    await a.sync.whenIdle();
+    let status = await sync(a, profileId);
+    for (let round = 0; round < 5 && status.connection?.pendingChanges; round += 1) {
+      status = await sync(a, profileId);
+    }
+    expect(status.connection).toMatchObject({ syncError: null, pendingChanges: 0 });
+
+    const b = await download(server, profileId);
+    const owned = `profile_id = '${profileId}'`;
+    for (const table of SYNC_TABLES_ROUTINE) {
+      const where =
+        table === 'meal_template_items'
+          ? `meal_template_id in (select id from meal_templates where ${owned})`
+          : owned;
+      const expected = await rowsOf(a, table, where);
+      expect(await rowsOf(b, table, where), table).toEqual(expected);
+      if (!['exercises', 'profile_exercise_settings'].includes(table)) {
+        expect(expected.length, table).toBeGreaterThan(0);
+      }
+    }
+    const used = `id in (select food_id from food_logs union select food_id from meal_template_items)`;
+    const foods = await rowsOf(b, 'foods', used);
+    expect(foods.length).toBeGreaterThan(0);
+    expect(
+      await rowsOf(a, 'foods', `${used} and id in (${foods.map((f) => `'${f['id']}'`).join(',')})`),
+    ).toEqual(foods);
+    expect((await b.handlers['account:status']({ profileId })).connection?.pendingChanges).toBe(0);
+
+    // A template's items travel with it: changing one marks the template (migration 0034).
+    await sql`update meal_template_items set quantity = quantity + 1`.execute(b.db);
+    const { rows } = await sql<{ sync_state: string }>`
+      select distinct sync_state from meal_templates`.execute(b.db);
+    expect(rows).toEqual([{ sync_state: 'pending' }]);
+  }, 120_000);
+
+  it('keeps the oldest of two records of the same night, with a notice', async () => {
+    const server = memoryAccount();
+    const { a, profileId } = await connected(server);
+    const b = await download(server, profileId);
+    const night = {
+      profileId,
+      sleepDate: '2026-10-06',
+      bedTime: '2026-10-06T02:00:00.000Z',
+      sleepTime: null,
+      wakeTime: '2026-10-06T09:30:00.000Z',
+      quality: null,
+      notes: null,
+    };
+    const first = await a.handlers['sleep:register'](night);
+    await b.handlers['sleep:register']({ ...night, quality: 4 });
+    for (const app of [a, b, b, a]) await sync(app, profileId);
+
+    for (const app of [a, b]) {
+      const nights = await app.handlers['sleep:list']({ profileId });
+      expect(nights.map((n) => n.id)).toEqual([first.id]);
+      const status = await app.handlers['account:status']({ profileId });
+      expect(status.connection?.pendingChanges).toBe(0);
+    }
+    expect(await b.handlers['account:notices']({ profileId })).toEqual([
+      expect.objectContaining({ table: 'sleep_logs', kind: 'duplicate', recordDate: '2026-10-06' }),
+    ]);
   });
 });
