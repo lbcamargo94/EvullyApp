@@ -283,6 +283,7 @@ export const ipcEvullyClient: EvullyClient = {
     cancelImport: (token) => call('transfer:cancel', { token }),
   },
   account: {
+    available: () => call('account:available', undefined),
     status: (profileId) => call('account:status', { profileId }),
     signUp: (input) => call('account:sign-up', input),
     sendCode: (email) => call('account:send-code', { email }),
@@ -291,6 +292,9 @@ export const ipcEvullyClient: EvullyClient = {
     resetPassword: (input) => call('account:reset-password', input),
     connect: (input) => call('account:connect', input),
     disconnect: (profileId) => call('account:disconnect', { profileId }),
+    sync: (profileId) => call('account:sync', { profileId }),
+    listRemote: (input) => call('account:list-remote', input),
+    download: (input) => call('account:download', input),
   },
   backup: {
     status: () => call('backup:status', undefined),

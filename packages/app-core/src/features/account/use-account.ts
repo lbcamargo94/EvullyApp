@@ -1,14 +1,20 @@
 import type {
   AccountConnectInput,
+  AccountDownloadInput,
+  AccountSignInInput,
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountStatus,
   AccountVerifyInput,
 } from '@evully/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { useEvullyClient } from '../../client-context';
 
 const statusKey = (profileId: string) => ['account-status', profileId] as const;
+
+/** Main syncs every few minutes (BACKEND.md §7.3); the status follows it. */
+const STATUS_REFRESH_MS = 60_000;
 
 /** The platform has accounts (desktop for now, README §29.3). */
 function accountOf(client: ReturnType<typeof useEvullyClient>) {
@@ -19,18 +25,42 @@ function accountOf(client: ReturnType<typeof useEvullyClient>) {
 
 /**
  * The profile's account connection; `available` is false where the section
- * is hidden (installed app until there is a public server).
+ * is hidden (installed app until there is a public server). While connected
+ * it refreshes, and a finished sync reloads the screens, which may show data
+ * that came from another device.
  */
 export function useAccountStatus(profileId: string | null) {
   const client = useEvullyClient();
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: statusKey(profileId ?? ''),
     queryFn: (): Promise<AccountStatus> =>
       client.account
         ? client.account.status(profileId ?? '')
         : Promise.resolve({ available: false, connection: null }),
     enabled: profileId !== null,
+    refetchInterval: (q) => (q.state.data?.connection ? STATUS_REFRESH_MS : false),
   });
+  const lastSyncedAt = query.data?.connection?.lastSyncedAt ?? null;
+  const seen = useRef(lastSyncedAt);
+  useEffect(() => {
+    if (seen.current === lastSyncedAt) return;
+    const first = seen.current === null;
+    seen.current = lastSyncedAt;
+    if (!first) void queryClient.invalidateQueries();
+  }, [lastSyncedAt, queryClient]);
+  return query;
+}
+
+/** Whether this build has accounts, before any profile is chosen. */
+export function useAccountsAvailable(): boolean {
+  const client = useEvullyClient();
+  const { data } = useQuery({
+    queryKey: ['account-available'],
+    queryFn: () => client.account?.available() ?? Promise.resolve(false),
+    staleTime: Infinity,
+  });
+  return data === true;
 }
 
 function useStatusMutation<TInput>(
@@ -85,5 +115,36 @@ export function useResetAccountPassword() {
   const client = useEvullyClient();
   return useMutation({
     mutationFn: (input: AccountResetPasswordInput) => accountOf(client).resetPassword(input),
+  });
+}
+
+/** Syncs now; whatever came from the other devices shows up on every screen. */
+export function useSyncAccount(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => accountOf(client).sync(profileId),
+    onSuccess: async (status) => {
+      queryClient.setQueryData(statusKey(profileId), status);
+      await queryClient.invalidateQueries();
+    },
+  });
+}
+
+/** Signs in and lists the account's profiles that are not on this computer. */
+export function useAccountProfiles() {
+  const client = useEvullyClient();
+  return useMutation({
+    mutationFn: (input: AccountSignInInput) => accountOf(client).listRemote(input),
+  });
+}
+
+/** Downloads a profile of the account; the profile list then shows it. */
+export function useDownloadProfile() {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AccountDownloadInput) => accountOf(client).download(input),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }

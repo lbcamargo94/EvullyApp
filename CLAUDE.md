@@ -2,7 +2,7 @@
 
 Local-first fitness app (Electron + React + TS + SQLite), multi-profile,
 growing to web (NestJS API + React SPA/PWA + Next.js site) and native
-mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alpha.1 (API foundation) done, alpha.2 (accounts) in progress. 1.9.0 released (Coach AI still hidden).**
+mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alphas 1–3 (API, accounts, desktop sign-in) done, alpha.4 (sync of body and tracking) in progress. 1.9.0 released (Coach AI still hidden).**
 
 ## Language
 - Talk to the user in **Portuguese (pt-BR)**. UI text in pt-BR.
@@ -61,6 +61,7 @@ Same for any doc over ~300 lines.
 |---|---|
 | Run app (dev, data in `%APPDATA%\Evully-dev`) | `npm run dev` |
 | Run app with the hidden Coach shown (README §21.5) | `EVULLY_COACH=1 npm run dev` |
+| Run app with the account section and sync, against the local API | `EVULLY_API_URL=http://127.0.0.1:3000 npm run dev` |
 | Demo profile with ~4 months of data in the dev DB (app closed; extend `apps/desktop/seed/demo-seed.ts` with each feature) | `npm run seed` |
 | Lint (incl. architecture boundaries and token-only colors) | `npm run lint` |
 | Typecheck | `npm run typecheck` |

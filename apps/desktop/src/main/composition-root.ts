@@ -96,6 +96,9 @@ import { KyselySessionRepository } from '../modules/workouts/adapters/kysely-ses
 import { workoutIpcHandlers } from '../modules/workouts/adapters/workout-ipc-handlers';
 import { accountIpcHandlers } from '../modules/sync/adapters/account-ipc-handlers';
 import { KyselySyncConnectionRepository } from '../modules/sync/adapters/kysely-sync-connection-repository';
+import { KyselyLocalSyncStore } from '../modules/sync/adapters/kysely-local-sync-store';
+import type { AccountDeps } from '../modules/sync/application/manage-account';
+import { SyncProfile, syncAllProfiles } from '../modules/sync/application/sync-profile';
 import type { AccountApi, SessionTokenStore } from '../modules/sync/ports/account-ports';
 import type { IpcHandlers } from '../shared/ipc-channels';
 
@@ -132,6 +135,8 @@ interface Dependencies {
    * token store; `available` only in development with `EVULLY_API_URL`.
    */
   account: { available: boolean; api: AccountApi; tokens: SessionTokenStore };
+  /** Where sync failures that are not expected (no network, expired session) are logged. */
+  logError: (message: string, error: unknown) => void;
   reminders: {
     notifier: Notifier;
     opens: ReminderOpenBox;
@@ -157,9 +162,20 @@ export function buildApp({
   reportFiles,
   updater,
   account,
+  logError,
   reminders,
 }: Dependencies) {
   const profiles = new KyselyProfileRepository(db);
+  const accountDeps: AccountDeps = {
+    ...account,
+    connections: new KyselySyncConnectionRepository(db),
+    profiles,
+    store: new KyselyLocalSyncStore(db),
+    ids,
+    clock,
+  };
+  const sync = new SyncProfile(accountDeps);
+  const logSyncError = (error: unknown) => logError('sync failed', error);
   const settings = new KyselySettingsRepository(db, clock, ids);
   const projects = new KyselyProjectRepository(db);
   const tracking = new KyselyTrackingRepository(db, ids);
@@ -344,12 +360,7 @@ export function buildApp({
       clock,
       ids,
     }),
-    ...accountIpcHandlers({
-      ...account,
-      connections: new KyselySyncConnectionRepository(db),
-      profiles,
-      ids,
-    }),
+    ...accountIpcHandlers(accountDeps, sync, logSyncError),
   };
 
   // The API key and the session token live outside the database (SECURITY.md
@@ -371,6 +382,11 @@ export function buildApp({
     reminders: {
       evaluate: () => new EvaluateReminders(reminderDeps).execute(),
       anyOn: () => anyRemindersOn(reminderDeps),
+    },
+    /** Run by the main process at start and every few minutes (BACKEND.md §7.3). */
+    sync: {
+      runAll: () => syncAllProfiles(accountDeps, sync, logSyncError),
+      whenIdle: () => sync.whenIdle(),
     },
     /** Lifecycle backups run by the main process (README §6.4, §8.7.2). */
     lifecycle: {

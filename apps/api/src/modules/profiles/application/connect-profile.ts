@@ -1,4 +1,5 @@
 import type {
+  AccountProfile,
   ConnectProfileInput,
   Device,
   ProfileConnection,
@@ -90,7 +91,8 @@ export class ConnectProfile {
 export class ListProfiles {
   constructor(private readonly profiles: ProfileRepository) {}
 
-  async execute(actor: Actor): Promise<ProfileConnection[]> {
-    return (await this.profiles.listOwnedBy(actor.id)).map(connectionOf);
+  async execute(actor: Actor): Promise<AccountProfile[]> {
+    const profiles = await this.profiles.listOwnedBy(actor.id);
+    return profiles.map((profile) => ({ ...connectionOf(profile), name: profile.name }));
   }
 }

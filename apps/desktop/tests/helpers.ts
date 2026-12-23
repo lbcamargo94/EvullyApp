@@ -1,4 +1,11 @@
-import { parseLocalDate, type CoachReport } from '@evully/domain';
+import { SYNC_BATCH_LIMIT, type SyncPulledChange, type SyncPushResult } from '@evully/contracts';
+import {
+  parseLocalDate,
+  resolveSyncChange,
+  SYNC_HISTORY_TABLES,
+  ValidationError,
+  type CoachReport,
+} from '@evully/domain';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -38,10 +45,12 @@ export const fixedClock = (
 });
 
 /** Deterministic UUID v7-shaped ids: …-7000-8000-000000000001, …0002, … */
-export const sequentialIds = (): IdGenerator => {
+/** `device` tells two test computers apart, so their ids never collide. */
+export const sequentialIds = (device = 0): IdGenerator => {
   let n = 0;
+  const middle = String(device).padStart(4, '0');
   return {
-    next: () => `01900000-0000-7000-8000-${String(++n).padStart(12, '0')}`,
+    next: () => `01900000-${middle}-7000-8000-${String(++n).padStart(12, '0')}`,
   };
 };
 
@@ -127,10 +136,17 @@ export function memoryCoach(
   return { state, secrets, provider, reportFiles };
 }
 
+interface ServerRecord {
+  profileId: string;
+  change: SyncPulledChange;
+  deleted: boolean;
+}
+
 /**
  * The Evully API in memory: one account per e-mail, sessions as tokens.
  * `fail` makes the next call of that method throw; `calls` records method
- * names (never passwords).
+ * names (never passwords). Sync follows the API (BACKEND.md §7.3) with the
+ * same domain conflict policy, so two test computers can share it.
  */
 export function memoryAccount(available = true) {
   const tokens = new Map<string, string>();
@@ -147,6 +163,11 @@ export function memoryAccount(available = true) {
     fail: new Map<keyof AccountApi, Error>(),
     encryption: true,
     nextToken: 1,
+    records: new Map<string, ServerRecord>(),
+    version: 0,
+    receipts: new Map<string, SyncPushResult>(),
+    conflicts: [] as { table: string; id: string; kind: string }[],
+    pageSize: SYNC_BATCH_LIMIT,
   };
   const call = (name: keyof AccountApi) => {
     state.calls.push(name);
@@ -159,8 +180,16 @@ export function memoryAccount(available = true) {
   const accountOf = (token: string) => {
     const email = token.split('|')[0] ?? '';
     const account = state.accounts.get(email);
-    if (!state.sessions.has(token) || !account) throw new Error('session expired');
+    if (!state.sessions.has(token) || !account) {
+      throw new ValidationError('account.session_expired', 'Session expired');
+    }
     return { email, ...account };
+  };
+  const household = (accountId: string) => `${accountId.slice(0, -4)}h001`;
+  const ownProfile = (token: string, profileId: string) => {
+    if (state.profiles.get(profileId) !== accountOf(token).id) {
+      throw new ValidationError('account.profile_not_found', 'Profile not found');
+    }
   };
   const api: AccountApi = {
     signUp: async () => call('signUp'),
@@ -185,7 +214,7 @@ export function memoryAccount(available = true) {
         name: account.name,
         email: account.email,
         emailVerified: true,
-        households: [{ id: `${account.id.slice(0, -4)}h001`, name: 'Casa', role: 'owner' }],
+        households: [{ id: household(account.id), name: 'Casa', role: 'owner' }],
       };
     },
     registerDevice: async (token, deviceId) => {
@@ -202,6 +231,84 @@ export function memoryAccount(available = true) {
     signOut: async (token) => {
       call('signOut');
       state.sessions.delete(token);
+    },
+    listProfiles: async (token) => {
+      call('listProfiles');
+      const owner = accountOf(token).id;
+      return [...state.profiles]
+        .filter(([, profileOwner]) => profileOwner === owner)
+        .map(([profileId]) => {
+          const record = state.records.get(`profiles:${profileId}`);
+          const name =
+            record && !record.deleted && record.change.table === 'profiles'
+              ? record.change.data.name
+              : null;
+          return {
+            profileId,
+            householdId: household(owner),
+            connectedAt: '2026-10-07T10:00:05.000Z',
+            name,
+          };
+        });
+    },
+    push: async (token, input, key) => {
+      call('push');
+      ownProfile(token, input.profileId);
+      const receipt = state.receipts.get(`${input.deviceId}:${key}`);
+      if (receipt) return receipt;
+      const result: SyncPushResult = { results: [], conflicts: 0 };
+      for (const change of input.changes) {
+        const { table } = change;
+        const id = change.data.id;
+        const current = state.records.get(`${table}:${id}`);
+        const deleted = 'deletedAt' in change.data && change.data.deletedAt !== null;
+        const decision = resolveSyncChange(
+          current
+            ? { serverVersion: current.change.serverVersion, deleted: current.deleted }
+            : null,
+          { baseVersion: change.baseVersion, deleted },
+          SYNC_HISTORY_TABLES.includes(table),
+        );
+        if (decision.conflict) {
+          result.conflicts += 1;
+          state.conflicts.push({ table, id, kind: decision.conflict });
+        }
+        if (!decision.apply && current) {
+          const { serverVersion } = current.change;
+          result.results.push({
+            table,
+            id,
+            serverVersion,
+            status: 'rejected',
+            current: current.change,
+          });
+          continue;
+        }
+        const serverVersion = ++state.version;
+        const stored = structuredClone({ table, serverVersion, data: change.data });
+        state.records.set(`${table}:${id}`, {
+          profileId: input.profileId,
+          change: stored as SyncPulledChange,
+          deleted,
+        });
+        result.results.push({ table, id, serverVersion, status: 'applied', current: null });
+      }
+      state.receipts.set(`${input.deviceId}:${key}`, result);
+      return structuredClone(result);
+    },
+    pull: async (token, profileId, cursor) => {
+      call('pull');
+      ownProfile(token, profileId);
+      const after = [...state.records.values()]
+        .filter((r) => r.profileId === profileId && r.change.serverVersion > cursor)
+        .map((r) => r.change)
+        .sort((a, b) => a.serverVersion - b.serverVersion);
+      const changes = structuredClone(after.slice(0, state.pageSize));
+      return {
+        changes,
+        nextCursor: changes.at(-1)?.serverVersion ?? cursor,
+        hasMore: after.length > state.pageSize,
+      };
     },
   };
   const store: SessionTokenStore = {
@@ -248,13 +355,13 @@ export async function createTestApp(
     reportFiles?: CoachReportFiles;
   } = memoryCoach(),
   account: Pick<ReturnType<typeof memoryAccount>, 'available' | 'api' | 'tokens'> = memoryAccount(),
+  ids: IdGenerator = sequentialIds(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));
   const db = openDatabase(join(dir, 'evully.db'));
   await migrateToLatest(db);
-  const ids = sequentialIds();
   const notices: ReminderNotice[] = [];
-  const { handlers, lifecycle, reminders } = buildApp({
+  const { handlers, lifecycle, reminders, sync } = buildApp({
     db,
     clock,
     ids,
@@ -276,6 +383,9 @@ export async function createTestApp(
     reportFiles: coach.reportFiles ?? memoryCoach().reportFiles,
     updater: noUpdates,
     account,
+    logError: (_message, error) => {
+      throw error;
+    },
     reminders: {
       notifier: { show: (notice) => notices.push(notice) },
       opens: new ReminderOpenBox(),
@@ -283,10 +393,11 @@ export async function createTestApp(
     },
   });
   const dispose = async () => {
+    await sync.whenIdle();
     await db.destroy();
     rmSync(dir, { recursive: true, force: true });
   };
-  return { db, dir, handlers, lifecycle, reminders, notices, ids, dispose };
+  return { db, dir, handlers, lifecycle, reminders, sync, notices, ids, dispose };
 }
 
 /** Narrows an optional test value, failing the test with a clear message when it is missing. */

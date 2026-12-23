@@ -3,6 +3,7 @@ import { Avatar, Icon } from '@evully/ui';
 import { Lock, Plus } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router';
 import { Logo } from '../shell/logo';
+import { DownloadProfileButton } from './download-profile-button';
 import { ImportProfileButton } from './import-profile-button';
 import { profileMessages as m } from './messages.pt-BR';
 
@@ -54,7 +55,10 @@ export function ProfileSelectScreen() {
         </button>
       </div>
 
-      <ImportProfileButton variant="ghost" onImported={() => undefined} />
+      <div className="flex flex-wrap justify-center gap-2">
+        <ImportProfileButton variant="ghost" onImported={() => undefined} />
+        <DownloadProfileButton onDownloaded={open} />
+      </div>
 
       <p className="flex items-center gap-2 text-caption text-text-muted">
         <Icon icon={Lock} />

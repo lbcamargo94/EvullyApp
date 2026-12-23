@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Inject, Param, Put, UseGuards } from '@nestjs/common';
 import {
+  type AccountProfile,
   connectProfileInputSchema,
   registerDeviceInputSchema,
   type Device,
@@ -46,7 +47,7 @@ export class ProfilesController {
   }
 
   @Get('profiles')
-  profiles(@CurrentActor() actor: Actor): Promise<ProfileConnection[]> {
+  profiles(@CurrentActor() actor: Actor): Promise<AccountProfile[]> {
     return this.listProfiles.execute(actor);
   }
 }

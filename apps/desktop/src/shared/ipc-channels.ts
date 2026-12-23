@@ -1,7 +1,10 @@
 import {
   accountConnectInputSchema,
+  accountDownloadInputSchema,
   accountEmailInputSchema,
+  accountRemoteProfileSchema,
   accountResetPasswordInputSchema,
+  accountSignInInputSchema,
   accountSignUpInputSchema,
   accountStatusSchema,
   accountVerifyInputSchema,
@@ -478,6 +481,8 @@ export const ipcChannels = {
   'tags:rename': { input: renameTagInputSchema, output: tagSchema },
   'tags:remove': { input: tagIdInputSchema, output: z.null() },
   // Account and profile connection (README §29.3); the token never crosses IPC.
+  /** Accounts exist in this build (development with `EVULLY_API_URL`). */
+  'account:available': { input: z.undefined(), output: z.boolean() },
   'account:status': { input: profileScopedInputSchema, output: accountStatusSchema },
   'account:sign-up': { input: accountSignUpInputSchema, output: z.null() },
   'account:send-code': { input: accountEmailInputSchema, output: z.null() },
@@ -486,6 +491,13 @@ export const ipcChannels = {
   'account:reset-password': { input: accountResetPasswordInputSchema, output: z.null() },
   'account:connect': { input: accountConnectInputSchema, output: accountStatusSchema },
   'account:disconnect': { input: profileScopedInputSchema, output: accountStatusSchema },
+  /** Syncs now; failures are in the status it returns (BACKEND.md §7.3). */
+  'account:sync': { input: profileScopedInputSchema, output: accountStatusSchema },
+  'account:list-remote': {
+    input: accountSignInInputSchema,
+    output: z.array(accountRemoteProfileSchema),
+  },
+  'account:download': { input: accountDownloadInputSchema, output: profileScopedInputSchema },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;

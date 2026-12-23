@@ -6,6 +6,49 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.4
+
+Sincronização de corpo e acompanhamento entre computadores da mesma conta.
+Como as alphas anteriores, só aparece em desenvolvimento com
+`EVULLY_API_URL`.
+
+- vão para a conta o **perfil**, os **projetos**, os questionários, as
+  configurações de acompanhamento, as medidas escolhidas, as **etiquetas**,
+  as **pesagens** e as **medidas**; a foto do perfil continua só no
+  computador;
+- ao conectar, o perfil inteiro é enviado; depois o Evully sincroniza ao
+  abrir, a cada 5 minutos e no botão **Sincronizar agora**;
+- a seção **Conta Evully** mostra a última sincronização, quantas
+  alterações aguardam envio e o erro, se houver (sem internet, sessão
+  expirada);
+- **Baixar perfil da conta**, na escolha de perfil e na primeira tela:
+  traz para este computador um perfil que você já usa em outro, com o
+  mesmo id e todos os registros sincronizados;
+- conflitos: vale a última alteração recebida, e uma exclusão vence uma
+  edição; o servidor registra cada conflito (o aviso na tela chega na
+  alpha.5);
+- desconectar e conectar de novo envia tudo outra vez, sem gerar
+  conflitos;
+- API: `POST /v1/sync/push` (com `Idempotency-Key`) e
+  `GET /v1/sync/pull`, com tabelas que espelham as do desktop; `GET
+  /v1/profiles` passa a trazer o nome do perfil.
+
+### 2.0.0-alpha.3
+
+Entrar na conta pelo desktop e conectar um perfil. Só aparece em
+desenvolvimento com `EVULLY_API_URL`; o app instalado não muda.
+
+- seção **Conta Evully** em Configurações › Perfil: entrar, criar conta,
+  confirmar o e-mail, redefinir a senha, conectar e desconectar o perfil;
+- a sessão fica criptografada pelo Windows (`safeStorage`), fora do banco,
+  e nunca chega à tela; excluir o perfil definitivamente encerra a sessão;
+- API: dispositivos (`PUT /v1/devices/{id}`) e conexão de perfis
+  (`PUT /v1/profiles/{id}/connection`, `GET /v1/profiles`); o desktop usa
+  o token de sessão assinado como `Bearer`;
+- banco do desktop: `server_version` e `sync_state` nas tabelas que vão
+  sincronizar e a tabela `sync_connections` (migration `0032`); as
+  exportações não levam essas colunas.
+
 ### 2.0.0-alpha.2
 
 Contas na API. Nada muda no app do computador.

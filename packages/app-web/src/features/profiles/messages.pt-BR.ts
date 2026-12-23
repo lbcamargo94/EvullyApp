@@ -20,6 +20,22 @@ export const profileMessages = {
   genericError: 'Não foi possível salvar. Tente novamente.',
 } as const;
 
+/** "Baixar perfil da conta" (BACKEND.md §7.2). */
+export const downloadMessages = {
+  open: 'Baixar perfil da conta',
+  title: 'Baixar perfil da conta',
+  description:
+    'Entre na sua conta Evully para trazer a este computador um perfil que você já usa em outro.',
+  search: 'Procurar perfis',
+  searching: 'Procurando…',
+  choose:
+    'Escolha o perfil que vai ficar neste computador. Ele chega com os dados já sincronizados.',
+  none: 'Todos os perfis da conta já estão neste computador.',
+  download: 'Baixar',
+  downloading: 'Baixando…',
+  close: 'Fechar',
+} as const;
+
 type Field = 'name' | 'birthDate' | 'heightCm';
 
 /** Domain error codes (packages/domain) → field and pt-BR message. */

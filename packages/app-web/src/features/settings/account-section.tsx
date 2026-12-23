@@ -7,6 +7,7 @@ import {
   useResetAccountPassword,
   useSendAccountCode,
   useSignUpAccount,
+  useSyncAccount,
   useVerifyAccountEmail,
 } from '@evully/app-core';
 import {
@@ -22,6 +23,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { accountMessages as m } from './messages.pt-BR';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' });
+const momentFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 type Mode = 'sign-in' | 'sign-up' | 'verify' | 'forgot' | 'reset';
 
@@ -33,6 +35,10 @@ interface Flow {
 
 function messageOf(error: unknown): string {
   return m.errors[errorCode(error) ?? ''] ?? m.genericError;
+}
+
+function messageOfCode(code: string): string {
+  return m.errors[code] ?? m.genericError;
 }
 
 interface Contract {
@@ -78,13 +84,27 @@ function Connected({
   connection: NonNullable<AccountStatus['connection']>;
 }) {
   const disconnect = useDisconnectAccount(profileId);
+  const sync = useSyncAccount(profileId);
   const [confirming, setConfirming] = useState(false);
+  const { lastSyncedAt, pendingChanges, syncError } = connection;
   return (
     <div className="flex flex-col gap-3">
       <Alert tone="success" title={m.connectedTo(connection.accountName, connection.accountEmail)}>
-        {m.connectedSince(dateFormat.format(new Date(connection.connectedAt)))} {m.notSynced}
+        {m.connectedSince(dateFormat.format(new Date(connection.connectedAt)))}
       </Alert>
-      <div>
+      <p className="text-caption text-text-muted" aria-live="polite">
+        {lastSyncedAt ? m.lastSynced(momentFormat.format(new Date(lastSyncedAt))) : m.neverSynced}
+        {pendingChanges > 0 && ` ${m.pending(pendingChanges)}`}
+      </p>
+      {(syncError || sync.isError) && (
+        <Alert tone="caution" title={m.syncFailed}>
+          {sync.isError ? messageOf(sync.error) : messageOfCode(syncError ?? '')} {m.syncRetry}
+        </Alert>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={() => sync.mutate()} disabled={sync.isPending}>
+          {sync.isPending ? m.syncing : m.syncNow}
+        </Button>
         <Button type="button" variant="secondary" onClick={() => setConfirming(true)}>
           {m.disconnect}
         </Button>

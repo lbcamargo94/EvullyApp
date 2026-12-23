@@ -35,12 +35,18 @@ async function setup(available = true) {
   return { ...app, account, lucas, ana };
 }
 
-function connect(
-  handlers: Awaited<ReturnType<typeof setup>>['handlers'],
+type TestApp = Awaited<ReturnType<typeof setup>>;
+
+/** Connects and waits for the first sync it starts in the background. */
+async function connect(
+  handlers: TestApp['handlers'],
   profileId: string,
   email = 'ana@example.com',
+  sync?: TestApp['sync'],
 ) {
-  return handlers['account:connect']({ profileId, email, password: PASSWORD });
+  const status = await handlers['account:connect']({ profileId, email, password: PASSWORD });
+  await sync?.whenIdle();
+  return status;
 }
 
 describe('account section availability (README §29.3)', () => {
@@ -76,12 +82,20 @@ describe('connecting a profile (BACKEND.md §7.2)', () => {
           accountEmail: 'ana@example.com',
           connectedAt: '2026-10-07T10:00:05.000Z',
           needsSignIn: false,
+          lastSyncedAt: null,
+          pendingChanges: expect.any(Number) as number,
+          syncError: null,
         },
       });
       const token = account.saved.get(lucas.id) ?? '';
       expect(account.state.sessions.has(token)).toBe(true);
       expect(JSON.stringify(status)).not.toContain(token);
-      expect(account.state.calls).toEqual(['signIn', 'me', 'registerDevice', 'connectProfile']);
+      expect(account.state.calls.slice(0, 4)).toEqual([
+        'signIn',
+        'me',
+        'registerDevice',
+        'connectProfile',
+      ]);
       expect(account.state.profiles.get(lucas.id)).toBe('0190a000-0000-7000-8000-00000000a001');
 
       const row = await db
@@ -305,5 +319,38 @@ describe('HTTP account API (BACKEND.md §6)', () => {
     const error = await malformed.me('tok.sig').catch((e: unknown) => e);
     expect(error).toMatchObject({ code: 'account.server_error' });
     expect(String((error as Error).message)).not.toContain('ana@example.com');
+  });
+
+  it('sends a push with its Idempotency-Key and reads the pull page', async () => {
+    const profileId = '0190a000-0000-7000-8000-000000000001';
+    const push = fakeFetch(200, { results: [], conflicts: 0 });
+    const input = {
+      profileId,
+      deviceId: '0190a000-0000-7000-8000-000000000002',
+      changes: [],
+    };
+    await new HttpAccountApi(BASE, push.fetch).push('tok.sig', input, 'key-0001');
+    expect(push.requests[0]?.url).toBe(`${BASE}/v1/sync/push`);
+    expect(push.requests[0]?.init.headers).toMatchObject({
+      authorization: 'Bearer tok.sig',
+      'idempotency-key': 'key-0001',
+    });
+
+    const pull = fakeFetch(200, { changes: [], nextCursor: 7, hasMore: false });
+    const page = await new HttpAccountApi(BASE, pull.fetch).pull('tok.sig', profileId, 7);
+    expect(page).toEqual({ changes: [], nextCursor: 7, hasMore: false });
+    expect(pull.requests[0]?.url).toBe(`${BASE}/v1/sync/pull?profileId=${profileId}&cursor=7`);
+  });
+
+  it.each([
+    [422, 'sync.invalid_reference', 'account.sync_refused'],
+    [409, 'sync.record_taken', 'account.sync_refused'],
+    [404, 'profile.not_found', 'account.profile_not_found'],
+    [404, 'device.not_found', 'account.device_not_found'],
+  ])('maps a sync refusal %i %s to %s', async (status, apiCode, code) => {
+    const api = new HttpAccountApi(BASE, fakeFetch(status, { code: apiCode }).fetch);
+    await expect(
+      api.pull('tok.sig', '0190a000-0000-7000-8000-000000000001', 0),
+    ).rejects.toMatchObject({ code });
   });
 });

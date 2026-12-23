@@ -23,6 +23,7 @@ import { electronImportFiles } from './electron-import-files';
 import { clearHealthViewerCopies, electronHealthFiles } from './electron-health-files';
 import { electronTransferFiles } from './electron-transfer-files';
 import { registerIpcHandlers } from './ipc-router';
+import { startSyncScheduler } from './sync-scheduler';
 import { buildRecovery } from './recovery-root';
 import { ReminderOpenBox } from '../modules/reminders/adapters/reminder-open-box';
 import {
@@ -199,6 +200,7 @@ async function start(): Promise<void> {
     reportFiles: electronReportFiles,
     updater,
     account: electronAccount(secretsDirectory(), accountApiUrl()),
+    logError: (message, error) => log.error(message, error),
     reminders: {
       notifier: electronNotifier(opens, () => showWindow(mainWindow ?? createWindow())),
       opens,
@@ -229,6 +231,7 @@ async function start(): Promise<void> {
     event.preventDefault();
     window.hide();
   });
+  startSyncScheduler(() => evully.sync.runAll());
   startReminderScheduler({
     evaluate: () => evully.reminders.evaluate(),
     backupWhileHidden: () => evully.lifecycle.onClose(),

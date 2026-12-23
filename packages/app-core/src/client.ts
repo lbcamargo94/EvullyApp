@@ -1,5 +1,8 @@
 import type {
   AccountConnectInput,
+  AccountDownloadInput,
+  AccountRemoteProfile,
+  AccountSignInInput,
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountStatus,
@@ -425,6 +428,7 @@ export interface EvullyClient {
    * password goes to the platform once; the session token never comes back.
    */
   account?: {
+    available(): Promise<boolean>;
     status(profileId: string): Promise<AccountStatus>;
     signUp(input: AccountSignUpInput): Promise<null>;
     sendCode(email: string): Promise<null>;
@@ -433,6 +437,11 @@ export interface EvullyClient {
     resetPassword(input: AccountResetPasswordInput): Promise<null>;
     connect(input: AccountConnectInput): Promise<AccountStatus>;
     disconnect(profileId: string): Promise<AccountStatus>;
+    /** Syncs now (BACKEND.md §7.3); a failure is in the status. */
+    sync(profileId: string): Promise<AccountStatus>;
+    /** Signs in and lists the account's profiles not on this computer. */
+    listRemote(input: AccountSignInInput): Promise<AccountRemoteProfile[]>;
+    download(input: AccountDownloadInput): Promise<{ profileId: string }>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {

@@ -1,4 +1,5 @@
 import {
+  accountProfileSchema,
   deviceSchema,
   meSchema,
   problemDetailsSchema,
@@ -187,7 +188,7 @@ describe('profile connection (BACKEND.md §7.2)', () => {
       headers: bearer(bia.token),
     });
     expect(list.statusCode).toBe(200);
-    const ids = profileConnectionSchema
+    const ids = accountProfileSchema
       .array()
       .parse(list.json())
       .map((p) => p.profileId);

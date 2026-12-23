@@ -1,11 +1,18 @@
 import {
+  accountProfileSchema,
   meSchema,
   profileConnectionSchema,
+  syncPullResultSchema,
+  syncPushResultSchema,
+  type AccountProfile,
   type AccountResetPasswordInput,
   type AccountSignUpInput,
   type AccountVerifyInput,
   type Me,
   type RegisterDeviceInput,
+  type SyncPullResult,
+  type SyncPushInput,
+  type SyncPushResult,
 } from '@evully/contracts';
 import { ConflictError, ValidationError, type DomainError } from '@evully/domain';
 import { z } from 'zod';
@@ -30,11 +37,16 @@ const CODE_ERRORS: Record<string, string> = {
   PASSWORD_TOO_SHORT: 'account.invalid_password',
   PASSWORD_TOO_LONG: 'account.invalid_password',
   INVALID_EMAIL: 'account.invalid_email',
+  'profile.not_found': 'account.profile_not_found',
+  'device.not_found': 'account.device_not_found',
+  'sync.invalid_reference': 'account.sync_refused',
+  'sync.wrong_profile': 'account.sync_refused',
 };
 
 const CONFLICTS: Record<string, string> = {
   'profile.taken': 'account.profile_taken',
   'device.taken': 'account.device_taken',
+  'sync.record_taken': 'account.sync_refused',
 };
 
 /** Maps an API failure to a stable `account.*` code; messages never carry user data. */
@@ -76,8 +88,9 @@ export class HttpAccountApi implements AccountApi {
     call: Call,
     body?: object,
     token?: string,
+    extraHeaders: Record<string, string> = {},
   ): Promise<Response> {
-    const headers: Record<string, string> = { accept: 'application/json' };
+    const headers: Record<string, string> = { accept: 'application/json', ...extraHeaders };
     if (body) headers['content-type'] = 'application/json';
     if (token) headers['authorization'] = `Bearer ${token}`;
     let response: Response;
@@ -152,5 +165,29 @@ export class HttpAccountApi implements AccountApi {
 
   async signOut(token: string): Promise<void> {
     await this.request('POST', '/v1/auth/sign-out', 'session', {}, token);
+  }
+
+  async listProfiles(token: string): Promise<AccountProfile[]> {
+    const response = await this.request('GET', '/v1/profiles', 'session', undefined, token);
+    return bodyOf(response, accountProfileSchema.array());
+  }
+
+  async push(token: string, input: SyncPushInput, idempotencyKey: string): Promise<SyncPushResult> {
+    const response = await this.request('POST', '/v1/sync/push', 'session', input, token, {
+      'idempotency-key': idempotencyKey,
+    });
+    return bodyOf(response, syncPushResultSchema);
+  }
+
+  async pull(token: string, profileId: string, cursor: number): Promise<SyncPullResult> {
+    const query = new URLSearchParams({ profileId, cursor: String(cursor) });
+    const response = await this.request(
+      'GET',
+      `/v1/sync/pull?${query}`,
+      'session',
+      undefined,
+      token,
+    );
+    return bodyOf(response, syncPullResultSchema);
   }
 }

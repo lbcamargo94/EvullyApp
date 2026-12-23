@@ -9,9 +9,10 @@ import type {
 import { ConflictError, DESKTOP_DEVICE_NAME, ValidationError } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
 import type { ProfileRepository } from '../../profiles/ports/profile-repository';
-import type { IdGenerator } from '../../shared/ports';
+import type { Clock, IdGenerator } from '../../shared/ports';
 import type {
   AccountApi,
+  LocalSyncStore,
   SessionTokenStore,
   SyncConnection,
   SyncConnectionRepository,
@@ -24,10 +25,12 @@ export interface AccountDeps {
   tokens: SessionTokenStore;
   connections: SyncConnectionRepository;
   profiles: ProfileRepository;
+  store: LocalSyncStore;
   ids: IdGenerator;
+  clock: Clock;
 }
 
-function availableGuard(deps: AccountDeps): void {
+export function availableGuard(deps: AccountDeps): void {
   if (!deps.available) {
     throw new ValidationError('account.unavailable', 'Accounts are not available in this build');
   }
@@ -43,12 +46,15 @@ async function statusOf(deps: AccountDeps, profileId: string): Promise<AccountSt
       accountEmail: connection.accountEmail,
       connectedAt: connection.connectedAt,
       needsSignIn: (await deps.tokens.read(profileId)) === null,
+      lastSyncedAt: connection.lastSyncedAt,
+      pendingChanges: await deps.store.pendingCount(profileId),
+      syncError: connection.syncError,
     },
   };
 }
 
 /** Ends a session on the server without failing the caller (offline, expired). */
-async function signOutQuietly(api: AccountApi, token: string): Promise<void> {
+export async function signOutQuietly(api: AccountApi, token: string): Promise<void> {
   try {
     await api.signOut(token);
   } catch {
@@ -177,7 +183,8 @@ export class ConnectAccount {
 
 /**
  * Disconnects the profile on this computer: ends the session, removes the
- * token and the connection. Nothing is deleted on the server or locally.
+ * token and the connection. Nothing is deleted on the server or locally;
+ * every record is sent again if the profile connects again.
  */
 export class DisconnectAccount {
   constructor(private readonly deps: AccountDeps) {}
@@ -189,6 +196,7 @@ export class DisconnectAccount {
     if (token !== null) await signOutQuietly(this.deps.api, token);
     await this.deps.tokens.remove(profileId);
     await this.deps.connections.remove(profileId);
+    await this.deps.store.resetProfile(profileId);
     return statusOf(this.deps, profileId);
   }
 }

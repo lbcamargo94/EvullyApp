@@ -35,6 +35,12 @@ export const profileConnectionSchema = z.strictObject({
 });
 export type ProfileConnection = z.infer<typeof profileConnectionSchema>;
 
+/** `GET /v1/profiles`: the account's profiles, with the name once their data synced. */
+export const accountProfileSchema = profileConnectionSchema.extend({
+  name: z.string().nullable(),
+});
+export type AccountProfile = z.infer<typeof accountProfileSchema>;
+
 // Desktop IPC. The password goes to main once and is never stored; the
 // session token never leaves main (SECURITY.md §4.3).
 
@@ -80,6 +86,29 @@ export const accountConnectInputSchema = z.strictObject({
 });
 export type AccountConnectInput = z.infer<typeof accountConnectInputSchema>;
 
+const signInPassword = z.string().min(1, 'Informe a senha').max(128);
+
+/** Signs in to list the account's profiles that are not on this computer. */
+export const accountSignInInputSchema = z.strictObject({
+  email: accountEmail,
+  password: signInPassword,
+});
+export type AccountSignInInput = z.infer<typeof accountSignInInputSchema>;
+
+export const accountRemoteProfileSchema = z.strictObject({
+  profileId: z.uuid(),
+  name: z.string(),
+});
+export type AccountRemoteProfile = z.infer<typeof accountRemoteProfileSchema>;
+
+/** Downloads one of the account's profiles to this computer (BACKEND.md §7.2). */
+export const accountDownloadInputSchema = z.strictObject({
+  profileId: z.uuid(),
+  email: accountEmail,
+  password: signInPassword,
+});
+export type AccountDownloadInput = z.infer<typeof accountDownloadInputSchema>;
+
 export const accountStatusSchema = z.strictObject({
   /** The section exists in this build (development with `EVULLY_API_URL`). */
   available: z.boolean(),
@@ -91,6 +120,12 @@ export const accountStatusSchema = z.strictObject({
       connectedAt: z.string(),
       /** Connected, but the token is gone (restored backup, other Windows user). */
       needsSignIn: z.boolean(),
+      /** Last sync that finished, ISO 8601 UTC; null before the first one. */
+      lastSyncedAt: z.string().nullable(),
+      /** Records changed here and not sent yet. */
+      pendingChanges: z.number().int().min(0),
+      /** Code of the last failed sync (`account.unreachable`…); null when it worked. */
+      syncError: z.string().nullable(),
     })
     .nullable(),
 });

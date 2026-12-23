@@ -41,6 +41,71 @@ export const SYNC_TABLES_ROUTINE = [
   'sleep_targets',
 ] as const;
 
+/**
+ * Records sent in alpha.4, parents before children (a weight needs its tags).
+ * `body_weight_tags` and `body_measurement_values` travel inside their weight
+ * and measurement session: the desktop replaces them on every edit.
+ */
+export const SYNC_RECORD_TABLES_BODY = [
+  'profiles',
+  'projects',
+  'profile_questionnaires',
+  'tracking_configs',
+  'profile_measurement_types',
+  'tags',
+  'body_weights',
+  'body_measurements',
+] as const;
+export type SyncRecordTableName = (typeof SYNC_RECORD_TABLES_BODY)[number];
+
+/** Insert-only history (BACKEND.md §7.4): a new version is a new row, never a conflict. */
+export const SYNC_HISTORY_TABLES: readonly SyncRecordTableName[] = [
+  'profile_questionnaires',
+  'tracking_configs',
+];
+
+/** The state of a record on the server, before a change arrives. */
+export interface StoredSyncVersion {
+  serverVersion: number;
+  deleted: boolean;
+}
+
+export interface IncomingSyncChange {
+  /** The version the device edited from; null when it never received the record. */
+  baseVersion: number | null;
+  deleted: boolean;
+}
+
+export interface SyncDecision {
+  /** Whether the server writes the change. */
+  apply: boolean;
+  /**
+   * `edit`: it replaced an edit made on another device; `delete`: a deletion
+   * beat an edit (either way). Recorded, never shown as an error.
+   */
+  conflict: 'edit' | 'delete' | null;
+}
+
+/**
+ * Conflict policy of BACKEND.md §7.4: the last change received wins, except
+ * that a deletion always wins over an edit. A change made from an older
+ * version is a conflict; a record sent again after reconnecting (no base
+ * version) is not.
+ */
+export function resolveSyncChange(
+  current: StoredSyncVersion | null,
+  incoming: IncomingSyncChange,
+  history: boolean,
+): SyncDecision {
+  if (!current || history) return { apply: true, conflict: null };
+  if (current.deleted) {
+    return { apply: false, conflict: incoming.deleted ? null : 'delete' };
+  }
+  const stale = incoming.baseVersion !== null && incoming.baseVersion !== current.serverVersion;
+  if (!stale) return { apply: true, conflict: null };
+  return { apply: true, conflict: incoming.deleted ? 'delete' : 'edit' };
+}
+
 export const SYNC_TABLES = [...SYNC_TABLES_BODY, ...SYNC_TABLES_ROUTINE] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
@@ -69,6 +134,9 @@ export const LOCAL_ONLY_TABLES = [
   'coach_proposals',
   'coach_consult_questions',
 ] as const;
+
+/** Minutes between automatic syncs while the app is open. */
+export const SYNC_INTERVAL_MINUTES = 5;
 
 /** Name of this installation in the account's device list; no computer or user name. */
 export const DESKTOP_DEVICE_NAME = 'Evully para Windows';

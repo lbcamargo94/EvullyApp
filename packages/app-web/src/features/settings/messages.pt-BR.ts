@@ -383,7 +383,7 @@ export const remindersMessages = {
 export const accountMessages = {
   title: 'Conta Evully',
   description:
-    'Conecte este perfil à sua conta para sincronizar com outros aparelhos quando a sincronização chegar. Por enquanto, nenhum dado do perfil é enviado.',
+    'Conecte este perfil à sua conta para ter os mesmos dados em outros computadores. Por enquanto vão o perfil, os projetos, as pesagens, as medidas e as configurações de acompanhamento; nutrição, treino, cardio, hábitos e sono chegam na próxima versão.',
   name: 'Nome',
   email: 'E-mail',
   password: 'Senha',
@@ -405,14 +405,21 @@ export const accountMessages = {
   passwordChanged: 'Senha alterada. Entre com a nova senha.',
   connectedTo: (name: string, email: string) => `Conectado à conta de ${name} (${email}).`,
   connectedSince: (date: string) => `Desde ${date}.`,
-  notSynced: 'A sincronização dos dados chega nas próximas versões.',
+  lastSynced: (when: string) => `Última sincronização: ${when}.`,
+  neverSynced: 'Ainda não sincronizado.',
+  pending: (count: number) =>
+    count === 1 ? '1 alteração aguardando envio.' : `${count} alterações aguardando envio.`,
+  syncFailed: 'A última sincronização não terminou',
+  syncRetry: 'O Evully tenta de novo a cada 5 minutos enquanto estiver aberto.',
+  syncNow: 'Sincronizar agora',
+  syncing: 'Sincronizando…',
   needsSignIn: 'Entre de novo para manter este perfil conectado.',
   needsSignInHint:
     'A sessão deste computador não foi encontrada, por exemplo depois de restaurar um backup.',
   disconnect: 'Desconectar',
   disconnectTitle: 'Desconectar este perfil?',
   disconnectBody:
-    'O perfil continua neste computador com todos os registros. A sessão da conta é encerrada aqui e nada é apagado na conta.',
+    'O perfil continua neste computador com todos os registros e para de sincronizar. A sessão da conta é encerrada aqui e nada é apagado na conta.',
   cancel: 'Cancelar',
   errors: {
     'account.invalid_credentials': 'E-mail ou senha incorretos.',
@@ -427,6 +434,12 @@ export const accountMessages = {
     'account.session_expired': 'A sessão expirou. Entre de novo.',
     'account.profile_taken': 'Este perfil já está conectado a outra conta.',
     'account.other_account': 'Este perfil está conectado a outra conta. Entre com ela.',
+    'account.sync_failed': 'Algo deu errado ao sincronizar. Tente de novo.',
+    'account.sync_refused': 'O servidor recusou parte dos dados. Tente de novo mais tarde.',
+    'account.profile_not_found': 'Este perfil não foi encontrado na conta.',
+    'account.profile_exists': 'Este perfil já está neste computador.',
+    'account.device_not_found': 'Este computador saiu da conta. Entre de novo.',
+    'account.server_error': 'O servidor não respondeu como esperado. Tente de novo mais tarde.',
     'account.encryption_unavailable':
       'O Windows não conseguiu proteger a sessão neste computador, então ela não foi salva.',
   } as Record<string, string>,

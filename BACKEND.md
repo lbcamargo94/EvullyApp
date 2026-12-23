@@ -123,7 +123,7 @@ atualizar.
 | Confirmação e redefinição | Por **código de 6 dígitos** enviado por e-mail (plugin email OTP), não por link: o desktop e os apps não dependem de uma página web até a V2.3 |
 | Regra da Apple | Se o app iOS oferecer login social (Google), deve oferecer também Sign in with Apple |
 | Web | Sessão em cookie `httpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF |
-| Mobile e desktop | Token de acesso curto + *refresh token* rotativo, guardados em armazenamento seguro |
+| Mobile e desktop | Desktop (V2.0): token de sessão do Better Auth assinado, enviado como `Bearer` (plugin `bearer`, só aceita o token assinado) e guardado criptografado com `safeStorage`, fora do banco e do renderer. Token de acesso curto + *refresh token* rotativo ficam para os apps móveis (V2.2) |
 | 2FA | Opcional (TOTP) na Fase 2; recomendado para profissionais na Fase 3 |
 | Senha | De 10 a 128 caracteres, sem regras de composição (NIST SP 800-63B); hash scrypt do Better Auth; limite de tentativas; redefinição por código, que encerra as outras sessões |
 | Sessões | Lista de dispositivos conectados, com opção de encerrar cada um |
@@ -142,8 +142,14 @@ dados localmente em SQLite.
 - Tabelas de histórico somente com inserção (`tracking_configs`,
   `profile_questionnaires`, `nutrition_targets`, `cardio_targets`).
 
-Na Fase 2, uma migration do desktop adiciona `server_version` e
-`sync_state` às tabelas sincronizáveis.
+Na Fase 2, a migration `0032` do desktop adiciona `server_version` e
+`sync_state` às tabelas sincronizáveis (`SYNC_TABLES` em
+`packages/domain`; o que fica só no computador está em
+`LOCAL_ONLY_TABLES`). A `0033` cria gatilhos que marcam como `pending`
+toda linha sincronizada que o app altera; a escrita da própria
+sincronização muda `sync_state` ou `server_version` e não é marcada. Um
+gatilho na tabela filha (etiquetas da pesagem, valores da medida) marca a
+linha pai.
 
 ### 7.2 Conexão de perfis
 
@@ -153,6 +159,16 @@ Na Fase 2, uma migration do desktop adiciona `server_version` e
   dona ou dono; perfis não conectados continuam apenas locais.
 - Na primeira conexão, o dispositivo envia o perfil completo (como na
   transferência de perfil, README §14.4) e depois só as alterações.
+- Endpoints: `PUT /v1/devices/{id}` registra a instalação;
+  `PUT /v1/profiles/{id}/connection` liga o perfil a uma família da conta,
+  mantendo o id gerado no aparelho; `GET /v1/profiles` lista os perfis da
+  conta, com o nome depois que os dados chegam.
+- **Outro aparelho**: "Baixar perfil da conta" entra na conta, lista os
+  perfis que ainda não estão nele e baixa um, com o mesmo id, todos os
+  registros e a conexão, numa só transação.
+- Desconectar apaga a sessão e a conexão neste aparelho e volta os
+  registros do perfil para `pending`: uma nova conexão envia tudo de novo
+  (sem `baseVersion`, o que não conta como conflito).
 
 ### 7.3 Protocolo
 
@@ -170,8 +186,34 @@ Cliente                                   Servidor
 ```
 
 - `server_version` é uma sequência global e crescente atribuída pelo
-  servidor. O cursor do cliente é a última versão recebida.
-- Envio e recebimento em lotes (ex.: 500 alterações), retomáveis.
+  servidor (`sync_version_seq`). O cursor do cliente é a última versão
+  recebida, por perfil.
+- O envio leva `profileId` e `deviceId`; cada alteração é
+  `{ table, baseVersion, data }`, e `data` é a cópia em camelCase da linha
+  do desktop, validada por um schema zod por tabela
+  (`packages/contracts/src/sync-protocol.ts`), sem `server_version`,
+  `sync_state` e a foto do perfil. A pesagem leva `tagIds` e a sessão de
+  medidas leva `values`, porque o desktop substitui essas linhas filhas a
+  cada edição.
+- Envio e recebimento em lotes de até 500 alterações; o desktop também
+  limita o corpo a ~800 KB (a API aceita 1 MB). O lote é uma transação: se
+  uma alteração falha (referência a registro de outro perfil, por
+  exemplo), nada do lote é gravado.
+- Os envios de um perfil rodam um de cada vez (trava na linha do perfil),
+  então as versões de um perfil são gravadas em ordem e o recebimento
+  nunca pula uma.
+- O mesmo `Idempotency-Key` do mesmo dispositivo devolve a primeira
+  resposta (`sync_receipts`).
+- O desktop recebe todas as páginas e grava tudo numa transação, com as
+  chaves estrangeiras conferidas só no fim. Uma linha com alteração local
+  ainda não enviada não é sobrescrita: ela sobe no próximo envio.
+- O desktop sincroniza ao conectar, ao abrir (10 s depois), a cada 5
+  minutos e no botão "Sincronizar agora"; falhas ficam na conexão como
+  código (`account.unreachable`, `account.session_expired`…), e uma sessão
+  expirada apaga o token para a tela pedir o login.
+- No servidor, cada tabela sincronizada tem espelho com os tipos nativos
+  (§8); os dados do perfil ficam em `profile_details`, ao lado de
+  `profiles` (que é da conta).
 - Exclusões trafegam como `deleted_at` (tombstones), nunca como remoção
   física.
 
@@ -185,13 +227,27 @@ Cliente                                   Servidor
 | Exclusão vs. edição | A exclusão vence; a edição descartada fica registrada |
 | Configurações do perfil | Última alteração recebida vence |
 
+A política é a função pura `resolveSyncChange` do domínio, usada pela API
+e pelo servidor falso dos testes do desktop. Uma edição de versão antiga
+ou uma exclusão que derruba uma edição ficam em `sync_conflicts`, com a
+versão descartada. Uma edição que chega para um registro já excluído é
+recusada, e o dispositivo recebe o estado do servidor.
+
+Medida escolhida (`profile_measurement_types`) incluída nos dois
+aparelhos para o mesmo tipo: cada aparelho fica com o id mais antigo
+(UUID v7), e os dois convergem.
+
 Conflitos registrados aparecem ao usuário apenas quando afetam dados
-visíveis (ex.: "Esta pesagem foi editada em outro dispositivo").
+visíveis (ex.: "Esta pesagem foi editada em outro dispositivo"); esse
+aviso chega na alpha.5.
 
 ### 7.5 Testes
 
 Simulações com vários dispositivos (offline, edições cruzadas,
-reconexão, lotes interrompidos) fazem parte da suíte de integração.
+reconexão, lotes interrompidos) fazem parte da suíte de integração:
+`apps/api/tests/sync.test.ts` com dois aparelhos numa conta e o
+isolamento entre contas, e `apps/desktop/tests/sync.test.ts` com dois
+computadores num servidor em memória que segue a mesma política.
 
 ## 8. Dados
 

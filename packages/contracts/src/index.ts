@@ -23,3 +23,4 @@ export * from './reminders';
 export * from './health';
 export * from './coach';
 export * from './sync';
+export * from './sync-protocol';
