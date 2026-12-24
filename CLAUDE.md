@@ -2,7 +2,7 @@
 
 Local-first fitness app (Electron + React + TS + SQLite), multi-profile,
 growing to web (NestJS API + React SPA/PWA + Next.js site) and native
-mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alphas 1–3 (API, accounts, desktop sign-in) done, alpha.4 (sync of body and tracking) in progress. 1.9.0 released (Coach AI still hidden).**
+mobile (Expo). **Current phase: V2.0 (API, accounts and desktop sync), plan in README §29.3; alphas 1–4 (API, accounts, desktop sign-in, sync of body and tracking) done, alpha.5 (sync of the routine, conflict notices) in progress. 1.9.0 released (Coach AI still hidden).**
 
 ## Language
 - Talk to the user in **Portuguese (pt-BR)**. UI text in pt-BR.

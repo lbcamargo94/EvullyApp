@@ -71,10 +71,11 @@ export const SHARED_EXPORT_TABLES = [
 
 /**
  * Tables that belong to this computer and are never exported or transferred:
- * the link of a profile to an account (README §29.3).
+ * the link of a profile to an account and the sync notices (README §29.3).
  */
 export const LOCAL_EXPORT_EXCLUDED_TABLES = [
   'sync_connections',
+  'sync_notices',
 ] as const satisfies readonly (keyof DatabaseSchema)[];
 
 export type ExportTable =

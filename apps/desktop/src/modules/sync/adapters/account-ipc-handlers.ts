@@ -11,8 +11,10 @@ import {
   type AccountDeps,
 } from '../application/manage-account';
 import {
+  DismissSyncNotice,
   DownloadProfile,
   ListAccountProfiles,
+  ListSyncNotices,
   type SyncProfile,
 } from '../application/sync-profile';
 
@@ -28,7 +30,9 @@ type AccountChannels =
   | 'account:disconnect'
   | 'account:sync'
   | 'account:list-remote'
-  | 'account:download';
+  | 'account:download'
+  | 'account:notices'
+  | 'account:dismiss-notice';
 
 /**
  * `sync` is the one instance main also runs on a timer, so a manual sync
@@ -61,5 +65,10 @@ export function accountIpcHandlers(
     },
     'account:list-remote': (input) => new ListAccountProfiles(deps).execute(input),
     'account:download': (input) => new DownloadProfile(deps).execute(input),
+    'account:notices': (input) => new ListSyncNotices(deps).execute(input),
+    'account:dismiss-notice': async (input) => {
+      await new DismissSyncNotice(deps).execute(input);
+      return null;
+    },
   };
 }

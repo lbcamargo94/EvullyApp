@@ -6,6 +6,28 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.5
+
+Sincronização da rotina e avisos de conflito. Como as alphas anteriores, só
+aparece em desenvolvimento com `EVULLY_API_URL`.
+
+- vão para a conta também a **nutrição** (refeições registradas, refeições
+  salvas, metas, água), o **treino** (exercícios criados por você, planos,
+  treinos e séries, ajustes de carga), o **cardio**, os **hábitos** e o
+  **sono**, com suas metas; exames e Coach continuam só no computador;
+- alimentos vão junto com as refeições que os usam: o outro computador
+  cria o alimento que falta, e o catálogo de cada computador não muda;
+- **Avisos de sincronização** na seção Conta: quando o mesmo registro muda
+  em dois aparelhos ao mesmo tempo, ou uma exclusão vence uma edição, cada
+  aparelho mostra o aviso com o registro e a data, e **Entendi** o
+  dispensa;
+- a mesma noite de sono registrada em dois aparelhos fica com o registro
+  mais antigo, com aviso;
+- corrigido: um projeto de perda de peso (ritmo semanal negativo) ficava
+  aguardando envio para sempre;
+- API: tabelas da rotina (migration `0004`) e os conflitos chegam no
+  recebimento como `notices`.
+
 ### 2.0.0-alpha.4
 
 Sincronização de corpo e acompanhamento entre computadores da mesma conta.

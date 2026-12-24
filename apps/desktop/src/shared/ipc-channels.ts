@@ -1,6 +1,8 @@
 import {
   accountConnectInputSchema,
+  accountDismissNoticeInputSchema,
   accountDownloadInputSchema,
+  accountSyncNoticeSchema,
   accountEmailInputSchema,
   accountRemoteProfileSchema,
   accountResetPasswordInputSchema,
@@ -498,6 +500,9 @@ export const ipcChannels = {
     output: z.array(accountRemoteProfileSchema),
   },
   'account:download': { input: accountDownloadInputSchema, output: profileScopedInputSchema },
+  /** Sync notices not dismissed yet (BACKEND.md §7.4). */
+  'account:notices': { input: profileScopedInputSchema, output: z.array(accountSyncNoticeSchema) },
+  'account:dismiss-notice': { input: accountDismissNoticeInputSchema, output: z.null() },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;

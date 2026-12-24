@@ -1,13 +1,15 @@
 import {
+  syncNoticeSchema,
   syncPulledChangeSchema,
   syncPushResultSchema,
+  type SyncNotice,
   type SyncPulledChange,
   type SyncPullResult,
   type SyncPushResult,
   type SyncRecord,
   type SyncRecordTable,
 } from '@evully/contracts';
-import { SYNC_RECORD_TABLES_BODY, ValidationError } from '@evully/domain';
+import { SYNC_RECORD_TABLES, ValidationError } from '@evully/domain';
 import { sql, type Kysely, type Transaction } from 'kysely';
 import type { Database } from '../../../database/schema';
 import type {
@@ -18,21 +20,12 @@ import type {
   SyncTransaction,
 } from '../ports/sync-store';
 
-// The mirror tables are reached by name, from the record's table (migration 0003).
+// The mirror tables are reached by name, from the record's table (migrations 0003, 0004).
 type Row = Record<string, unknown>;
 type MirrorDatabase = Record<string, Row>;
 
 /** Server table of each record; the profile's data sits beside the account's `profiles`. */
-const SERVER_TABLE: Record<SyncRecordTable, string> = {
-  profiles: 'profile_details',
-  projects: 'projects',
-  profile_questionnaires: 'profile_questionnaires',
-  tracking_configs: 'tracking_configs',
-  profile_measurement_types: 'profile_measurement_types',
-  tags: 'tags',
-  body_weights: 'body_weights',
-  body_measurements: 'body_measurements',
-};
+const serverTable = (table: SyncRecordTable) => (table === 'profiles' ? 'profile_details' : table);
 
 /** numeric columns come back from pg as text. */
 const NUMERIC_COLUMNS = new Set([
@@ -41,9 +34,17 @@ const NUMERIC_COLUMNS = new Set([
   'weekly_rate_max_kg',
   'weight_kg',
   'value_cm',
+  'load_increment_kg',
 ]);
-const SERVER_ONLY_COLUMNS = new Set(['server_version', 'device_id', 'measurement_id']);
-const CHILD_FIELDS = new Set(['tagIds', 'values']);
+const SERVER_ONLY_COLUMNS = new Set([
+  'server_version',
+  'device_id',
+  'measurement_id',
+  'meal_template_id',
+]);
+const CHILD_FIELDS = new Set(['tagIds', 'values', 'items']);
+/** jsonb columns: a copy of the food (BACKEND.md §7.3). */
+const JSON_FIELDS = new Set(['food']);
 
 const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const camel = (key: string) => key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -51,7 +52,8 @@ const camel = (key: string) => key.replace(/_([a-z])/g, (_, c: string) => c.toUp
 function toRow(data: object): Row {
   const row: Row = {};
   for (const [key, value] of Object.entries(data)) {
-    if (!CHILD_FIELDS.has(key)) row[snake(key)] = value;
+    if (CHILD_FIELDS.has(key)) continue;
+    row[snake(key)] = JSON_FIELDS.has(key) ? JSON.stringify(value) : value;
   }
   return row;
 }
@@ -76,15 +78,23 @@ function isPgError(error: unknown, codes: string[]): boolean {
   );
 }
 
-/** Builds the pulled change of each row, with a weight's tags and a session's values. */
-async function changesOf(
+/** Child rows replaced with their parent, and the record field that carries them. */
+const CHILD_TABLES: Partial<
+  Record<SyncRecordTable, { table: string; key: string; field: 'values' | 'items' }>
+> = {
+  body_measurements: { table: 'body_measurement_values', key: 'measurement_id', field: 'values' },
+  meal_templates: { table: 'meal_template_items', key: 'meal_template_id', field: 'items' },
+};
+
+/** The child rows a record carries: a weight's tag ids, a session's values, a template's items. */
+async function childrenOf(
   db: Kysely<MirrorDatabase>,
   table: SyncRecordTable,
-  rows: Row[],
-): Promise<SyncPulledChange[]> {
-  const ids = rows.map((row) => String(row['id']));
+  ids: string[],
+): Promise<Map<string, unknown[]>> {
   const children = new Map<string, unknown[]>(ids.map((id) => [id, []]));
-  if (ids.length && table === 'body_weights') {
+  if (!ids.length) return children;
+  if (table === 'body_weights') {
     const links = await db
       .selectFrom('body_weight_tags')
       .selectAll()
@@ -93,25 +103,50 @@ async function changesOf(
       .execute();
     for (const link of links) children.get(String(link['body_weight_id']))?.push(link['tag_id']);
   }
-  if (ids.length && table === 'body_measurements') {
-    const values = await db
-      .selectFrom('body_measurement_values')
+  const owned = CHILD_TABLES[table];
+  if (owned) {
+    const rows = await db
+      .selectFrom(owned.table)
       .selectAll()
-      .where('measurement_id', 'in', ids)
+      .where(owned.key, 'in', ids)
       .orderBy('id')
       .execute();
-    for (const value of values) children.get(String(value['measurement_id']))?.push(fromRow(value));
+    for (const row of rows) children.get(String(row[owned.key]))?.push(fromRow(row));
   }
+  return children;
+}
+
+/** Builds the pulled change of each row, with its children. */
+async function changesOf(
+  db: Kysely<MirrorDatabase>,
+  table: SyncRecordTable,
+  rows: Row[],
+): Promise<SyncPulledChange[]> {
+  const children = await childrenOf(
+    db,
+    table,
+    rows.map((row) => String(row['id'])),
+  );
+  const field = table === 'body_weights' ? 'tagIds' : CHILD_TABLES[table]?.field;
   return rows.map((row) => {
     const data = fromRow(row, table === 'profiles' ? ['profile_id'] : []);
-    const kids = children.get(String(row['id'])) ?? [];
-    if (table === 'body_weights') data['tagIds'] = kids;
-    if (table === 'body_measurements') data['values'] = kids;
+    if (field) data[field] = children.get(String(row['id'])) ?? [];
     return syncPulledChangeSchema.parse({
       table,
       serverVersion: Number(row['server_version']),
       data,
     });
+  });
+}
+
+function noticeOf(row: Row): SyncNotice {
+  return syncNoticeSchema.parse({
+    id: row['id'],
+    table: row['table_name'],
+    recordId: row['record_id'],
+    kind: row['kind'],
+    serverVersion: Number(row['server_version']),
+    occurredAt: (row['created_at'] as Date).toISOString(),
   });
 }
 
@@ -147,7 +182,7 @@ class KyselySyncTransaction implements SyncTransaction {
 
   async current(table: SyncRecordTable, id: string): Promise<StoredRecord | null> {
     const row = await this.mirror
-      .selectFrom(SERVER_TABLE[table])
+      .selectFrom(serverTable(table))
       .selectAll()
       .where('id', '=', id)
       .executeTakeFirst();
@@ -165,10 +200,7 @@ class KyselySyncTransaction implements SyncTransaction {
     data: SyncRecord,
     deviceId: string,
   ): Promise<number> {
-    const { rows } = await sql<{
-      version: string;
-    }>`select nextval('sync_version_seq') as version`.execute(this.trx);
-    const version = Number(rows[0]?.version);
+    const version = await this.nextVersion();
     const values: Row = {
       ...toRow(data),
       profile_id: profileId,
@@ -180,18 +212,32 @@ class KyselySyncTransaction implements SyncTransaction {
       Object.entries(values).filter(([key]) => key !== 'id' && key !== 'profile_id'),
     );
     await this.mirror
-      .insertInto(SERVER_TABLE[table])
+      .insertInto(serverTable(table))
       .values(values)
       .onConflict((oc) => oc.column('id').doUpdateSet(changes))
       .execute();
     if ('tagIds' in data) await this.replaceTags(profileId, data.id, data.tagIds);
-    if ('values' in data) await this.replaceValues(data.id, data.values);
+    const owned = CHILD_TABLES[table];
+    if (owned && owned.field in data) {
+      await this.replaceChildren(
+        owned,
+        data.id,
+        (data as unknown as Record<string, object[] | undefined>)[owned.field],
+      );
+    }
     return version;
+  }
+
+  private async nextVersion(): Promise<number> {
+    const { rows } = await sql<{
+      version: string;
+    }>`select nextval('sync_version_seq') as version`.execute(this.trx);
+    return Number(rows[0]?.version);
   }
 
   async read(table: SyncRecordTable, id: string): Promise<SyncPulledChange> {
     const rows = await this.mirror
-      .selectFrom(SERVER_TABLE[table])
+      .selectFrom(serverTable(table))
       .selectAll()
       .where('id', '=', id)
       .execute();
@@ -212,6 +258,7 @@ class KyselySyncTransaction implements SyncTransaction {
         kind: conflict.kind,
         discarded: JSON.stringify(conflict.discarded),
         created_at: conflict.now,
+        server_version: await this.nextVersion(),
       })
       .execute();
   }
@@ -242,15 +289,16 @@ class KyselySyncTransaction implements SyncTransaction {
     }
   }
 
-  private async replaceValues(measurementId: string, values: object[]): Promise<void> {
-    await this.mirror
-      .deleteFrom('body_measurement_values')
-      .where('measurement_id', '=', measurementId)
-      .execute();
-    if (values.length) {
+  private async replaceChildren(
+    owned: { table: string; key: string },
+    parentId: string,
+    children: object[] | undefined,
+  ): Promise<void> {
+    await this.mirror.deleteFrom(owned.table).where(owned.key, '=', parentId).execute();
+    if (children?.length) {
       await this.mirror
-        .insertInto('body_measurement_values')
-        .values(values.map((value) => ({ ...toRow(value), measurement_id: measurementId })))
+        .insertInto(owned.table)
+        .values(children.map((child) => ({ ...toRow(child), [owned.key]: parentId })))
         .execute();
     }
   }
@@ -279,11 +327,11 @@ export class KyselySyncStore implements SyncStore {
 
   async changesSince(profileId: string, cursor: number, limit: number): Promise<SyncPullResult> {
     const mirror = this.db as unknown as Kysely<MirrorDatabase>;
-    const found: { table: SyncRecordTable; row: Row; version: number }[] = [];
+    const found: { table: SyncRecordTable | 'notice'; row: Row; version: number }[] = [];
     let tableFull = false;
-    for (const table of SYNC_RECORD_TABLES_BODY) {
+    for (const table of [...SYNC_RECORD_TABLES, 'notice'] as const) {
       const rows = await mirror
-        .selectFrom(SERVER_TABLE[table])
+        .selectFrom(table === 'notice' ? 'sync_conflicts' : serverTable(table))
         .selectAll()
         .where('profile_id', '=', profileId)
         .where('server_version', '>', cursor)
@@ -296,13 +344,17 @@ export class KyselySyncStore implements SyncStore {
     found.sort((a, b) => a.version - b.version);
     const taken = found.slice(0, limit);
     const changes: SyncPulledChange[] = [];
-    for (const table of SYNC_RECORD_TABLES_BODY) {
+    for (const table of SYNC_RECORD_TABLES) {
       const rows = taken.filter((item) => item.table === table).map((item) => item.row);
       if (rows.length) changes.push(...(await changesOf(mirror, table, rows)));
     }
     changes.sort((a, b) => a.serverVersion - b.serverVersion);
+    const notices = taken
+      .filter((item) => item.table === 'notice')
+      .map((item) => noticeOf(item.row));
     return {
       changes,
+      notices,
       nextCursor: taken.at(-1)?.version ?? cursor,
       hasMore: found.length > limit || tableFull,
     };

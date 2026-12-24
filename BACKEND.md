@@ -140,7 +140,8 @@ dados localmente em SQLite.
 - `created_at`, `updated_at` e `deleted_at` (soft delete) em todas as
   tabelas sincronizáveis.
 - Tabelas de histórico somente com inserção (`tracking_configs`,
-  `profile_questionnaires`, `nutrition_targets`, `cardio_targets`).
+  `profile_questionnaires`, `nutrition_targets`, `cardio_targets`,
+  `sleep_targets`).
 
 Na Fase 2, a migration `0032` do desktop adiciona `server_version` e
 `sync_state` às tabelas sincronizáveis (`SYNC_TABLES` em
@@ -149,7 +150,10 @@ Na Fase 2, a migration `0032` do desktop adiciona `server_version` e
 toda linha sincronizada que o app altera; a escrita da própria
 sincronização muda `sync_state` ou `server_version` e não é marcada. Um
 gatilho na tabela filha (etiquetas da pesagem, valores da medida) marca a
-linha pai.
+linha pai. A `0034` faz o mesmo nas tabelas de nutrição, treino, cardio,
+hábitos e sono (os itens da refeição salva marcam a refeição) e cria
+`sync_notices`, os avisos de sincronização deste computador. Na API, a
+`0003` cria os espelhos de corpo e acompanhamento e a `0004` os da rotina.
 
 ### 7.2 Conexão de perfis
 
@@ -192,9 +196,21 @@ Cliente                                   Servidor
   `{ table, baseVersion, data }`, e `data` é a cópia em camelCase da linha
   do desktop, validada por um schema zod por tabela
   (`packages/contracts/src/sync-protocol.ts`), sem `server_version`,
-  `sync_state` e a foto do perfil. A pesagem leva `tagIds` e a sessão de
-  medidas leva `values`, porque o desktop substitui essas linhas filhas a
-  cada edição.
+  `sync_state` e a foto do perfil. A pesagem leva `tagIds`, a sessão de
+  medidas leva `values` e a refeição salva leva `items`, porque o desktop
+  substitui essas linhas filhas a cada edição.
+- **Alimentos** não sincronizam como catálogo: o catálogo é do computador,
+  sem dono, compartilhado pelos perfis. O registro de refeição e o item de
+  refeição salva levam uma cópia do alimento (`food`, `jsonb` no
+  servidor); o outro computador cria o alimento que falta com o mesmo id e
+  nunca altera um que já exista. Um alimento criado e nunca usado não vai
+  para a conta, e editar um alimento não se propaga.
+- Exercícios: só os criados no perfil sincronizam; os da biblioteca têm o
+  mesmo id em todo computador e não existem no servidor. Exames e Coach
+  ficam no computador (README §29.3).
+- Os espelhos do servidor só têm chave estrangeira para `profiles`; as
+  referências entre registros são ids simples, e o desktop envia os pais
+  antes dos filhos (`SYNC_RECORD_TABLES`).
 - Envio e recebimento em lotes de até 500 alterações; o desktop também
   limita o corpo a ~800 KB (a API aceita 1 MB). O lote é uma transação: se
   uma alteração falha (referência a registro de outro perfil, por
@@ -204,6 +220,8 @@ Cliente                                   Servidor
   nunca pula uma.
 - O mesmo `Idempotency-Key` do mesmo dispositivo devolve a primeira
   resposta (`sync_receipts`).
+- O recebimento traz também `notices`: os conflitos do perfil gravados
+  depois do cursor, que usam a mesma sequência de versões.
 - O desktop recebe todas as páginas e grava tudo numa transação, com as
   chaves estrangeiras conferidas só no fim. Uma linha com alteração local
   ainda não enviada não é sobrescrita: ela sobe no próximo envio.
@@ -233,13 +251,18 @@ ou uma exclusão que derruba uma edição ficam em `sync_conflicts`, com a
 versão descartada. Uma edição que chega para um registro já excluído é
 recusada, e o dispositivo recebe o estado do servidor.
 
-Medida escolhida (`profile_measurement_types`) incluída nos dois
-aparelhos para o mesmo tipo: cada aparelho fica com o id mais antigo
-(UUID v7), e os dois convergem.
+Registro que deve ser único criado nos dois aparelhos: cada aparelho fica
+com o id mais antigo (UUID v7, `keepsOldestRecord`), e os dois convergem.
+Vale para a medida escolhida (`profile_measurement_types`) e o ajuste de
+carga do exercício (`profile_exercise_settings`), em que a outra linha sai,
+e para a noite de sono (`sleep_logs`, uma por data), em que a outra é
+excluída (soft delete) e a exclusão sobe para a conta, com aviso.
 
-Conflitos registrados aparecem ao usuário apenas quando afetam dados
-visíveis (ex.: "Esta pesagem foi editada em outro dispositivo"); esse
-aviso chega na alpha.5.
+**Avisos de sincronização.** Cada conflito do servidor chega a todos os
+aparelhos do perfil e vira um aviso na seção Conta (o registro, a data e o
+que aconteceu), com "Entendi" para dispensar só naquele aparelho. A noite
+de sono duplicada gera um aviso no aparelho que resolveu. Os avisos ficam
+em `sync_notices`, fora do backup de perfil e da transferência.
 
 ### 7.5 Testes
 
@@ -247,7 +270,8 @@ Simulações com vários dispositivos (offline, edições cruzadas,
 reconexão, lotes interrompidos) fazem parte da suíte de integração:
 `apps/api/tests/sync.test.ts` com dois aparelhos numa conta e o
 isolamento entre contas, e `apps/desktop/tests/sync.test.ts` com dois
-computadores num servidor em memória que segue a mesma política.
+computadores num servidor em memória que segue a mesma política; um deles
+copia todo o histórico do perfil de demonstração e compara as tabelas.
 
 ## 8. Dados
 

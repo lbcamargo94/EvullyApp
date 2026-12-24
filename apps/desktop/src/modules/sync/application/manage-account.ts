@@ -49,6 +49,7 @@ async function statusOf(deps: AccountDeps, profileId: string): Promise<AccountSt
       lastSyncedAt: connection.lastSyncedAt,
       pendingChanges: await deps.store.pendingCount(profileId),
       syncError: connection.syncError,
+      notices: await deps.store.noticeCount(profileId),
     },
   };
 }

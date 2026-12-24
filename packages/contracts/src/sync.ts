@@ -126,7 +126,33 @@ export const accountStatusSchema = z.strictObject({
       pendingChanges: z.number().int().min(0),
       /** Code of the last failed sync (`account.unreachable`…); null when it worked. */
       syncError: z.string().nullable(),
+      /** Sync notices not dismissed yet (BACKEND.md §7.4). */
+      notices: z.number().int().min(0),
     })
     .nullable(),
 });
 export type AccountStatus = z.infer<typeof accountStatusSchema>;
+
+/**
+ * A sync notice as the account section shows it (BACKEND.md §7.4): `edit`,
+ * another device's change replaced this one or the other way round; `delete`,
+ * a deletion beat an edit; `duplicate`, two devices recorded the same thing
+ * and only the oldest record stayed.
+ */
+export const accountSyncNoticeSchema = z.strictObject({
+  id: z.uuid(),
+  /** Desktop table of the record, for the name shown ("pesagem", "noite de sono"…). */
+  table: z.string(),
+  kind: z.enum(['edit', 'delete', 'duplicate']),
+  /** Local date of the record (`YYYY-MM-DD`), when it has one. */
+  recordDate: z.iso.date().nullable(),
+  /** ISO 8601 UTC. */
+  occurredAt: z.string(),
+});
+export type AccountSyncNotice = z.infer<typeof accountSyncNoticeSchema>;
+
+export const accountDismissNoticeInputSchema = z.strictObject({
+  profileId: z.uuid(),
+  noticeId: z.uuid(),
+});
+export type AccountDismissNoticeInput = z.infer<typeof accountDismissNoticeInputSchema>;

@@ -630,6 +630,19 @@ export interface SyncConnectionsTable {
   sync_error: string | null;
 }
 
+/** What sync tells the user about a record (migration 0034, BACKEND.md §7.4). */
+export interface SyncNoticesTable {
+  id: string;
+  profile_id: string;
+  table_name: string;
+  record_id: string;
+  kind: 'edit' | 'delete' | 'duplicate';
+  /** Local date of the record (`YYYY-MM-DD`), when it has one. */
+  record_date: string | null;
+  occurred_at: string;
+  dismissed_at: string | null;
+}
+
 export interface DatabaseSchema {
   profiles: Synced<ProfilesTable>;
   settings: SettingsTable;
@@ -676,4 +689,5 @@ export interface DatabaseSchema {
   coach_proposals: CoachProposalsTable;
   coach_consult_questions: CoachConsultQuestionsTable;
   sync_connections: SyncConnectionsTable;
+  sync_notices: SyncNoticesTable;
 }

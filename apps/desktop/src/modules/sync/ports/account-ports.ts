@@ -1,10 +1,12 @@
 import type {
   AccountProfile,
+  AccountSyncNotice,
   AccountResetPasswordInput,
   AccountSignUpInput,
   AccountVerifyInput,
   Me,
   RegisterDeviceInput,
+  SyncNotice,
   SyncPulledChange,
   SyncPullResult,
   SyncPushChange,
@@ -67,10 +69,16 @@ export interface LocalSyncStore {
    */
   acknowledge(acks: SyncAck[]): Promise<void>;
   /**
-   * Writes received changes and the new cursor in one transaction. Rows with
-   * local changes not sent yet are kept; they go up on the next push.
+   * Writes received changes, notices and the new cursor in one transaction.
+   * Rows with local changes not sent yet are kept; they go up on the next
+   * push. A food a record uses is created when missing, never changed.
    */
-  applyRemote(profileId: string, changes: SyncPulledChange[], cursor: number): Promise<void>;
+  applyRemote(
+    profileId: string,
+    changes: SyncPulledChange[],
+    notices: SyncNotice[],
+    cursor: number,
+  ): Promise<void>;
   /** Creates a profile downloaded from the account, with its connection, in one transaction. */
   importProfile(
     connection: SyncConnection,
@@ -81,6 +89,10 @@ export interface LocalSyncStore {
   hasProfile(profileId: string): Promise<boolean>;
   /** After disconnecting: every row of the profile goes up again on the next connection. */
   resetProfile(profileId: string): Promise<void>;
+  /** Notices not dismissed yet, newest first (BACKEND.md §7.4). */
+  notices(profileId: string): Promise<AccountSyncNotice[]>;
+  noticeCount(profileId: string): Promise<number>;
+  dismissNotice(profileId: string, noticeId: string): Promise<void>;
 }
 
 export interface SyncConnection {

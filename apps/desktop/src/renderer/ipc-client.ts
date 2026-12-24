@@ -295,6 +295,8 @@ export const ipcEvullyClient: EvullyClient = {
     sync: (profileId) => call('account:sync', { profileId }),
     listRemote: (input) => call('account:list-remote', input),
     download: (input) => call('account:download', input),
+    notices: (profileId) => call('account:notices', { profileId }),
+    dismissNotice: (input) => call('account:dismiss-notice', input),
   },
   backup: {
     status: () => call('backup:status', undefined),

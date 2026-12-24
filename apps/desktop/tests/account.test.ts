@@ -85,6 +85,7 @@ describe('connecting a profile (BACKEND.md §7.2)', () => {
           lastSyncedAt: null,
           pendingChanges: expect.any(Number) as number,
           syncError: null,
+          notices: 0,
         },
       });
       const token = account.saved.get(lucas.id) ?? '';
@@ -234,7 +235,7 @@ describe('sync columns (migration 0032)', () => {
     try {
       const { rows } = await sql<{ name: string }>`
         SELECT name FROM sqlite_master WHERE type = 'table'
-        AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'kysely_%' AND name <> 'sync_connections'
+        AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'kysely_%' AND name NOT IN ('sync_connections', 'sync_notices')
       `.execute(db);
       const tables = rows.map((r) => r.name).sort();
       expect(tables).toEqual([...SYNC_TABLES, ...LOCAL_ONLY_TABLES].sort());
@@ -336,9 +337,9 @@ describe('HTTP account API (BACKEND.md §6)', () => {
       'idempotency-key': 'key-0001',
     });
 
-    const pull = fakeFetch(200, { changes: [], nextCursor: 7, hasMore: false });
+    const pull = fakeFetch(200, { changes: [], notices: [], nextCursor: 7, hasMore: false });
     const page = await new HttpAccountApi(BASE, pull.fetch).pull('tok.sig', profileId, 7);
-    expect(page).toEqual({ changes: [], nextCursor: 7, hasMore: false });
+    expect(page).toEqual({ changes: [], notices: [], nextCursor: 7, hasMore: false });
     expect(pull.requests[0]?.url).toBe(`${BASE}/v1/sync/pull?profileId=${profileId}&cursor=7`);
   });
 
