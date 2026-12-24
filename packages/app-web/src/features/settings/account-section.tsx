@@ -2,7 +2,9 @@ import {
   errorCode,
   useAccountStatus,
   useConnectAccount,
+  useConnectGoogle,
   useDisconnectAccount,
+  useGoogleAvailable,
   useRequestPasswordReset,
   useResetAccountPassword,
   useSendAccountCode,
@@ -147,6 +149,7 @@ function SignedOut({ profileId, status }: { profileId: string; status: AccountSt
       )}
       {notice && <Alert tone="success" title={notice} />}
       {mode === 'sign-in' && <SignInForm profileId={profileId} flow={flow} />}
+      {mode === 'sign-in' && <GoogleSignIn profileId={profileId} />}
       {mode === 'sign-up' && <SignUpForm flow={flow} />}
       {mode === 'verify' && <VerifyForm flow={flow} />}
       {mode === 'forgot' && <ForgotForm flow={flow} />}
@@ -275,6 +278,32 @@ function SignInForm({ profileId, flow }: { profileId: string; flow: Flow }) {
         </Button>
       </div>
     </Form>
+  );
+}
+
+/** Google opens in the browser; main keeps the session (BACKEND.md §6). */
+function GoogleSignIn({ profileId }: { profileId: string }) {
+  const available = useGoogleAvailable();
+  const connect = useConnectGoogle(profileId);
+  if (!available) return null;
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <div>
+        <Button
+          type="button"
+          variant="secondary"
+          busy={connect.isPending}
+          onClick={() => connect.mutate()}
+        >
+          {connect.isPending ? m.googleWaiting : m.signInGoogle}
+        </Button>
+      </div>
+      {connect.isError && (
+        <p role="alert" className="text-body text-danger">
+          {messageOf(connect.error)}
+        </p>
+      )}
+    </div>
   );
 }
 

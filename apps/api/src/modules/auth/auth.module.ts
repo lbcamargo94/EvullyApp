@@ -9,7 +9,8 @@ import { AccountsModule } from '../accounts/accounts.module';
 import { EnsureHousehold } from '../accounts/application/ensure-household';
 import { EMAIL_SENDER, type EmailSender } from '../notifications/ports/email-sender';
 import { AuthController } from './adapters/auth.controller';
-import { AUTH, createAuth } from './adapters/better-auth';
+import { AUTH, createAuth, GOOGLE_ID_TOKEN } from './adapters/better-auth';
+import type { GoogleIdTokenVerifier } from './adapters/google-id-token';
 import { SessionGuard } from './adapters/session.guard';
 
 const logger = new Logger('Auth');
@@ -27,6 +28,7 @@ const logger = new Logger('Auth');
         ids: IdGenerator,
         email: EmailSender,
         ensureHousehold: EnsureHousehold,
+        googleIdToken: GoogleIdTokenVerifier | null,
       ) =>
         createAuth({
           config,
@@ -38,8 +40,9 @@ const logger = new Logger('Auth');
           },
           log: (level, message) => logger[level](message),
           onAccountCreated: (account) => ensureHousehold.execute(account),
+          ...(googleIdToken ? { googleIdToken } : {}),
         }),
-      inject: [API_CONFIG, DATABASE, ID_GENERATOR, EMAIL_SENDER, EnsureHousehold],
+      inject: [API_CONFIG, DATABASE, ID_GENERATOR, EMAIL_SENDER, EnsureHousehold, GOOGLE_ID_TOKEN],
     },
     SessionGuard,
   ],

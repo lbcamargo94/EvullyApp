@@ -120,6 +120,7 @@ atualizar.
 |---|---|
 | Métodos | E-mail e senha e Google na V2.0; **Sign in with Apple** na V2.2, com o app de iPhone. Até o lançamento comercial, só e-mails convidados criam conta (`SIGNUP_ALLOWLIST`) |
 | Implementação | Better Auth em `/v1/auth/*` (`apps/api/src/modules/auth`), com as tabelas `users`, `sessions`, `auth_accounts`, `verifications` e `rate_limits` criadas pela nossa migration; telemetria desligada |
+| Google (V2.0 alpha.6) | Só por **ID token**: o desktop abre o Google no navegador do sistema, recebe o código num endereço `127.0.0.1` (RFC 8252, PKCE, `state` e `nonce`), troca-o pelo ID token e chama `POST /v1/auth/sign-in/social`. A API confere o token com as chaves do Google, a audiência `GOOGLE_CLIENT_ID` e o `nonce`; não guarda segredo do Google, e o redirecionamento pelo navegador fica desligado. Sem `GOOGLE_CLIENT_ID`, o Google fica desligado. Conta com o mesmo e-mail é vinculada quando os dois lados confirmaram o e-mail. No desktop, o cliente "App para computador" vem de `EVULLY_GOOGLE_CLIENT_ID` e `EVULLY_GOOGLE_CLIENT_SECRET` em desenvolvimento; no app instalado, junto com o servidor público (alpha.7) |
 | Confirmação e redefinição | Por **código de 6 dígitos** enviado por e-mail (plugin email OTP), não por link: o desktop e os apps não dependem de uma página web até a V2.3 |
 | Regra da Apple | Se o app iOS oferecer login social (Google), deve oferecer também Sign in with Apple |
 | Web | Sessão em cookie `httpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF |

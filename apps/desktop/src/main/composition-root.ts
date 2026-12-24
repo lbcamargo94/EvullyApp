@@ -99,7 +99,11 @@ import { KyselySyncConnectionRepository } from '../modules/sync/adapters/kysely-
 import { KyselyLocalSyncStore } from '../modules/sync/adapters/kysely-local-sync-store';
 import type { AccountDeps } from '../modules/sync/application/manage-account';
 import { SyncProfile, syncAllProfiles } from '../modules/sync/application/sync-profile';
-import type { AccountApi, SessionTokenStore } from '../modules/sync/ports/account-ports';
+import type {
+  AccountApi,
+  GoogleSignIn,
+  SessionTokenStore,
+} from '../modules/sync/ports/account-ports';
 import type { IpcHandlers } from '../shared/ipc-channels';
 
 interface Dependencies {
@@ -131,10 +135,16 @@ interface Dependencies {
   reportFiles: CoachReportFiles;
   updater: Updater;
   /**
-   * Account and profile connection (README §29.3): the API and the encrypted
-   * token store; `available` only in development with `EVULLY_API_URL`.
+   * Account and profile connection (README §29.3): the API, Google sign-in
+   * and the encrypted token store; `available` only in development with
+   * `EVULLY_API_URL`.
    */
-  account: { available: boolean; api: AccountApi; tokens: SessionTokenStore };
+  account: {
+    available: boolean;
+    api: AccountApi;
+    google: GoogleSignIn;
+    tokens: SessionTokenStore;
+  };
   /** Where sync failures that are not expected (no network, expired session) are logged. */
   logError: (message: string, error: unknown) => void;
   reminders: {

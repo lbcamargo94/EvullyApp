@@ -383,7 +383,7 @@ export const remindersMessages = {
 export const accountMessages = {
   title: 'Conta Evully',
   description:
-    'Conecte este perfil à sua conta para ter os mesmos dados em outros computadores. Por enquanto vão o perfil, os projetos, as pesagens, as medidas e as configurações de acompanhamento; nutrição, treino, cardio, hábitos e sono chegam na próxima versão.',
+    'Conecte este perfil à sua conta para ter os mesmos dados em outros computadores. Vão o perfil e todos os registros; exames e o Coach ficam só neste computador.',
   name: 'Nome',
   email: 'E-mail',
   password: 'Senha',
@@ -392,6 +392,8 @@ export const accountMessages = {
   code: 'Código',
   codeHint: 'Enviamos um código de 6 números para o seu e-mail. Ele vale por 10 minutos.',
   signIn: 'Entrar e conectar',
+  signInGoogle: 'Entrar com Google',
+  googleWaiting: 'Continue no navegador…',
   createAccount: 'Criar conta',
   haveAccount: 'Já tenho conta',
   forgot: 'Esqueci a senha',
@@ -483,6 +485,12 @@ export const accountMessages = {
     'account.server_error': 'O servidor não respondeu como esperado. Tente de novo mais tarde.',
     'account.encryption_unavailable':
       'O Windows não conseguiu proteger a sessão neste computador, então ela não foi salva.',
+    'account.google_unavailable': 'O login com Google não está disponível nesta versão.',
+    'account.google_cancelled': 'O login com Google foi cancelado.',
+    'account.google_timeout': 'O login com Google demorou demais. Tente de novo.',
+    'account.google_failed': 'Não foi possível entrar com o Google. Tente de novo.',
+    'account.google_link_refused':
+      'Já existe uma conta com este e-mail. Entre com o e-mail e a senha.',
   } as Record<string, string>,
   genericError: 'Não foi possível concluir agora. Tente de novo.',
 };

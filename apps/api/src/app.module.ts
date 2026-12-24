@@ -10,10 +10,14 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { SyncModule } from './modules/sync/sync.module';
 import type { EmailSender } from './modules/notifications/ports/email-sender';
+import { GOOGLE_ID_TOKEN } from './modules/auth/adapters/better-auth';
+import type { GoogleIdTokenVerifier } from './modules/auth/adapters/google-id-token';
 
 /** Replacements for external services, used by tests. */
 export interface AppOverrides {
   emailSender?: EmailSender;
+  /** Checks Google ID tokens against test keys instead of Google's. */
+  googleIdToken?: GoogleIdTokenVerifier;
 }
 
 @Module({})
@@ -22,8 +26,11 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      providers: [{ provide: API_CONFIG, useValue: config }],
-      exports: [API_CONFIG],
+      providers: [
+        { provide: API_CONFIG, useValue: config },
+        { provide: GOOGLE_ID_TOKEN, useValue: overrides.googleIdToken ?? null },
+      ],
+      exports: [API_CONFIG, GOOGLE_ID_TOKEN],
       imports: [
         CommonModule,
         DatabaseModule,

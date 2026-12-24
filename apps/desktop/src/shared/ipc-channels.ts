@@ -503,6 +503,18 @@ export const ipcChannels = {
   /** Sync notices not dismissed yet (BACKEND.md §7.4). */
   'account:notices': { input: profileScopedInputSchema, output: z.array(accountSyncNoticeSchema) },
   'account:dismiss-notice': { input: accountDismissNoticeInputSchema, output: z.null() },
+  // Google in the system browser (BACKEND.md §6); the ID token stays in main too.
+  /** A Google client is configured in this build. */
+  'account:google-available': { input: z.undefined(), output: z.boolean() },
+  'account:connect-google': { input: profileScopedInputSchema, output: accountStatusSchema },
+  'account:list-remote-google': {
+    input: z.undefined(),
+    output: z.array(accountRemoteProfileSchema),
+  },
+  'account:download-google': {
+    input: profileScopedInputSchema,
+    output: profileScopedInputSchema,
+  },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;

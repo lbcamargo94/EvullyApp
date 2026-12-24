@@ -1,6 +1,7 @@
 import type { IpcHandlers } from '../../../shared/ipc-channels';
 import {
   ConnectAccount,
+  ConnectAccountWithGoogle,
   DisconnectAccount,
   GetAccountStatus,
   RequestPasswordReset,
@@ -13,7 +14,10 @@ import {
 import {
   DismissSyncNotice,
   DownloadProfile,
+  DownloadProfileWithGoogle,
+  HeldGoogleSession,
   ListAccountProfiles,
+  ListAccountProfilesWithGoogle,
   ListSyncNotices,
   type SyncProfile,
 } from '../application/sync-profile';
@@ -32,7 +36,11 @@ type AccountChannels =
   | 'account:list-remote'
   | 'account:download'
   | 'account:notices'
-  | 'account:dismiss-notice';
+  | 'account:dismiss-notice'
+  | 'account:google-available'
+  | 'account:connect-google'
+  | 'account:list-remote-google'
+  | 'account:download-google';
 
 /**
  * `sync` is the one instance main also runs on a timer, so a manual sync
@@ -45,6 +53,12 @@ export function accountIpcHandlers(
   onError: (error: unknown) => void,
 ): Pick<IpcHandlers, AccountChannels> {
   const status = (profileId: string) => new GetAccountStatus(deps).execute({ profileId });
+  const held = new HeldGoogleSession(deps);
+  const connected = (profileId: string, result: Promise<Awaited<ReturnType<typeof status>>>) =>
+    result.then((value) => {
+      sync.execute(profileId).catch(onError);
+      return value;
+    });
   return {
     'account:available': async () => deps.available,
     'account:status': (input) => new GetAccountStatus(deps).execute(input),
@@ -53,11 +67,8 @@ export function accountIpcHandlers(
     'account:verify': (input) => new VerifyAccountEmail(deps).execute(input),
     'account:request-reset': (input) => new RequestPasswordReset(deps).execute(input),
     'account:reset-password': (input) => new ResetAccountPassword(deps).execute(input),
-    'account:connect': async (input) => {
-      const connected = await new ConnectAccount(deps).execute(input);
-      sync.execute(input.profileId).catch(onError);
-      return connected;
-    },
+    'account:connect': (input) =>
+      connected(input.profileId, new ConnectAccount(deps).execute(input)),
     'account:disconnect': (input) => new DisconnectAccount(deps).execute(input),
     'account:sync': async ({ profileId }) => {
       await sync.execute(profileId);
@@ -70,5 +81,10 @@ export function accountIpcHandlers(
       await new DismissSyncNotice(deps).execute(input);
       return null;
     },
+    'account:google-available': async () => deps.available && deps.google.available(),
+    'account:connect-google': (input) =>
+      connected(input.profileId, new ConnectAccountWithGoogle(deps).execute(input)),
+    'account:list-remote-google': () => new ListAccountProfilesWithGoogle(deps, held).execute(),
+    'account:download-google': (input) => new DownloadProfileWithGoogle(deps, held).execute(input),
   };
 }

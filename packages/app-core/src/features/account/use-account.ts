@@ -83,6 +83,23 @@ export function useConnectAccount(profileId: string) {
   );
 }
 
+/** Whether "Entrar com Google" is offered in this build. */
+export function useGoogleAvailable(): boolean {
+  const client = useEvullyClient();
+  const { data } = useQuery({
+    queryKey: ['account-google-available'],
+    queryFn: () => client.account?.googleAvailable() ?? Promise.resolve(false),
+    staleTime: Infinity,
+  });
+  return data === true;
+}
+
+/** Signs in with Google in the browser and connects the profile. */
+export function useConnectGoogle(profileId: string) {
+  const client = useEvullyClient();
+  return useStatusMutation(profileId, () => accountOf(client).connectGoogle(profileId));
+}
+
 export function useDisconnectAccount(profileId: string) {
   const client = useEvullyClient();
   return useStatusMutation(profileId, () => accountOf(client).disconnect(profileId));
@@ -137,6 +154,22 @@ export function useAccountProfiles() {
   const client = useEvullyClient();
   return useMutation({
     mutationFn: (input: AccountSignInInput) => accountOf(client).listRemote(input),
+  });
+}
+
+/** Signs in with Google and lists the account's profiles not on this computer. */
+export function useAccountProfilesWithGoogle() {
+  const client = useEvullyClient();
+  return useMutation({ mutationFn: () => accountOf(client).listRemoteGoogle() });
+}
+
+/** Downloads with the Google session of the listing; the profile list then shows it. */
+export function useDownloadProfileWithGoogle() {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (profileId: string) => accountOf(client).downloadGoogle(profileId),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }
 

@@ -6,6 +6,23 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.6
+
+Login com Google. Como as alphas anteriores, só aparece em desenvolvimento
+com `EVULLY_API_URL` (e o cliente do Google em `EVULLY_GOOGLE_CLIENT_ID` e
+`EVULLY_GOOGLE_CLIENT_SECRET`).
+
+- **Entrar com Google** em Configurações › Conta e em "Baixar perfil da
+  conta": o Google abre no navegador, e o app volta conectado; na busca de
+  perfis, o download usa a mesma entrada, sem abrir o navegador de novo;
+- uma conta que já existe com o mesmo e-mail passa a aceitar também o
+  Google, quando o e-mail está confirmado dos dois lados;
+- corrigido: o texto da seção Conta ainda dizia que nutrição, treino,
+  cardio, hábitos e sono chegariam na próxima versão;
+- API: login pelo ID token do Google (`GOOGLE_CLIENT_ID`), conferido com
+  as chaves do Google e o `nonce`; o cadastro pelo Google respeita a lista
+  de e-mails convidados.
+
 ### 2.0.0-alpha.5
 
 Sincronização da rotina e avisos de conflito. Como as alphas anteriores, só

@@ -23,3 +23,16 @@ export function accountApiUrl(): string | null {
   const url = process.env['EVULLY_API_URL'];
   return url && /^https?:\/\/[^\s]+$/.test(url) ? url : null;
 }
+
+/**
+ * The Google "Desktop app" client (BACKEND.md §6), from `EVULLY_GOOGLE_CLIENT_ID`
+ * and `EVULLY_GOOGLE_CLIENT_SECRET` in development only, like the API URL;
+ * how the installed app gets it is decided with the public server (alpha.7).
+ */
+export function googleClient(): { clientId: string; clientSecret: string } | null {
+  if (app.isPackaged) return null;
+  const clientId = process.env['EVULLY_GOOGLE_CLIENT_ID'];
+  const clientSecret = process.env['EVULLY_GOOGLE_CLIENT_SECRET'];
+  if (!clientId || !clientSecret) return null;
+  return /\.apps\.googleusercontent\.com$/.test(clientId) ? { clientId, clientSecret } : null;
+}

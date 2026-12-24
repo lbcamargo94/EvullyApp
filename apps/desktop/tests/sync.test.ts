@@ -52,7 +52,7 @@ async function computer(server: Server, device: number, clock: Clock = fixedCloc
     noTransferFiles,
     device === 1 ? seedHealthFiles : noHealthFiles,
     device === 1 ? seedCoach : memoryCoach(),
-    { available: true, api: server.api, tokens },
+    { available: true, api: server.api, google: server.google, tokens },
     sequentialIds(device),
   );
   const result = { ...app, saved };

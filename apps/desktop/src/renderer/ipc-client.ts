@@ -297,6 +297,10 @@ export const ipcEvullyClient: EvullyClient = {
     download: (input) => call('account:download', input),
     notices: (profileId) => call('account:notices', { profileId }),
     dismissNotice: (input) => call('account:dismiss-notice', input),
+    googleAvailable: () => call('account:google-available', undefined),
+    connectGoogle: (profileId) => call('account:connect-google', { profileId }),
+    listRemoteGoogle: () => call('account:list-remote-google', undefined),
+    downloadGoogle: (profileId) => call('account:download-google', { profileId }),
   },
   backup: {
     status: () => call('backup:status', undefined),
