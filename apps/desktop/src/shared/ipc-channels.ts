@@ -1,5 +1,8 @@
 import {
   accountConnectInputSchema,
+  accountDeleteInputSchema,
+  accountDeletionSchema,
+  accountDeletionStateSchema,
   accountDismissNoticeInputSchema,
   accountDownloadInputSchema,
   accountSyncNoticeSchema,
@@ -515,6 +518,14 @@ export const ipcChannels = {
     input: profileScopedInputSchema,
     output: profileScopedInputSchema,
   },
+  // Export and deletion of the account (BACKEND.md §6, §14).
+  /** Saves the account's server data as JSON; null when the dialog is cancelled. */
+  'account:export': { input: profileScopedInputSchema, output: exportResultSchema },
+  'account:deletion': { input: profileScopedInputSchema, output: accountDeletionStateSchema },
+  'account:deletion-code': { input: profileScopedInputSchema, output: z.null() },
+  /** The account's profiles on this computer go back to local only. */
+  'account:delete': { input: accountDeleteInputSchema, output: accountDeletionSchema },
+  'account:cancel-deletion': { input: profileScopedInputSchema, output: accountStatusSchema },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;

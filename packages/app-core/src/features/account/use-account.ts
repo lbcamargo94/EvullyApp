@@ -1,5 +1,6 @@
 import type {
   AccountConnectInput,
+  AccountDeleteInput,
   AccountDownloadInput,
   AccountSignInInput,
   AccountResetPasswordInput,
@@ -98,6 +99,54 @@ export function useGoogleAvailable(): boolean {
 export function useConnectGoogle(profileId: string) {
   const client = useEvullyClient();
   return useStatusMutation(profileId, () => accountOf(client).connectGoogle(profileId));
+}
+
+const deletionKey = (profileId: string) => ['account-deletion', profileId] as const;
+
+/** When the account will be deleted (BACKEND.md §6); asked only while sync says it waits. */
+export function useAccountDeletion(profileId: string, enabled: boolean) {
+  const client = useEvullyClient();
+  return useQuery({
+    queryKey: deletionKey(profileId),
+    queryFn: () => accountOf(client).deletion(profileId),
+    enabled,
+  });
+}
+
+/** Saves the account's server data as JSON (BACKEND.md §14); null when cancelled. */
+export function useExportAccount(profileId: string) {
+  const client = useEvullyClient();
+  return useMutation({ mutationFn: () => accountOf(client).exportData(profileId) });
+}
+
+export function useSendDeletionCode(profileId: string) {
+  const client = useEvullyClient();
+  return useMutation({ mutationFn: () => accountOf(client).sendDeletionCode(profileId) });
+}
+
+/** Confirms the deletion; the account's profiles here go back to local only. */
+export function useDeleteAccount(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: AccountDeleteInput['code']) =>
+      accountOf(client).deleteAccount({ profileId, code }),
+    // Every profile of the account on this computer was disconnected.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['account-status'] }),
+  });
+}
+
+/** Cancels the deletion; sync runs again. */
+export function useCancelDeletion(profileId: string) {
+  const client = useEvullyClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => accountOf(client).cancelDeletion(profileId),
+    onSuccess: (status) => {
+      queryClient.setQueryData(statusKey(profileId), status);
+      queryClient.removeQueries({ queryKey: deletionKey(profileId) });
+    },
+  });
 }
 
 export function useDisconnectAccount(profileId: string) {

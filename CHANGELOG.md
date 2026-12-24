@@ -8,7 +8,7 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ### 2.0.0-alpha.6
 
-Login com Google. Como as alphas anteriores, só aparece em desenvolvimento
+Login com Google, exportação e exclusão da conta. Como as alphas anteriores, só aparece em desenvolvimento
 com `EVULLY_API_URL` (e o cliente do Google em `EVULLY_GOOGLE_CLIENT_ID` e
 `EVULLY_GOOGLE_CLIENT_SECRET`).
 
@@ -22,6 +22,16 @@ com `EVULLY_API_URL` (e o cliente do Google em `EVULLY_GOOGLE_CLIENT_ID` e
 - API: login pelo ID token do Google (`GOOGLE_CLIENT_ID`), conferido com
   as chaves do Google e o `nonce`; o cadastro pelo Google respeita a lista
   de e-mails convidados.
+- **Exportar dados da conta** em Configurações › Conta: salva em JSON
+  tudo o que a conta guarda no servidor;
+- **Excluir conta**: com um código enviado por e-mail, a conta é apagada
+  do servidor 30 dias depois. Os perfis deste computador continuam aqui,
+  com todos os registros, e param de sincronizar. Até a data, entrar de
+  novo mostra o aviso com **Cancelar exclusão**, e a sincronização fica
+  pausada;
+- API: `GET /v1/account/export`, `POST /v1/account/deletion/code`,
+  `POST`/`DELETE /v1/account/deletion` e a tarefa diária que apaga as
+  contas vencidas (pg-boss, `JOBS_ENABLED`); migration `0005`.
 
 ### 2.0.0-alpha.5
 

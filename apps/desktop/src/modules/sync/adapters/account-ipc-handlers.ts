@@ -9,8 +9,15 @@ import {
   SendAccountCode,
   SignUpAccount,
   VerifyAccountEmail,
-  type AccountDeps,
 } from '../application/manage-account';
+import {
+  CancelAccountDeletion,
+  DeleteAccount,
+  ExportAccountData,
+  GetAccountDeletion,
+  SendAccountDeletionCode,
+  type AccountPrivacyDeps,
+} from '../application/account-privacy';
 import {
   DismissSyncNotice,
   DownloadProfile,
@@ -40,7 +47,12 @@ type AccountChannels =
   | 'account:google-available'
   | 'account:connect-google'
   | 'account:list-remote-google'
-  | 'account:download-google';
+  | 'account:download-google'
+  | 'account:export'
+  | 'account:deletion'
+  | 'account:deletion-code'
+  | 'account:delete'
+  | 'account:cancel-deletion';
 
 /**
  * `sync` is the one instance main also runs on a timer, so a manual sync
@@ -48,7 +60,7 @@ type AccountChannels =
  * waiting for it; its errors go to `onError` (the log).
  */
 export function accountIpcHandlers(
-  deps: AccountDeps,
+  deps: AccountPrivacyDeps,
   sync: SyncProfile,
   onError: (error: unknown) => void,
 ): Pick<IpcHandlers, AccountChannels> {
@@ -86,5 +98,12 @@ export function accountIpcHandlers(
       connected(input.profileId, new ConnectAccountWithGoogle(deps).execute(input)),
     'account:list-remote-google': () => new ListAccountProfilesWithGoogle(deps, held).execute(),
     'account:download-google': (input) => new DownloadProfileWithGoogle(deps, held).execute(input),
+    'account:export': (input) => new ExportAccountData(deps).execute(input),
+    'account:deletion': (input) => new GetAccountDeletion(deps).execute(input),
+    'account:deletion-code': (input) => new SendAccountDeletionCode(deps).execute(input),
+    'account:delete': (input) => new DeleteAccount(deps).execute(input),
+    // Sync was refused while the deletion waited; it runs again now.
+    'account:cancel-deletion': (input) =>
+      connected(input.profileId, new CancelAccountDeletion(deps).execute(input)),
   };
 }

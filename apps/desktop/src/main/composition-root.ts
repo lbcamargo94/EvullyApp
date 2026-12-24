@@ -370,7 +370,7 @@ export function buildApp({
       clock,
       ids,
     }),
-    ...accountIpcHandlers(accountDeps, sync, logSyncError),
+    ...accountIpcHandlers({ ...accountDeps, files: exportFiles }, sync, logSyncError),
   };
 
   // The API key and the session token live outside the database (SECURITY.md

@@ -3,13 +3,20 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK } from
 
 type PrivateKey = Awaited<ReturnType<typeof generateKeyPair>>['privateKey'];
 import type { ApiConfig } from '../../src/common/config';
+import type { Clock } from '../../src/common/ports';
 import { createApp } from '../../src/create-app';
 import { createDatabase } from '../../src/database/connection';
 import { migrateToLatest } from '../../src/database/migrator';
 import { googleIdTokenVerifier } from '../../src/modules/auth/adapters/google-id-token';
 import type { EmailMessage, EmailSender } from '../../src/modules/notifications/ports/email-sender';
 
-export const ALLOWED = ['ana@example.com', 'bia@example.com', 'carla@example.com'];
+export const ALLOWED = [
+  'ana@example.com',
+  'bia@example.com',
+  'carla@example.com',
+  'dora@example.com',
+  'eva@example.com',
+];
 
 export const GOOGLE_CLIENT_ID = 'evully-test.apps.googleusercontent.com';
 
@@ -24,6 +31,7 @@ export function testConfig(databaseUrl: string): ApiConfig {
     SMTP_URL: 'smtp://127.0.0.1:1025',
     MAIL_FROM: 'Evully <no-reply@example.com>',
     SIGNUP_ALLOWLIST: ALLOWED,
+    JOBS_ENABLED: false,
     GOOGLE_CLIENT_ID,
   };
 }
@@ -43,6 +51,23 @@ export class FakeEmail implements EmailSender {
     const code = message?.text.match(/\b\d{6}\b/)?.[0];
     if (!code) throw new Error(`No code sent to ${to}`);
     return code;
+  }
+}
+
+/** A clock the test moves by hand. */
+export class MovingClock implements Clock {
+  private now = Date.now();
+
+  nowIso(): string {
+    return new Date(this.now).toISOString();
+  }
+
+  advanceDays(days: number): void {
+    this.now += days * 86_400_000;
+  }
+
+  advanceSeconds(seconds: number): void {
+    this.now += seconds * 1000;
   }
 }
 
@@ -98,6 +123,7 @@ export async function startApp(
   databaseUrl: string,
   email: EmailSender = new FakeEmail(),
   google?: FakeGoogle,
+  clock?: Clock,
 ): Promise<NestFastifyApplication> {
   const db = createDatabase(databaseUrl);
   try {
@@ -108,6 +134,7 @@ export async function startApp(
   const app = await createApp(testConfig(databaseUrl), {
     emailSender: email,
     googleIdToken: (google ?? (await FakeGoogle.create())).verifier(),
+    ...(clock ? { clock } : {}),
   });
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

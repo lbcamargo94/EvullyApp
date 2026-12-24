@@ -156,3 +156,17 @@ export const accountDismissNoticeInputSchema = z.strictObject({
   noticeId: z.uuid(),
 });
 export type AccountDismissNoticeInput = z.infer<typeof accountDismissNoticeInputSchema>;
+
+/** Confirms the account's deletion with the code sent by e-mail (BACKEND.md §6). */
+export const accountDeleteInputSchema = z.strictObject({
+  profileId: z.uuid(),
+  code: accountCode,
+});
+export type AccountDeleteInput = z.infer<typeof accountDeleteInputSchema>;
+
+/** Whether the account of a connected profile waits for deletion. */
+export const accountDeletionStateSchema = z.strictObject({
+  /** ISO 8601 UTC of the permanent deletion; null when none was asked. */
+  dueAt: z.string().nullable(),
+});
+export type AccountDeletionState = z.infer<typeof accountDeletionStateSchema>;

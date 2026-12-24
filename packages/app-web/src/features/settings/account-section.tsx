@@ -22,6 +22,7 @@ import {
 } from '@evully/contracts';
 import { Alert, Button, Card, ConfirmDialog, Field, Input } from '@evully/ui';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { AccountData, deletionDate, DeletionPending } from './account-data';
 import { accountMessages as m } from './messages.pt-BR';
 import { SyncNotices } from './sync-notices';
 
@@ -61,6 +62,8 @@ function invalid(schema: Contract, value: unknown): string | null {
  */
 export function AccountSection({ profileId }: { profileId: string }) {
   const { data } = useAccountStatus(profileId);
+  // Date of the deletion just confirmed here; the profile is local only now.
+  const [scheduled, setScheduled] = useState<string | null>(null);
   if (!data?.available) return null;
   return (
     <Card aria-labelledby="account-title">
@@ -70,8 +73,13 @@ export function AccountSection({ profileId }: { profileId: string }) {
         </h2>
         <p className="text-caption text-text-muted">{m.description}</p>
       </div>
+      {scheduled && !data.connection && (
+        <Alert tone="info" title={m.deleteScheduled(deletionDate(scheduled))}>
+          {m.deleteScheduledBody}
+        </Alert>
+      )}
       {data.connection && !data.connection.needsSignIn ? (
-        <Connected profileId={profileId} connection={data.connection} />
+        <Connected profileId={profileId} connection={data.connection} onDeleted={setScheduled} />
       ) : (
         <SignedOut profileId={profileId} status={data} />
       )}
@@ -82,14 +90,17 @@ export function AccountSection({ profileId }: { profileId: string }) {
 function Connected({
   profileId,
   connection,
+  onDeleted,
 }: {
   profileId: string;
   connection: NonNullable<AccountStatus['connection']>;
+  onDeleted: (dueAt: string) => void;
 }) {
   const disconnect = useDisconnectAccount(profileId);
   const sync = useSyncAccount(profileId);
   const [confirming, setConfirming] = useState(false);
   const { lastSyncedAt, pendingChanges, syncError } = connection;
+  const deletionPending = syncError === 'account.deletion_pending' && !sync.isError;
   return (
     <div className="flex flex-col gap-3">
       <Alert tone="success" title={m.connectedTo(connection.accountName, connection.accountEmail)}>
@@ -99,7 +110,8 @@ function Connected({
         {lastSyncedAt ? m.lastSynced(momentFormat.format(new Date(lastSyncedAt))) : m.neverSynced}
         {pendingChanges > 0 && ` ${m.pending(pendingChanges)}`}
       </p>
-      {(syncError || sync.isError) && (
+      {deletionPending && <DeletionPending profileId={profileId} />}
+      {(syncError || sync.isError) && !deletionPending && (
         <Alert tone="caution" title={m.syncFailed}>
           {sync.isError ? messageOf(sync.error) : messageOfCode(syncError ?? '')} {m.syncRetry}
         </Alert>
@@ -123,6 +135,13 @@ function Connected({
         busy={disconnect.isPending}
         onConfirm={() => disconnect.mutate(undefined, { onSettled: () => setConfirming(false) })}
       />
+      {!deletionPending && (
+        <AccountData
+          profileId={profileId}
+          accountEmail={connection.accountEmail}
+          onDeleted={onDeleted}
+        />
+      )}
     </div>
   );
 }

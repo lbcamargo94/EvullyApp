@@ -1,4 +1,5 @@
 import type {
+  AccountExport,
   AccountProfile,
   AccountSyncNotice,
   AccountResetPasswordInput,
@@ -39,6 +40,13 @@ export interface AccountApi {
   listProfiles(token: string): Promise<AccountProfile[]>;
   push(token: string, input: SyncPushInput, idempotencyKey: string): Promise<SyncPushResult>;
   pull(token: string, profileId: string, cursor: number): Promise<SyncPullResult>;
+  /** Everything the server keeps about the account (BACKEND.md §14). */
+  exportAccount(token: string): Promise<AccountExport>;
+  /** E-mails the 6-digit code that confirms the deletion. */
+  sendDeletionCode(token: string): Promise<void>;
+  /** Schedules the deletion and ends every session; returns its due date, ISO UTC. */
+  confirmDeletion(token: string, code: string): Promise<string>;
+  cancelDeletion(token: string): Promise<void>;
 }
 
 /**

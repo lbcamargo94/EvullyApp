@@ -4,4 +4,6 @@ export interface Actor {
   name: string;
   email: string;
   emailVerified: boolean;
+  /** ISO 8601 UTC while the account waits for deletion; null otherwise (BACKEND.md §6). */
+  deletionDueAt: string | null;
 }

@@ -1,5 +1,8 @@
 import type {
   AccountConnectInput,
+  AccountDeleteInput,
+  AccountDeletion,
+  AccountDeletionState,
   AccountDismissNoticeInput,
   AccountDownloadInput,
   AccountRemoteProfile,
@@ -454,6 +457,14 @@ export interface EvullyClient {
     /** Signs in with Google and lists; the session waits on the platform for the download. */
     listRemoteGoogle(): Promise<AccountRemoteProfile[]>;
     downloadGoogle(profileId: string): Promise<{ profileId: string }>;
+    /** Saves the account's server data as JSON (BACKEND.md §14); null when cancelled. */
+    exportData(profileId: string): Promise<ExportResult>;
+    /** When the account will be deleted; null when not asked. */
+    deletion(profileId: string): Promise<AccountDeletionState>;
+    sendDeletionCode(profileId: string): Promise<null>;
+    /** Confirms with the e-mailed code; the account's profiles here go back to local only. */
+    deleteAccount(input: AccountDeleteInput): Promise<AccountDeletion>;
+    cancelDeletion(profileId: string): Promise<AccountStatus>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {
