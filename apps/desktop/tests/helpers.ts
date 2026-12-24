@@ -31,7 +31,11 @@ import type {
 import type { HealthDocumentFiles } from '../src/modules/health/ports/health-repository';
 import type { ImportFiles } from '../src/modules/imports/ports/import-ports';
 import type { Updater } from '../src/modules/updates/ports/updater';
-import type { AccountApi, SessionTokenStore } from '../src/modules/sync/ports/account-ports';
+import type {
+  AccountApi,
+  GoogleSignIn,
+  SessionTokenStore,
+} from '../src/modules/sync/ports/account-ports';
 import { ReminderOpenBox } from '../src/modules/reminders/adapters/reminder-open-box';
 import type { ReminderNotice } from '../src/modules/reminders/ports/reminder-ports';
 import type { Clock, IdGenerator } from '../src/modules/shared/ports';
@@ -173,6 +177,11 @@ export function memoryAccount(available = true) {
     receipts: new Map<string, SyncPushResult>(),
     conflicts: [] as SyncNotice[],
     pageSize: SYNC_BATCH_LIMIT,
+    /** The Google account the browser signs in as; null makes it fail with `googleFailure`. */
+    googleEmail: 'ana@example.com' as string | null,
+    googleFailure: 'account.google_cancelled',
+    googleClient: true,
+    googleRounds: 0,
   };
   const call = (name: keyof AccountApi) => {
     state.calls.push(name);
@@ -206,6 +215,16 @@ export function memoryAccount(available = true) {
       call('signIn');
       if (!state.accounts.has(email) || password !== state.password) {
         throw new Error('invalid credentials');
+      }
+      const token = `${email}|${state.nextToken++}`;
+      state.sessions.add(token);
+      return token;
+    },
+    signInWithGoogle: async (idToken, nonce) => {
+      call('signInWithGoogle');
+      const email = idToken.replace(/^google:/, '');
+      if (nonce !== 'google-nonce' || !state.accounts.has(email)) {
+        throw new ValidationError('account.signup_not_allowed', 'Not invited');
       }
       const token = `${email}|${state.nextToken++}`;
       state.sessions.add(token);
@@ -338,7 +357,17 @@ export function memoryAccount(available = true) {
     save: async (id, token) => void tokens.set(id, token),
     remove: async (id) => void tokens.delete(id),
   };
-  return { available, api, tokens: store, saved: tokens, state };
+  const google: GoogleSignIn = {
+    available: () => state.googleClient,
+    signIn: async () => {
+      state.googleRounds += 1;
+      if (state.googleEmail === null) {
+        throw new ValidationError(state.googleFailure, 'Google sign-in did not finish');
+      }
+      return { idToken: `google:${state.googleEmail}`, nonce: 'google-nonce' };
+    },
+  };
+  return { available, api, google, tokens: store, saved: tokens, state };
 }
 
 /** Reminders that are never shown (seed). */
@@ -375,7 +404,10 @@ export async function createTestApp(
     available?: boolean;
     reportFiles?: CoachReportFiles;
   } = memoryCoach(),
-  account: Pick<ReturnType<typeof memoryAccount>, 'available' | 'api' | 'tokens'> = memoryAccount(),
+  account: Pick<
+    ReturnType<typeof memoryAccount>,
+    'available' | 'api' | 'google' | 'tokens'
+  > = memoryAccount(),
   ids: IdGenerator = sequentialIds(),
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'evully-test-'));

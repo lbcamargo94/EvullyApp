@@ -28,6 +28,8 @@ export const downloadMessages = {
     'Entre na sua conta Evully para trazer a este computador um perfil que você já usa em outro.',
   search: 'Procurar perfis',
   searching: 'Procurando…',
+  searchGoogle: 'Entrar com Google',
+  googleWaiting: 'Continue no navegador…',
   choose:
     'Escolha o perfil que vai ficar neste computador. Ele chega com os dados já sincronizados.',
   none: 'Todos os perfis da conta já estão neste computador.',

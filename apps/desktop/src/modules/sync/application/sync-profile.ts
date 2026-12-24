@@ -17,13 +17,21 @@ import {
   ValidationError,
 } from '@evully/domain';
 import type { AccountApi, SyncAck } from '../ports/account-ports';
-import { availableGuard, signOutQuietly, type AccountDeps } from './manage-account';
+import {
+  availableGuard,
+  signInWithGoogle,
+  signOutQuietly,
+  type AccountDeps,
+} from './manage-account';
 
 /** Request bodies stay under the API's 1 MB limit. */
 const PUSH_MAX_BYTES = 800_000;
 /** Bounds one sync, even if the app keeps changing rows while it runs. */
 const MAX_PUSH_BATCHES = 20;
 const MAX_PULL_PAGES = 200;
+
+/** How long the session of a Google listing waits for the download that follows. */
+const HELD_SESSION_MS = 10 * 60_000;
 
 /** Takes changes in order until the batch would pass the size limit; never fewer than one. */
 function fitBatch(changes: SyncPushChange[]): SyncPushChange[] {
@@ -159,24 +167,105 @@ export async function syncAllProfiles(
 }
 
 /** The account's profiles that are not on this computer yet, by name. */
+async function remoteProfiles(deps: AccountDeps, token: string): Promise<AccountRemoteProfile[]> {
+  const remote: AccountRemoteProfile[] = [];
+  for (const profile of await deps.api.listProfiles(token)) {
+    // A profile whose data never synced has no name, and nothing to download.
+    if (profile.name === null || (await deps.store.hasProfile(profile.profileId))) continue;
+    remote.push({ profileId: profile.profileId, name: profile.name });
+  }
+  return remote;
+}
+
+/** Signs in with e-mail and password, lists, and ends the session. */
 export class ListAccountProfiles {
   constructor(private readonly deps: AccountDeps) {}
 
   async execute({ email, password }: AccountSignInInput): Promise<AccountRemoteProfile[]> {
     availableGuard(this.deps);
-    const { api, store } = this.deps;
-    const token = await api.signIn(email, password);
+    const token = await this.deps.api.signIn(email, password);
     try {
-      const remote: AccountRemoteProfile[] = [];
-      for (const profile of await api.listProfiles(token)) {
-        // A profile whose data never synced has no name, and nothing to download.
-        if (profile.name === null || (await store.hasProfile(profile.profileId))) continue;
-        remote.push({ profileId: profile.profileId, name: profile.name });
-      }
-      return remote;
+      return await remoteProfiles(this.deps, token);
     } finally {
-      await signOutQuietly(api, token);
+      await signOutQuietly(this.deps.api, token);
     }
+  }
+}
+
+/**
+ * The session of the last Google listing, kept in main's memory only, so the
+ * download that follows does not open the browser again. It is taken once,
+ * lasts 10 minutes, and a newer listing ends the older session.
+ */
+export class HeldGoogleSession {
+  private held: { token: string; until: number } | null = null;
+
+  constructor(private readonly deps: AccountDeps) {}
+
+  async keep(token: string): Promise<void> {
+    await this.release();
+    this.held = { token, until: Date.parse(this.deps.clock.nowIso()) + HELD_SESSION_MS };
+  }
+
+  /** The held token if still fresh; an expired one is ended. */
+  async take(): Promise<string | null> {
+    const held = this.held;
+    this.held = null;
+    if (!held) return null;
+    if (Date.parse(this.deps.clock.nowIso()) <= held.until) return held.token;
+    await signOutQuietly(this.deps.api, held.token);
+    return null;
+  }
+
+  async release(): Promise<void> {
+    const token = await this.take();
+    if (token !== null) await signOutQuietly(this.deps.api, token);
+  }
+}
+
+/** Signs in with Google and lists; the session waits in `held` for the download. */
+export class ListAccountProfilesWithGoogle {
+  constructor(
+    private readonly deps: AccountDeps,
+    private readonly held: HeldGoogleSession,
+  ) {}
+
+  async execute(): Promise<AccountRemoteProfile[]> {
+    const token = await signInWithGoogle(this.deps);
+    try {
+      const remote = await remoteProfiles(this.deps, token);
+      await this.held.keep(token);
+      return remote;
+    } catch (error) {
+      await signOutQuietly(this.deps.api, token);
+      throw error;
+    }
+  }
+}
+
+/** Downloads with e-mail and password (`DownloadAccountProfile`). */
+export class DownloadProfile {
+  constructor(private readonly deps: AccountDeps) {}
+
+  execute({ profileId, email, password }: AccountDownloadInput): Promise<{ profileId: string }> {
+    return new DownloadAccountProfile(this.deps).execute(profileId, () =>
+      this.deps.api.signIn(email, password),
+    );
+  }
+}
+
+/** Downloads with the held Google session, or signs in with Google again. */
+export class DownloadProfileWithGoogle {
+  constructor(
+    private readonly deps: AccountDeps,
+    private readonly held: HeldGoogleSession,
+  ) {}
+
+  execute({ profileId }: { profileId: string }): Promise<{ profileId: string }> {
+    return new DownloadAccountProfile(this.deps).execute(
+      profileId,
+      async () => (await this.held.take()) ?? signInWithGoogle(this.deps),
+    );
   }
 }
 
@@ -185,14 +274,10 @@ export class ListAccountProfiles {
  * same id, every synced record, and the connection, created in one
  * transaction; the session stays, encrypted, for the next syncs.
  */
-export class DownloadProfile {
+class DownloadAccountProfile {
   constructor(private readonly deps: AccountDeps) {}
 
-  async execute({
-    profileId,
-    email,
-    password,
-  }: AccountDownloadInput): Promise<{ profileId: string }> {
+  async execute(profileId: string, signIn: () => Promise<string>): Promise<{ profileId: string }> {
     availableGuard(this.deps);
     const { api, store, tokens, connections, ids, clock } = this.deps;
     if (!tokens.available()) {
@@ -201,7 +286,7 @@ export class DownloadProfile {
     if (await store.hasProfile(profileId)) {
       throw new ConflictError('account.profile_exists', 'The profile is already on this computer');
     }
-    const token = await api.signIn(email, password);
+    const token = await signIn();
     try {
       const me = await api.me(token);
       const listed = (await api.listProfiles(token)).find((p) => p.profileId === profileId);

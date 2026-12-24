@@ -26,7 +26,7 @@ const TIMEOUT_MS = 15_000;
 /** Error bodies: Better Auth's `{ code, message }` on `/v1/auth`, ProblemDetails elsewhere. */
 const errorBodySchema = z.object({ code: z.string().max(100).optional() }).loose();
 
-type Call = 'sign-in' | 'public' | 'session';
+type Call = 'sign-in' | 'google' | 'public' | 'session';
 
 const CODE_ERRORS: Record<string, string> = {
   SIGNUP_NOT_ALLOWED: 'account.signup_not_allowed',
@@ -37,6 +37,8 @@ const CODE_ERRORS: Record<string, string> = {
   PASSWORD_TOO_SHORT: 'account.invalid_password',
   PASSWORD_TOO_LONG: 'account.invalid_password',
   INVALID_EMAIL: 'account.invalid_email',
+  // Google's e-mail matches an account Google has not confirmed it for.
+  OAUTH_LINK_ERROR: 'account.google_link_refused',
   'profile.not_found': 'account.profile_not_found',
   'device.not_found': 'account.device_not_found',
   'sync.invalid_reference': 'account.sync_refused',
@@ -56,12 +58,16 @@ function errorOf(status: number, code: string | undefined, call: Call): DomainEr
   const mapped = code ? CODE_ERRORS[code] : undefined;
   if (mapped) return new ValidationError(mapped, 'Account request refused');
   if (status === 429) return new ValidationError('account.rate_limited', 'Too many attempts');
-  if (status === 401) {
-    return call === 'sign-in'
-      ? new ValidationError('account.invalid_credentials', 'Wrong e-mail or password')
-      : new ValidationError('account.session_expired', 'Session expired');
-  }
+  if (status === 401) return unauthorized(call);
   return new ValidationError('account.server_error', `Server answered ${status}`);
+}
+
+function unauthorized(call: Call): DomainError {
+  if (call === 'sign-in') {
+    return new ValidationError('account.invalid_credentials', 'Wrong e-mail or password');
+  }
+  if (call === 'google') return new ValidationError('account.google_failed', 'Google refused');
+  return new ValidationError('account.session_expired', 'Session expired');
 }
 
 /** Parses an answer; a malformed one becomes a code, never a ZodError with its values in the log. */
@@ -137,6 +143,16 @@ export class HttpAccountApi implements AccountApi {
     const response = await this.request('POST', '/v1/auth/sign-in/email', 'sign-in', {
       email,
       password,
+    });
+    const token = response.headers.get('set-auth-token');
+    if (!token) throw new ValidationError('account.server_error', 'Sign-in without a token');
+    return token;
+  }
+
+  async signInWithGoogle(idToken: string, nonce: string): Promise<string> {
+    const response = await this.request('POST', '/v1/auth/sign-in/social', 'google', {
+      provider: 'google',
+      idToken: { token: idToken, nonce },
     });
     const token = response.headers.get('set-auth-token');
     if (!token) throw new ValidationError('account.server_error', 'Sign-in without a token');

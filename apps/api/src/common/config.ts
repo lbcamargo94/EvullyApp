@@ -23,6 +23,14 @@ const configSchema = z.object({
   MAIL_FROM: z.string().min(3),
   /** Comma-separated e-mails allowed to create an account (README §29.3). */
   SIGNUP_ALLOWLIST: list,
+  /** OAuth client id of the desktop app on Google Cloud; without it, Google sign-in is off. */
+  GOOGLE_CLIENT_ID: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .string()
+      .regex(/^[\w.-]+\.apps\.googleusercontent\.com$/)
+      .optional(),
+  ),
 });
 
 export type ApiConfig = z.infer<typeof configSchema>;

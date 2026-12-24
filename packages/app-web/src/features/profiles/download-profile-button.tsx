@@ -1,8 +1,11 @@
 import {
   errorCode,
   useAccountProfiles,
+  useAccountProfilesWithGoogle,
   useAccountsAvailable,
   useDownloadProfile,
+  useDownloadProfileWithGoogle,
+  useGoogleAvailable,
 } from '@evully/app-core';
 import { accountSignInInputSchema, type AccountRemoteProfile } from '@evully/contracts';
 import {
@@ -26,7 +29,8 @@ function messageOf(error: unknown): string {
  * "Baixar perfil da conta" (BACKEND.md §7.2): signs in, lists the account's
  * profiles that are not on this computer and downloads one with all its
  * synced records. Shown only where accounts exist. The password lives in
- * this dialog while it is open and goes to main with each request.
+ * this dialog while it is open and goes to main with each request; with
+ * Google, main keeps the session of the listing for the download.
  */
 export function DownloadProfileButton({
   onDownloaded,
@@ -34,8 +38,12 @@ export function DownloadProfileButton({
   onDownloaded: (profileId: string) => void;
 }) {
   const available = useAccountsAvailable();
+  const googleAvailable = useGoogleAvailable();
   const list = useAccountProfiles();
+  const listGoogle = useAccountProfilesWithGoogle();
   const download = useDownloadProfile();
+  const downloadGoogle = useDownloadProfileWithGoogle();
+  const [viaGoogle, setViaGoogle] = useState(false);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,8 +56,10 @@ export function DownloadProfileButton({
     if (next) return;
     setPassword('');
     setProfiles(null);
+    setViaGoogle(false);
     setError(null);
   };
+  const downloading = download.isPending || downloadGoogle.isPending;
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
@@ -66,10 +76,21 @@ export function DownloadProfileButton({
     }
   };
 
+  const searchWithGoogle = async () => {
+    setError(null);
+    try {
+      setProfiles(await listGoogle.mutateAsync());
+      setViaGoogle(true);
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  };
+
   const fetchProfile = async (profileId: string) => {
     setError(null);
     try {
-      await download.mutateAsync({ profileId, email, password });
+      if (viaGoogle) await downloadGoogle.mutateAsync(profileId);
+      else await download.mutateAsync({ profileId, email, password });
       reset(false);
       onDownloaded(profileId);
     } catch (e) {
@@ -110,10 +131,22 @@ export function DownloadProfileButton({
                 <Button type="button" variant="secondary" onClick={() => reset(false)}>
                   {accountMessages.cancel}
                 </Button>
-                <Button type="submit" disabled={list.isPending}>
+                <Button type="submit" disabled={list.isPending || listGoogle.isPending}>
                   {list.isPending ? m.searching : m.search}
                 </Button>
               </div>
+              {googleAvailable && (
+                <div className="flex justify-end border-t border-border pt-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={list.isPending || listGoogle.isPending}
+                    onClick={() => void searchWithGoogle()}
+                  >
+                    {listGoogle.isPending ? m.googleWaiting : m.searchGoogle}
+                  </Button>
+                </div>
+              )}
             </form>
           ) : (
             <div className="flex flex-col gap-3">
@@ -127,10 +160,10 @@ export function DownloadProfileButton({
                     <span className="font-medium">{profile.name}</span>
                     <Button
                       type="button"
-                      disabled={download.isPending}
+                      disabled={downloading}
                       onClick={() => void fetchProfile(profile.profileId)}
                     >
-                      {download.isPending ? m.downloading : m.download}
+                      {downloading ? m.downloading : m.download}
                     </Button>
                   </li>
                 ))}

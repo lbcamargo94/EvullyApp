@@ -28,6 +28,8 @@ export interface AccountApi {
   resetPassword(input: AccountResetPasswordInput): Promise<void>;
   /** Returns the session token (Bearer). */
   signIn(email: string, password: string): Promise<string>;
+  /** Signs in with Google's ID token and its nonce; returns the session token. */
+  signInWithGoogle(idToken: string, nonce: string): Promise<string>;
   me(token: string): Promise<Me>;
   registerDevice(token: string, deviceId: string, device: RegisterDeviceInput): Promise<void>;
   /** Returns when the server first connected the profile, ISO UTC. */
@@ -37,6 +39,17 @@ export interface AccountApi {
   listProfiles(token: string): Promise<AccountProfile[]>;
   push(token: string, input: SyncPushInput, idempotencyKey: string): Promise<SyncPushResult>;
   pull(token: string, profileId: string, cursor: number): Promise<SyncPullResult>;
+}
+
+/**
+ * Google sign-in in the system browser (BACKEND.md §6). Failures are
+ * `account.google_*` codes; the ID token is never logged.
+ */
+export interface GoogleSignIn {
+  /** A Google client is configured for this build. */
+  available(): boolean;
+  /** Resolves with Google's ID token and the nonce it must carry. */
+  signIn(): Promise<{ idToken: string; nonce: string }>;
 }
 
 /** The session token of each connected profile, encrypted by Windows (SECURITY.md §4.3). */

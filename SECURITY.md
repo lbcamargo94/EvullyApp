@@ -269,8 +269,20 @@ Evully Health e conversas do Coach.
   Cadastro com e-mail já usado e pedido de redefinição para e-mail
   desconhecido respondem igual ao caso normal (sem enumeração). Entrada
   sem senha, links por e-mail e troca de e-mail ficam desligados.
+- **Login com Google** (alpha.6): o desktop abre o Google no navegador do
+  sistema, que volta a um servidor de uma única vez em `127.0.0.1`
+  (RFC 8252) com PKCE, `state` e `nonce` aleatórios; o app troca o código
+  pelo ID token e o envia à API. A API só aceita ID token (o
+  redirecionamento e o callback pelo navegador ficam desligados) e confere
+  assinatura RS256 com as chaves do Google, emissor, audiência (o nosso
+  client id), validade de até 1 hora e o `nonce`, sempre obrigatório. O
+  cadastro pelo Google respeita `SIGNUP_ALLOWLIST`; a vinculação a uma
+  conta existente exige o e-mail confirmado dos dois lados. O ID token e o
+  código nunca vão ao log, ao renderer ou ao disco; a sessão de uma busca
+  em "Baixar perfil da conta" fica só na memória do processo principal,
+  por até 10 minutos.
 - **Limites de requisições**: 300 por minuto por IP em toda a API; 5 por
-  minuto por IP no login e no cadastro, gravados no banco. O IP vem do
+  minuto por IP no login (e-mail ou Google) e no cadastro, gravados no banco. O IP vem do
   socket, num cabeçalho que a API sobrescreve; o cliente não consegue
   forjá-lo.
 - **Better Auth** sem telemetria; as mensagens dele chegam ao log só a

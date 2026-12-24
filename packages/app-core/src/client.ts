@@ -447,6 +447,13 @@ export interface EvullyClient {
     /** Sync notices not dismissed yet (BACKEND.md §7.4). */
     notices(profileId: string): Promise<AccountSyncNotice[]>;
     dismissNotice(input: AccountDismissNoticeInput): Promise<null>;
+    /** Google sign-in exists in this build (BACKEND.md §6). */
+    googleAvailable(): Promise<boolean>;
+    /** Signs in with Google in the browser and connects the profile. */
+    connectGoogle(profileId: string): Promise<AccountStatus>;
+    /** Signs in with Google and lists; the session waits on the platform for the download. */
+    listRemoteGoogle(): Promise<AccountRemoteProfile[]>;
+    downloadGoogle(profileId: string): Promise<{ profileId: string }>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {

@@ -15,7 +15,7 @@ import { withNativeTheme } from './native-theme';
 import { withStartWithWindows } from './start-with-windows';
 import { electronCoach } from './electron-coach';
 import { electronAccount } from './electron-account';
-import { accountApiUrl, coachAvailable } from './features';
+import { accountApiUrl, coachAvailable, googleClient } from './features';
 import { electronDialogs } from './electron-dialogs';
 import { electronReportFiles } from './electron-report-files';
 import { electronExportFiles } from './electron-export-files';
@@ -199,7 +199,7 @@ async function start(): Promise<void> {
     coach: { ...electronCoach(secretsDirectory()), available: coachAvailable() },
     reportFiles: electronReportFiles,
     updater,
-    account: electronAccount(secretsDirectory(), accountApiUrl()),
+    account: electronAccount(secretsDirectory(), accountApiUrl(), googleClient()),
     logError: (message, error) => log.error(message, error),
     reminders: {
       notifier: electronNotifier(opens, () => showWindow(mainWindow ?? createWindow())),

@@ -29,6 +29,15 @@ describe('loadConfig', () => {
     expect(config.SIGNUP_ALLOWLIST).toEqual(['ana@example.com', 'bia@example.com']);
   });
 
+  it('reads the Google client id, empty meaning off, and refuses any other value', () => {
+    const clientId = '123-abc.apps.googleusercontent.com';
+    expect(loadConfig({ ...valid, GOOGLE_CLIENT_ID: clientId }).GOOGLE_CLIENT_ID).toBe(clientId);
+    expect(loadConfig({ ...valid, GOOGLE_CLIENT_ID: '' }).GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(() => loadConfig({ ...valid, GOOGLE_CLIENT_ID: 'not-a-client' })).toThrow(
+      new ConfigError(['GOOGLE_CLIENT_ID']),
+    );
+  });
+
   it('refuses to start without a database URL', () => {
     expect(() => loadConfig({ ...valid, DATABASE_URL: undefined })).toThrow(
       new ConfigError(['DATABASE_URL']),

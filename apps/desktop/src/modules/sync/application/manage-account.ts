@@ -12,6 +12,7 @@ import type { ProfileRepository } from '../../profiles/ports/profile-repository'
 import type { Clock, IdGenerator } from '../../shared/ports';
 import type {
   AccountApi,
+  GoogleSignIn,
   LocalSyncStore,
   SessionTokenStore,
   SyncConnection,
@@ -22,6 +23,8 @@ export interface AccountDeps {
   /** Only in development with `EVULLY_API_URL` until there is a public server (README §29.3). */
   available: boolean;
   api: AccountApi;
+  /** Google sign-in, when a client is configured (BACKEND.md §6). */
+  google: GoogleSignIn;
   tokens: SessionTokenStore;
   connections: SyncConnectionRepository;
   profiles: ProfileRepository;
@@ -52,6 +55,16 @@ async function statusOf(deps: AccountDeps, profileId: string): Promise<AccountSt
       notices: await deps.store.noticeCount(profileId),
     },
   };
+}
+
+/** Opens Google in the browser and signs in to the API with its ID token. */
+export async function signInWithGoogle(deps: AccountDeps): Promise<string> {
+  availableGuard(deps);
+  if (!deps.google.available()) {
+    throw new ValidationError('account.google_unavailable', 'Google sign-in is off in this build');
+  }
+  const { idToken, nonce } = await deps.google.signIn();
+  return deps.api.signInWithGoogle(idToken, nonce);
 }
 
 /** Ends a session on the server without failing the caller (offline, expired). */
@@ -124,17 +137,37 @@ export class ResetAccountPassword {
   }
 }
 
+/** Signs in with e-mail and password and connects the profile (`ConnectProfile`). */
+export class ConnectAccount {
+  constructor(private readonly deps: AccountDeps) {}
+
+  execute({ profileId, email, password }: AccountConnectInput): Promise<AccountStatus> {
+    return new ConnectProfile(this.deps).execute(profileId, () =>
+      this.deps.api.signIn(email, password),
+    );
+  }
+}
+
+/** Signs in with Google in the browser and connects the profile (`ConnectProfile`). */
+export class ConnectAccountWithGoogle {
+  constructor(private readonly deps: AccountDeps) {}
+
+  execute({ profileId }: { profileId: string }): Promise<AccountStatus> {
+    return new ConnectProfile(this.deps).execute(profileId, () => signInWithGoogle(this.deps));
+  }
+}
+
 /**
- * Signs in and connects the profile to the account (BACKEND.md §7.2): the
+ * Connects the profile to the account after `signIn` (BACKEND.md §7.2): the
  * installation is registered as a device, the profile joins the account's
  * first household, and the token is saved encrypted. A profile already
  * connected can only sign in again with the same account. Any failure after
  * the sign-in ends that session.
  */
-export class ConnectAccount {
+class ConnectProfile {
   constructor(private readonly deps: AccountDeps) {}
 
-  async execute({ profileId, email, password }: AccountConnectInput): Promise<AccountStatus> {
+  async execute(profileId: string, signIn: () => Promise<string>): Promise<AccountStatus> {
     const { api, tokens, connections } = this.deps;
     availableGuard(this.deps);
     await new GetProfile(this.deps.profiles).execute({ id: profileId });
@@ -143,7 +176,7 @@ export class ConnectAccount {
     }
     const existing = await connections.find(profileId);
     const previousToken = await tokens.read(profileId);
-    const token = await api.signIn(email, password);
+    const token = await signIn();
     try {
       await connections.save(await this.connect(profileId, token, existing));
       await tokens.save(profileId, token);
