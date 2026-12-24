@@ -27,8 +27,8 @@ const CODE_MINUTES = 10;
 
 /**
  * Endpoints left out: passwordless sign-in, link-based verification and reset
- * (the apps use codes), e-mail change, account deletion (our own flow,
- * alpha.6), user updates, and the browser redirect of social sign-in (the
+ * (the apps use codes), e-mail change, account deletion (our own flow
+ * in the privacy module), user updates, and the browser redirect of social sign-in (the
  * desktop sends Google's ID token instead).
  */
 const DISABLED_PATHS = [
@@ -122,7 +122,20 @@ export function createAuth(deps: AuthDependencies) {
       database: { generateId: () => deps.ids.next() },
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
-    user: { modelName: 'users', fields: { emailVerified: 'email_verified', ...timestamps } },
+    user: {
+      modelName: 'users',
+      fields: { emailVerified: 'email_verified', ...timestamps },
+      // Read with every session, so the sync can refuse an account waiting
+      // for deletion; only the privacy module writes it (BACKEND.md §6).
+      additionalFields: {
+        deletionDueAt: {
+          type: 'date',
+          required: false,
+          input: false,
+          fieldName: 'deletion_due_at',
+        },
+      },
+    },
     session: {
       modelName: 'sessions',
       fields: {

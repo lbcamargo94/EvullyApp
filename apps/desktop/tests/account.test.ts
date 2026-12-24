@@ -284,6 +284,7 @@ describe('HTTP account API (BACKEND.md §6)', () => {
       email: 'ana@example.com',
       emailVerified: true,
       households: [],
+      deletionDueAt: null,
     });
     await new HttpAccountApi(BASE, me.fetch).me('tok.sig');
     expect(me.requests[0]?.init.headers).toMatchObject({ authorization: 'Bearer tok.sig' });

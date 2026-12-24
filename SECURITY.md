@@ -281,6 +281,15 @@ Evully Health e conversas do Coach.
   código nunca vão ao log, ao renderer ou ao disco; a sessão de uma busca
   em "Baixar perfil da conta" fica só na memória do processo principal,
   por até 10 minutos.
+- **Exclusão e exportação da conta** (alpha.6): a exclusão exige a sessão
+  e um código de 6 dígitos enviado ao e-mail da conta, gerado com
+  aleatoriedade segura e guardado só como HMAC-SHA256 com o segredo da
+  API, preso à conta; vale 10 minutos e 5 tentativas, e um novo só sai
+  depois de um minuto. Confirmada, todas as sessões acabam na hora, e a
+  conta fica 30 dias em carência, sem sincronizar, antes da exclusão
+  definitiva em uma transação. O log da tarefa tem só a contagem. A
+  exportação devolve apenas dados da própria conta; no desktop, o arquivo
+  vai só para onde o usuário escolhe.
 - **Limites de requisições**: 300 por minuto por IP em toda a API; 5 por
   minuto por IP no login (e-mail ou Google) e no cadastro, gravados no banco. O IP vem do
   socket, num cabeçalho que a API sobrescreve; o cliente não consegue
@@ -316,7 +325,7 @@ Além do checklist do §3:
       texto puro nem no renderer (alpha.3).
 - [ ] Testes de isolamento entre contas e entre perfis em toda rota e na
       sincronização (alphas 2 a 5).
-- [ ] Exclusão de conta com carência e exclusão definitiva por tarefa
+- [x] Exclusão de conta com carência e exclusão definitiva por tarefa
       agendada (alpha.6).
 - [ ] TLS, segredos no cofre do provedor, backups com PITR e teste de
       restauração (alpha.7).

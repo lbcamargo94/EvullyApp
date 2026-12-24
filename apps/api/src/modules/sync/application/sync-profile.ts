@@ -27,8 +27,14 @@ export interface SyncDeps {
 
 type PushResult = SyncPushResult['results'][number];
 
-/** Only the account that owns a profile reads or writes its data (BACKEND.md §4.2). */
+/**
+ * Only the account that owns a profile reads or writes its data (BACKEND.md
+ * §4.2), and not while it waits for deletion (§6): cancelling it resumes sync.
+ */
 async function ownedProfile(deps: SyncDeps, actor: Actor, profileId: string): Promise<void> {
+  if (actor.deletionDueAt !== null) {
+    throw new ConflictError('account.deletion_pending', 'The account is waiting for deletion');
+  }
   const profile = await deps.profiles.find(profileId);
   if (!profile || profile.ownerUserId !== actor.id || profile.deletedAt !== null) {
     throw new NotFoundError('profile.not_found', 'Profile not found');

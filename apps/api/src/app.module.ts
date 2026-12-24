@@ -8,16 +8,20 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { SyncModule } from './modules/sync/sync.module';
 import type { EmailSender } from './modules/notifications/ports/email-sender';
 import { GOOGLE_ID_TOKEN } from './modules/auth/adapters/better-auth';
 import type { GoogleIdTokenVerifier } from './modules/auth/adapters/google-id-token';
+import type { Clock } from './common/ports';
 
 /** Replacements for external services, used by tests. */
 export interface AppOverrides {
   emailSender?: EmailSender;
   /** Checks Google ID tokens against test keys instead of Google's. */
   googleIdToken?: GoogleIdTokenVerifier;
+  /** Moves time forward, e.g. past a deletion's grace period. */
+  clock?: Clock;
 }
 
 @Module({})
@@ -32,13 +36,14 @@ export class AppModule {
       ],
       exports: [API_CONFIG, GOOGLE_ID_TOKEN],
       imports: [
-        CommonModule,
+        CommonModule.forRoot(overrides.clock),
         DatabaseModule,
         NotificationsModule.forRoot(overrides.emailSender),
         AuthModule,
         AccountsModule,
         ProfilesModule,
         SyncModule,
+        PrivacyModule,
         HealthModule,
       ],
     };

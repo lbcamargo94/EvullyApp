@@ -20,6 +20,7 @@ export class GetMe {
       email: actor.email,
       emailVerified: actor.emailVerified,
       households,
+      deletionDueAt: actor.deletionDueAt,
     };
   }
 }

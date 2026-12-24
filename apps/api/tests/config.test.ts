@@ -18,7 +18,15 @@ describe('loadConfig', () => {
       API_HOST: '127.0.0.1',
       API_PORT: 3000,
       SIGNUP_ALLOWLIST: [],
+      JOBS_ENABLED: true,
     });
+  });
+
+  it('turns the background jobs off with JOBS_ENABLED=false', () => {
+    expect(loadConfig({ ...valid, JOBS_ENABLED: 'false' }).JOBS_ENABLED).toBe(false);
+    expect(() => loadConfig({ ...valid, JOBS_ENABLED: 'maybe' })).toThrow(
+      new ConfigError(['JOBS_ENABLED']),
+    );
   });
 
   it('reads the sign-up allowlist as a trimmed list', () => {

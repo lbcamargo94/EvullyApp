@@ -301,6 +301,11 @@ export const ipcEvullyClient: EvullyClient = {
     connectGoogle: (profileId) => call('account:connect-google', { profileId }),
     listRemoteGoogle: () => call('account:list-remote-google', undefined),
     downloadGoogle: (profileId) => call('account:download-google', { profileId }),
+    exportData: (profileId) => call('account:export', { profileId }),
+    deletion: (profileId) => call('account:deletion', { profileId }),
+    sendDeletionCode: (profileId) => call('account:deletion-code', { profileId }),
+    deleteAccount: (input) => call('account:delete', input),
+    cancelDeletion: (profileId) => call('account:cancel-deletion', { profileId }),
   },
   backup: {
     status: () => call('backup:status', undefined),

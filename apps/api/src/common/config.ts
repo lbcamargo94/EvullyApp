@@ -23,6 +23,8 @@ const configSchema = z.object({
   MAIL_FROM: z.string().min(3),
   /** Comma-separated e-mails allowed to create an account (README §29.3). */
   SIGNUP_ALLOWLIST: list,
+  /** Runs the background jobs (pg-boss, BACKEND.md §10) in this process; tests turn them off. */
+  JOBS_ENABLED: z.stringbool().default(true),
   /** OAuth client id of the desktop app on Google Cloud; without it, Google sign-in is off. */
   GOOGLE_CLIENT_ID: z.preprocess(
     (value) => (value === '' ? undefined : value),

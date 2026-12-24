@@ -1,9 +1,12 @@
 import {
+  accountDeletionSchema,
+  accountExportSchema,
   accountProfileSchema,
   meSchema,
   profileConnectionSchema,
   syncPullResultSchema,
   syncPushResultSchema,
+  type AccountExport,
   type AccountProfile,
   type AccountResetPasswordInput,
   type AccountSignUpInput,
@@ -43,12 +46,16 @@ const CODE_ERRORS: Record<string, string> = {
   'device.not_found': 'account.device_not_found',
   'sync.invalid_reference': 'account.sync_refused',
   'sync.wrong_profile': 'account.sync_refused',
+  'account.deletion_code_invalid': 'account.deletion_code_invalid',
 };
 
 const CONFLICTS: Record<string, string> = {
   'profile.taken': 'account.profile_taken',
   'device.taken': 'account.device_taken',
   'sync.record_taken': 'account.sync_refused',
+  'account.deletion_pending': 'account.deletion_pending',
+  'account.deletion_code_wait': 'account.deletion_code_wait',
+  'account.deletion_not_found': 'account.deletion_not_found',
 };
 
 /** Maps an API failure to a stable `account.*` code; messages never carry user data. */
@@ -89,7 +96,7 @@ export class HttpAccountApi implements AccountApi {
   ) {}
 
   private async request(
-    method: 'GET' | 'POST' | 'PUT',
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
     call: Call,
     body?: object,
@@ -205,5 +212,23 @@ export class HttpAccountApi implements AccountApi {
       token,
     );
     return bodyOf(response, syncPullResultSchema);
+  }
+
+  async exportAccount(token: string): Promise<AccountExport> {
+    const response = await this.request('GET', '/v1/account/export', 'session', undefined, token);
+    return bodyOf(response, accountExportSchema);
+  }
+
+  async sendDeletionCode(token: string): Promise<void> {
+    await this.request('POST', '/v1/account/deletion/code', 'session', {}, token);
+  }
+
+  async confirmDeletion(token: string, code: string): Promise<string> {
+    const response = await this.request('POST', '/v1/account/deletion', 'session', { code }, token);
+    return (await bodyOf(response, accountDeletionSchema)).dueAt;
+  }
+
+  async cancelDeletion(token: string): Promise<void> {
+    await this.request('DELETE', '/v1/account/deletion', 'session', undefined, token);
   }
 }

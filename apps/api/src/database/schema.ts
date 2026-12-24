@@ -8,6 +8,10 @@ export interface UsersTable {
   name: string;
   email: string;
   email_verified: Generated<boolean>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  /** Migration 0005: set while a deletion waits for its grace period (BACKEND.md §6). */
+  deletion_requested_at: Timestamp | null;
+  deletion_due_at: Timestamp | null;
 }
 
 export interface HouseholdsTable {
@@ -75,6 +79,25 @@ export interface SyncReceiptsTable {
   created_at: Timestamp;
 }
 
+/** The code that confirms an account deletion (migration 0005); only its hash is kept. */
+export interface AccountDeletionCodesTable {
+  user_id: string;
+  code_hash: string;
+  sent_at: Timestamp;
+  expires_at: Timestamp;
+  attempts: Generated<number>;
+}
+
+/** Better Auth's sessions; only deleted here, when a deletion is confirmed. */
+export interface SessionsTable {
+  user_id: string;
+}
+
+/** Better Auth's codes; only the identifier is read, to delete an account's codes. */
+export interface VerificationsTable {
+  identifier: string;
+}
+
 export interface Database {
   users: UsersTable;
   households: HouseholdsTable;
@@ -84,4 +107,7 @@ export interface Database {
   profile_details: ProfileDetailsTable;
   sync_conflicts: SyncConflictsTable;
   sync_receipts: SyncReceiptsTable;
+  account_deletion_codes: AccountDeletionCodesTable;
+  sessions: SessionsTable;
+  verifications: VerificationsTable;
 }

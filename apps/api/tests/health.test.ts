@@ -72,6 +72,7 @@ describe('API with PostgreSQL', () => {
         select table_name as name from information_schema.tables
         where table_schema = 'public' order by table_name`.execute(db);
       expect(tables.rows.map((row) => row.name)).toEqual([
+        'account_deletion_codes',
         'auth_accounts',
         'body_measurement_values',
         'body_measurements',

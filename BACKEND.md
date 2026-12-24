@@ -128,7 +128,8 @@ atualizar.
 | 2FA | Opcional (TOTP) na Fase 2; recomendado para profissionais na Fase 3 |
 | Senha | De 10 a 128 caracteres, sem regras de composição (NIST SP 800-63B); hash scrypt do Better Auth; limite de tentativas; redefinição por código, que encerra as outras sessões |
 | Sessões | Lista de dispositivos conectados, com opção de encerrar cada um |
-| Exclusão de conta | Disponível no app (exigência da App Store e da LGPD): confirmação, período de carência de 30 dias, exportação oferecida antes, exclusão definitiva por tarefa agendada |
+| Exclusão de conta | Disponível no app (exigência da App Store e da LGPD), no módulo `privacy` (V2.0 alpha.6): `POST /v1/account/deletion/code` manda um código de 6 dígitos por e-mail (no máximo um por minuto, vale 10 minutos e 5 tentativas, guardado como HMAC); `POST /v1/account/deletion` com o código marca a exclusão para daqui a **30 dias** e encerra todas as sessões; a exportação é oferecida antes. Na carência, a conta entra normalmente, `GET /v1/me` traz `deletionDueAt`, a sincronização responde `409 account.deletion_pending` e `DELETE /v1/account/deletion` cancela. A exclusão definitiva roda numa tarefa diária (§10) e apaga perfis com seus registros, famílias sem outros membros, sessões, dispositivos, métodos de entrada e a conta. Os dados nos aparelhos não são apagados |
+| Exportação | `GET /v1/account/export` (V2.0 alpha.6): JSON com a conta, as famílias e cada perfil da conta com todos os registros e avisos no formato da sincronização (§7.3); funciona também na carência |
 
 ## 7. Sincronização
 
@@ -308,7 +309,10 @@ copia todo o histórico do perfil de demonstração e compara as tabelas.
 | Outbox | Eventos internos gravados na mesma transação e processados depois (ex.: assinatura alterada → atualizar entitlements) |
 
 Implementadas com **pg-boss**: filas e agendamentos no próprio
-PostgreSQL, com novas tentativas e fila de falhas.
+PostgreSQL (esquema `pgboss`), com novas tentativas e fila de falhas. A
+primeira (V2.0 alpha.6) é `account-purge`, todo dia às 03:00 de Brasília,
+com 3 novas tentativas. `JOBS_ENABLED=false` desliga as tarefas no
+processo (os testes fazem isso).
 
 ## 11. Observabilidade
 

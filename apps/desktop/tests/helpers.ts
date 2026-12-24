@@ -5,6 +5,7 @@ import {
   type SyncPushResult,
 } from '@evully/contracts';
 import {
+  ConflictError,
   parseLocalDate,
   resolveSyncChange,
   SYNC_HISTORY_TABLES,
@@ -182,6 +183,10 @@ export function memoryAccount(available = true) {
     googleFailure: 'account.google_cancelled',
     googleClient: true,
     googleRounds: 0,
+    /** Account id → due date of its deletion (BACKEND.md §6). */
+    deletions: new Map<string, string>(),
+    /** The code the deletion e-mail carries. */
+    deletionCode: '123456',
   };
   const call = (name: keyof AccountApi) => {
     state.calls.push(name);
@@ -201,6 +206,9 @@ export function memoryAccount(available = true) {
   };
   const household = (accountId: string) => `${accountId.slice(0, -4)}h001`;
   const ownProfile = (token: string, profileId: string) => {
+    if (state.deletions.has(accountOf(token).id)) {
+      throw new ConflictError('account.deletion_pending', 'Waiting for deletion');
+    }
     if (state.profiles.get(profileId) !== accountOf(token).id) {
       throw new ValidationError('account.profile_not_found', 'Profile not found');
     }
@@ -239,6 +247,7 @@ export function memoryAccount(available = true) {
         email: account.email,
         emailVerified: true,
         households: [{ id: household(account.id), name: 'Casa', role: 'owner' }],
+        deletionDueAt: state.deletions.get(account.id) ?? null,
       };
     },
     registerDevice: async (token, deviceId) => {
@@ -349,6 +358,59 @@ export function memoryAccount(available = true) {
         nextCursor: page.at(-1)?.version ?? cursor,
         hasMore: after.length > state.pageSize,
       };
+    },
+    exportAccount: async (token) => {
+      call('exportAccount');
+      const account = accountOf(token);
+      return {
+        format: 'evully-account-export',
+        version: 1,
+        exportedAt: '2026-10-07T10:00:00.000Z',
+        account: {
+          id: account.id,
+          name: account.name,
+          email: account.email,
+          createdAt: '2026-10-01T10:00:00.000Z',
+          deletionDueAt: state.deletions.get(account.id) ?? null,
+        },
+        households: [{ id: household(account.id), name: 'Casa', role: 'owner' }],
+        profiles: [...state.profiles.entries()]
+          .filter(([, owner]) => owner === account.id)
+          .map(([profileId]) => ({
+            profileId,
+            householdId: household(account.id),
+            connectedAt: '2026-10-07T10:00:05.000Z',
+            records: [...state.records.values()]
+              .filter((record) => record.profileId === profileId)
+              .map((record) => structuredClone(record.change)),
+            notices: [],
+          })),
+      };
+    },
+    sendDeletionCode: async (token) => {
+      call('sendDeletionCode');
+      if (state.deletions.has(accountOf(token).id)) {
+        throw new ConflictError('account.deletion_pending', 'Waiting for deletion');
+      }
+    },
+    confirmDeletion: async (token, code) => {
+      call('confirmDeletion');
+      const account = accountOf(token);
+      if (code !== state.deletionCode) {
+        throw new ValidationError('account.deletion_code_invalid', 'Invalid code');
+      }
+      const dueAt = '2026-11-06T10:00:00.000Z';
+      state.deletions.set(account.id, dueAt);
+      for (const session of [...state.sessions]) {
+        if (session.startsWith(`${account.email}|`)) state.sessions.delete(session);
+      }
+      return dueAt;
+    },
+    cancelDeletion: async (token) => {
+      call('cancelDeletion');
+      if (!state.deletions.delete(accountOf(token).id)) {
+        throw new ValidationError('account.deletion_not_found', 'No deletion');
+      }
     },
   };
   const store: SessionTokenStore = {

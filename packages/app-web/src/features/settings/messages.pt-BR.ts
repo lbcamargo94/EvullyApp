@@ -464,6 +464,33 @@ export const accountMessages = {
   disconnectBody:
     'O perfil continua neste computador com todos os registros e para de sincronizar. A sessão da conta é encerrada aqui e nada é apagado na conta.',
   cancel: 'Cancelar',
+  dataTitle: 'Seus dados na conta',
+  dataBody:
+    'Baixe uma cópia de tudo o que a conta guarda no servidor, ou exclua a conta. Excluir a conta não apaga nada deste computador.',
+  exportData: 'Exportar dados da conta',
+  exporting: 'Exportando…',
+  exported: (file: string) => `Dados da conta salvos em “${file}”.`,
+  deleteAccount: 'Excluir conta',
+  deleteTitle: 'Excluir a sua conta Evully?',
+  deleteBody:
+    'A conta e todos os dados guardados no servidor serão apagados 30 dias depois da confirmação. Até lá, você pode cancelar entrando na conta de novo. Os perfis deste computador continuam aqui, com todos os registros, e param de sincronizar.',
+  deleteExportFirst: 'Se quiser guardar uma cópia, exporte os dados antes.',
+  sendDeleteCode: 'Enviar código por e-mail',
+  sendingCode: 'Enviando…',
+  deleteCodeSent: (email: string) =>
+    `Enviamos um código de 6 números para ${email}. Ele vale por 10 minutos.`,
+  resendCode: 'Enviar outro código',
+  confirmDelete: 'Excluir conta',
+  deleting: 'Excluindo…',
+  deleteScheduled: (date: string) => `Sua conta será excluída em ${date}`,
+  deleteScheduledBody:
+    'Os perfis deste computador continuam aqui e não sincronizam mais. Para desistir, entre na conta de novo até essa data e escolha “Cancelar exclusão”.',
+  deletionPendingTitle: (date: string | null) =>
+    date ? `Sua conta será excluída em ${date}` : 'Sua conta está marcada para exclusão',
+  deletionPendingBody:
+    'A sincronização fica pausada até lá. Se mudou de ideia, cancele a exclusão: a conta e os dados continuam como estavam.',
+  cancelDeletion: 'Cancelar exclusão',
+  cancellingDeletion: 'Cancelando…',
   errors: {
     'account.invalid_credentials': 'E-mail ou senha incorretos.',
     'account.email_not_verified': 'Confirme o seu e-mail antes de entrar.',
@@ -491,6 +518,12 @@ export const accountMessages = {
     'account.google_failed': 'Não foi possível entrar com o Google. Tente de novo.',
     'account.google_link_refused':
       'Já existe uma conta com este e-mail. Entre com o e-mail e a senha.',
+    'account.not_connected': 'Este perfil não está conectado a uma conta.',
+    'account.deletion_pending':
+      'A conta está marcada para exclusão. Cancele a exclusão para voltar a sincronizar.',
+    'account.deletion_code_wait': 'Espere um minuto para pedir outro código.',
+    'account.deletion_code_invalid': 'Código incorreto ou expirado. Confira, ou peça outro código.',
+    'account.deletion_not_found': 'Não há exclusão para cancelar.',
   } as Record<string, string>,
   genericError: 'Não foi possível concluir agora. Tente de novo.',
 };
