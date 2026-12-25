@@ -23,6 +23,7 @@ import {
 import { Alert, Button, Card, ConfirmDialog, Field, Input } from '@evully/ui';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AccountData, deletionDate, DeletionPending } from './account-data';
+import { ConsentPending, TermsAgreement } from './account-terms';
 import { accountMessages as m } from './messages.pt-BR';
 import { SyncNotices } from './sync-notices';
 
@@ -64,6 +65,9 @@ export function AccountSection({ profileId }: { profileId: string }) {
   const { data } = useAccountStatus(profileId);
   // Date of the deletion just confirmed here; the profile is local only now.
   const [scheduled, setScheduled] = useState<string | null>(null);
+  // E-mail of the account created here with the terms accepted; the
+  // acceptance is recorded once that same account is connected.
+  const [signedUpEmail, setSignedUpEmail] = useState<string | null>(null);
   if (!data?.available) return null;
   return (
     <Card aria-labelledby="account-title">
@@ -79,9 +83,18 @@ export function AccountSection({ profileId }: { profileId: string }) {
         </Alert>
       )}
       {data.connection && !data.connection.needsSignIn ? (
-        <Connected profileId={profileId} connection={data.connection} onDeleted={setScheduled} />
+        <Connected
+          profileId={profileId}
+          connection={data.connection}
+          onDeleted={setScheduled}
+          acceptedAtSignUp={signedUpEmail === data.connection.accountEmail.toLowerCase()}
+        />
       ) : (
-        <SignedOut profileId={profileId} status={data} />
+        <SignedOut
+          profileId={profileId}
+          status={data}
+          onTermsAccepted={(email) => setSignedUpEmail(email.toLowerCase())}
+        />
       )}
     </Card>
   );
@@ -91,16 +104,19 @@ function Connected({
   profileId,
   connection,
   onDeleted,
+  acceptedAtSignUp,
 }: {
   profileId: string;
   connection: NonNullable<AccountStatus['connection']>;
   onDeleted: (dueAt: string) => void;
+  acceptedAtSignUp: boolean;
 }) {
   const disconnect = useDisconnectAccount(profileId);
   const sync = useSyncAccount(profileId);
   const [confirming, setConfirming] = useState(false);
   const { lastSyncedAt, pendingChanges, syncError } = connection;
   const deletionPending = syncError === 'account.deletion_pending' && !sync.isError;
+  const consentPending = syncError === 'account.consent_pending' && !sync.isError;
   return (
     <div className="flex flex-col gap-3">
       <Alert tone="success" title={m.connectedTo(connection.accountName, connection.accountEmail)}>
@@ -111,10 +127,11 @@ function Connected({
         {pendingChanges > 0 && ` ${m.pending(pendingChanges)}`}
       </p>
       {deletionPending && <DeletionPending profileId={profileId} />}
-      {(syncError || sync.isError) && !deletionPending && (
-        <Alert tone="caution" title={m.syncFailed}>
-          {sync.isError ? messageOf(sync.error) : messageOfCode(syncError ?? '')} {m.syncRetry}
-        </Alert>
+      {consentPending && (
+        <ConsentPending profileId={profileId} acceptedAtSignUp={acceptedAtSignUp} />
+      )}
+      {!deletionPending && !consentPending && (
+        <SyncFailure syncError={syncError} failure={sync.isError ? sync.error : null} />
       )}
       <SyncNotices profileId={profileId} count={connection.notices} />
       <div className="flex flex-wrap gap-2">
@@ -146,7 +163,25 @@ function Connected({
   );
 }
 
-function SignedOut({ profileId, status }: { profileId: string; status: AccountStatus }) {
+/** The last sync failed (stored) or the one just asked for did (`failure`). */
+function SyncFailure({ syncError, failure }: { syncError: string | null; failure: unknown }) {
+  if (!syncError && !failure) return null;
+  return (
+    <Alert tone="caution" title={m.syncFailed}>
+      {failure ? messageOf(failure) : messageOfCode(syncError ?? '')} {m.syncRetry}
+    </Alert>
+  );
+}
+
+function SignedOut({
+  profileId,
+  status,
+  onTermsAccepted,
+}: {
+  profileId: string;
+  status: AccountStatus;
+  onTermsAccepted: (email: string) => void;
+}) {
   const [mode, setMode] = useState<Mode>('sign-in');
   const [email, setEmail] = useState(status.connection?.accountEmail ?? '');
   const [notice, setNotice] = useState<string | null>(null);
@@ -169,7 +204,7 @@ function SignedOut({ profileId, status }: { profileId: string; status: AccountSt
       {notice && <Alert tone="success" title={notice} />}
       {mode === 'sign-in' && <SignInForm profileId={profileId} flow={flow} />}
       {mode === 'sign-in' && <GoogleSignIn profileId={profileId} />}
-      {mode === 'sign-up' && <SignUpForm flow={flow} />}
+      {mode === 'sign-up' && <SignUpForm flow={flow} onTermsAccepted={onTermsAccepted} />}
       {mode === 'verify' && <VerifyForm flow={flow} />}
       {mode === 'forgot' && <ForgotForm flow={flow} />}
       {mode === 'reset' && <ResetForm flow={flow} />}
@@ -326,8 +361,15 @@ function GoogleSignIn({ profileId }: { profileId: string }) {
   );
 }
 
-function SignUpForm({ flow }: { flow: Flow }) {
+function SignUpForm({
+  flow,
+  onTermsAccepted,
+}: {
+  flow: Flow;
+  onTermsAccepted: (email: string) => void;
+}) {
   const signUp = useSignUpAccount();
+  const [terms, setTerms] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState(flow.email);
   const [password, setPassword] = useState('');
@@ -337,10 +379,14 @@ function SignUpForm({ flow }: { flow: Flow }) {
     const input = { name, email, password };
     const problem = invalid(accountSignUpInputSchema, input);
     if (problem) return setError(problem);
+    if (!terms) return setError(m.termsRequired);
     setError(null);
     signUp.mutate(input, {
       onSettled: () => setPassword(''),
-      onSuccess: () => flow.go('verify', email.trim()),
+      onSuccess: () => {
+        onTermsAccepted(email.trim());
+        flow.go('verify', email.trim());
+      },
       onError: (err) => setError(messageOf(err)),
     });
   };
@@ -357,6 +403,7 @@ function SignUpForm({ flow }: { flow: Flow }) {
       </Field>
       <EmailField value={email} onChange={setEmail} />
       <PasswordField label={m.password} value={password} onChange={setPassword} isNew />
+      <TermsAgreement id="account-terms" checked={terms} onChange={setTerms} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={signUp.isPending}>
           {m.createAccount}

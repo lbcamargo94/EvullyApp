@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Post, UseGuards } from '@nestjs/common';
 import {
   accountDeletionConfirmSchema,
+  consentInputSchema,
   type AccountDeletion,
   type AccountExport,
 } from '@evully/contracts';
@@ -12,9 +13,10 @@ import {
   ConfirmAccountDeletion,
   SendDeletionCode,
 } from '../application/account-deletion';
+import { AcceptConsent } from '../application/accept-consent';
 import { ExportAccount } from '../application/export-account';
 
-/** Data export and account deletion (BACKEND.md §6, §14). */
+/** Data export, consents and account deletion (BACKEND.md §6, §14). */
 @Controller('v1/account')
 @UseGuards(SessionGuard)
 export class PrivacyController {
@@ -23,11 +25,18 @@ export class PrivacyController {
     @Inject(SendDeletionCode) private readonly sendCode: SendDeletionCode,
     @Inject(ConfirmAccountDeletion) private readonly confirm: ConfirmAccountDeletion,
     @Inject(CancelAccountDeletion) private readonly cancel: CancelAccountDeletion,
+    @Inject(AcceptConsent) private readonly accept: AcceptConsent,
   ) {}
 
   @Get('export')
   export(@CurrentActor() actor: Actor): Promise<AccountExport> {
     return this.exportAccount.execute(actor);
+  }
+
+  @Post('consents')
+  @HttpCode(204)
+  consent(@CurrentActor() actor: Actor, @Body() body: unknown): Promise<void> {
+    return this.accept.execute(actor, parseInput(consentInputSchema, body));
   }
 
   @Post('deletion/code')

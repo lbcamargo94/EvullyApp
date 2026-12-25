@@ -24,7 +24,17 @@ const inner = [...node, ...infra, 'adm-zip', 'zod', '**/adapters/**', '**/main/*
 const ui = ['react', 'react-dom', 'react-dom/*', '@radix-ui/*', '@evully/ui', '@evully/app-web'];
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/release/**', '**/coverage/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
+      '**/out/**',
+      '**/dist/**',
+      '**/release/**',
+      '**/coverage/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -58,6 +68,19 @@ export default tseslint.config(
   {
     files: ['packages/contracts/src/**'],
     rules: forbid('packages/contracts', [...node, ...infra, ...ui, '@evully/*']),
+  },
+  {
+    // Legal texts are plain data: only the domain's version and rules.
+    files: ['packages/legal/src/**'],
+    rules: forbid('packages/legal', [
+      ...node,
+      ...infra,
+      ...ui,
+      'zod',
+      '@evully/contracts',
+      '@evully/app-*',
+      '@evully/tokens',
+    ]),
   },
   {
     files: ['packages/app-core/src/**'],

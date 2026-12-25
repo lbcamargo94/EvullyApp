@@ -149,6 +149,12 @@ export function useCancelDeletion(profileId: string) {
   });
 }
 
+/** Terms of use and privacy policy in force (BACKEND.md §14). */
+export function useAcceptTerms(profileId: string) {
+  const client = useEvullyClient();
+  return useStatusMutation(profileId, () => accountOf(client).acceptTerms(profileId));
+}
+
 export function useDisconnectAccount(profileId: string) {
   const client = useEvullyClient();
   return useStatusMutation(profileId, () => accountOf(client).disconnect(profileId));

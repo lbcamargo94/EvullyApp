@@ -47,6 +47,7 @@ const CODE_ERRORS: Record<string, string> = {
   'sync.invalid_reference': 'account.sync_refused',
   'sync.wrong_profile': 'account.sync_refused',
   'account.deletion_code_invalid': 'account.deletion_code_invalid',
+  'account.consent_outdated': 'account.consent_outdated',
 };
 
 const CONFLICTS: Record<string, string> = {
@@ -56,6 +57,7 @@ const CONFLICTS: Record<string, string> = {
   'account.deletion_pending': 'account.deletion_pending',
   'account.deletion_code_wait': 'account.deletion_code_wait',
   'account.deletion_not_found': 'account.deletion_not_found',
+  'account.consent_pending': 'account.consent_pending',
 };
 
 /** Maps an API failure to a stable `account.*` code; messages never carry user data. */
@@ -230,5 +232,9 @@ export class HttpAccountApi implements AccountApi {
 
   async cancelDeletion(token: string): Promise<void> {
     await this.request('DELETE', '/v1/account/deletion', 'session', undefined, token);
+  }
+
+  async acceptConsent(token: string, version: string): Promise<void> {
+    await this.request('POST', '/v1/account/consents', 'session', { version }, token);
   }
 }

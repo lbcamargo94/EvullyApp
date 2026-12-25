@@ -18,9 +18,24 @@ export interface AccountRecord {
   deletionDueAt: string | null;
 }
 
+export interface ConsentEntry {
+  id: string;
+  document: 'terms' | 'privacy';
+  version: string;
+  /** ISO 8601 UTC. */
+  acceptedAt: string;
+}
+
 /** Account deletion and export on the server (BACKEND.md §6, §14). */
 export interface PrivacyRepository {
   account(userId: string): Promise<AccountRecord | null>;
+  /** The account's accepted versions, oldest first. */
+  consents(userId: string): Promise<ConsentEntry[]>;
+  /**
+   * Records the entries (a version already accepted is kept as it was) and
+   * marks `version` as the account's, in one transaction.
+   */
+  acceptConsent(userId: string, version: string, entries: ConsentEntry[]): Promise<void>;
   findCode(userId: string): Promise<DeletionCodeRecord | null>;
   /** Replaces the account's code, with no attempts. */
   saveCode(userId: string, code: DeletionCodeRecord): Promise<void>;

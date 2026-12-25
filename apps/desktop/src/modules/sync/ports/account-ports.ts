@@ -47,6 +47,8 @@ export interface AccountApi {
   /** Schedules the deletion and ends every session; returns its due date, ISO UTC. */
   confirmDeletion(token: string, code: string): Promise<string>;
   cancelDeletion(token: string): Promise<void>;
+  /** Accepts the terms of use and privacy policy of `version` (BACKEND.md §14). */
+  acceptConsent(token: string, version: string): Promise<void>;
 }
 
 /**

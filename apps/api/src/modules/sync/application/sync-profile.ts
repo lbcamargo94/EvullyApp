@@ -7,6 +7,7 @@ import type {
 } from '@evully/contracts';
 import {
   ConflictError,
+  isConsentPending,
   NotFoundError,
   resolveSyncChange,
   SYNC_HISTORY_TABLES,
@@ -30,10 +31,14 @@ type PushResult = SyncPushResult['results'][number];
 /**
  * Only the account that owns a profile reads or writes its data (BACKEND.md
  * §4.2), and not while it waits for deletion (§6): cancelling it resumes sync.
+ * Nor before the terms in force are accepted (§14).
  */
 async function ownedProfile(deps: SyncDeps, actor: Actor, profileId: string): Promise<void> {
   if (actor.deletionDueAt !== null) {
     throw new ConflictError('account.deletion_pending', 'The account is waiting for deletion');
+  }
+  if (isConsentPending(actor.consentVersion)) {
+    throw new ConflictError('account.consent_pending', 'The terms in force are not accepted');
   }
   const profile = await deps.profiles.find(profileId);
   if (!profile || profile.ownerUserId !== actor.id || profile.deletedAt !== null) {

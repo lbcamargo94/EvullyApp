@@ -23,7 +23,7 @@ export interface ExportDeps {
 
 /**
  * Everything the server keeps about the account, as JSON (LGPD art. 18,
- * BACKEND.md §14): the account, its households, and each of its profiles
+ * BACKEND.md §14): the account, its households, its consents, and each of its profiles
  * with every record and notice. Also works while a deletion waits.
  */
 export class ExportAccount {
@@ -49,6 +49,11 @@ export class ExportAccount {
       exportedAt: clock.nowIso(),
       account,
       households: await households.listForUser(actor.id),
+      consents: (await repository.consents(actor.id)).map(({ document, version, acceptedAt }) => ({
+        document,
+        version,
+        acceptedAt,
+      })),
       profiles: exported,
     };
   }

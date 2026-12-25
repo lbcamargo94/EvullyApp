@@ -68,6 +68,7 @@ Same for any doc over ~300 lines.
 | Tests (desktop tests run under Electron) | `npm test` |
 | API: local PostgreSQL, migrate, run (copy `apps/api/.env.example` to `.env`) | `docker compose up -d`, `npm run api:migrate`, `npm run api:dev` |
 | API integration tests (Testcontainers; Docker running) | `npm run api:test` |
+| Site (static legal pages, `apps/site`): dev / build to `apps/site/out` | `npm run dev -w @evully/site` / `npm run site:build` |
 | API tests without Docker: any PostgreSQL, e.g. `npx pglite-server` | `TEST_DATABASE_URL=postgres://… npm run api:test` |
 | End-to-end flows (builds first, Playwright on the real app) | `npm run e2e` |
 | Format | `npm run format` / `npm run format:check` |

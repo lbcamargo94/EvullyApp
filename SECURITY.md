@@ -290,6 +290,12 @@ Evully Health e conversas do Coach.
   definitiva em uma transação. O log da tarefa tem só a contagem. A
   exportação devolve apenas dados da própria conta; no desktop, o arquivo
   vai só para onde o usuário escolhe.
+- **Termos e consentimento** (alpha.6): o consentimento para os dados de
+  saúde é específico e destacado (LGPD art. 11, I), numa caixa nunca
+  marcada por padrão, com os textos abertos no próprio app. O servidor
+  guarda cada aceite com versão e data, sem apagar o histórico, e não
+  sincroniza dados de uma conta sem o aceite da versão em vigor. Os textos
+  não publicam CPF, endereço ou telefone (teste em `packages/legal`).
 - **Limites de requisições**: 300 por minuto por IP em toda a API; 5 por
   minuto por IP no login (e-mail ou Google) e no cadastro, gravados no banco. O IP vem do
   socket, num cabeçalho que a API sobrescreve; o cliente não consegue
@@ -327,6 +333,10 @@ Além do checklist do §3:
       sincronização (alphas 2 a 5).
 - [x] Exclusão de conta com carência e exclusão definitiva por tarefa
       agendada (alpha.6).
+- [x] Termos de uso e política de privacidade com aceite registrado por
+      versão (alpha.6).
+- [ ] Revisão dos termos e da política por um advogado, e e-mail
+      `privacidade@evully.com.br` funcionando (antes da produção, alpha.7).
 - [ ] TLS, segredos no cofre do provedor, backups com PITR e teste de
       restauração (alpha.7).
 

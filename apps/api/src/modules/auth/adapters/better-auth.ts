@@ -126,8 +126,15 @@ export function createAuth(deps: AuthDependencies) {
       modelName: 'users',
       fields: { emailVerified: 'email_verified', ...timestamps },
       // Read with every session, so the sync can refuse an account waiting
-      // for deletion; only the privacy module writes it (BACKEND.md §6).
+      // for deletion or without the terms accepted; only the privacy module
+      // writes them (BACKEND.md §6, §14).
       additionalFields: {
+        consentVersion: {
+          type: 'string',
+          required: false,
+          input: false,
+          fieldName: 'consent_version',
+        },
         deletionDueAt: {
           type: 'date',
           required: false,

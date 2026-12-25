@@ -8,12 +8,12 @@ import { join } from 'node:path';
 
 const OUTPUT = 'THIRD_PARTY_NOTICES';
 
-// Production dependencies of every workspace except the API (a server, never shipped in the
-// desktop app), plus packages the desktop app bundles from its devDependencies (Vite inlines
+// Production dependencies of every workspace except the API (a server) and the site (static
+// pages), neither shipped in the desktop app, plus packages the desktop app bundles from its devDependencies (Vite inlines
 // them into out/), each with its production dependencies. Electron's runtime ships, its tooling
 // does not. The tree is walked here instead of trusting npm's "prod" flag: an optional peer
 // (better-auth → vitest) marks the whole test toolchain as production.
-const EXCLUDED_WORKSPACES = new Set(['@evully/api']);
+const EXCLUDED_WORKSPACES = new Set(['@evully/api', '@evully/site']);
 const BUNDLED = ['react', 'react-dom', 'react-router', 'zod', '@fontsource-variable/inter'];
 const RUNTIME_ONLY = ['electron'];
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)(\.(md|txt|markdown))?$/i;

@@ -129,7 +129,8 @@ atualizar.
 | Senha | De 10 a 128 caracteres, sem regras de composição (NIST SP 800-63B); hash scrypt do Better Auth; limite de tentativas; redefinição por código, que encerra as outras sessões |
 | Sessões | Lista de dispositivos conectados, com opção de encerrar cada um |
 | Exclusão de conta | Disponível no app (exigência da App Store e da LGPD), no módulo `privacy` (V2.0 alpha.6): `POST /v1/account/deletion/code` manda um código de 6 dígitos por e-mail (no máximo um por minuto, vale 10 minutos e 5 tentativas, guardado como HMAC); `POST /v1/account/deletion` com o código marca a exclusão para daqui a **30 dias** e encerra todas as sessões; a exportação é oferecida antes. Na carência, a conta entra normalmente, `GET /v1/me` traz `deletionDueAt`, a sincronização responde `409 account.deletion_pending` e `DELETE /v1/account/deletion` cancela. A exclusão definitiva roda numa tarefa diária (§10) e apaga perfis com seus registros, famílias sem outros membros, sessões, dispositivos, métodos de entrada e a conta. Os dados nos aparelhos não são apagados |
-| Exportação | `GET /v1/account/export` (V2.0 alpha.6): JSON com a conta, as famílias e cada perfil da conta com todos os registros e avisos no formato da sincronização (§7.3); funciona também na carência |
+| Termos e privacidade | `POST /v1/account/consents` (V2.0 alpha.6) aceita a versão em vigor (`LEGAL_VERSION` no domínio) dos termos de uso e da política de privacidade, gravando uma linha por documento em `consent_records` (só inserção) e a versão em `users.consent_version`. `GET /v1/me` traz `consentPending`; enquanto a versão em vigor não for aceita, a sincronização responde `409 account.consent_pending`. Outra versão é recusada com `422 account.consent_outdated`. Uma versão nova (como a troca do controlador para a empresa) pede o aceite de novo a todas as contas |
+| Exportação | `GET /v1/account/export` (V2.0 alpha.6): JSON com a conta, as famílias, os consentimentos e cada perfil da conta com todos os registros e avisos no formato da sincronização (§7.3); funciona também na carência |
 
 ## 7. Sincronização
 
@@ -364,7 +365,8 @@ As regras da API e o checklist da V2.0 estão no [SECURITY.md](SECURITY.md),
   exclusão de conta e revogação de consentimentos, todos disponíveis no
   app.
 - Registro de consentimentos (`consent_records`) para termos, IA,
-  integrações de saúde e comunicações.
+  integrações de saúde e comunicações; termos e privacidade desde a V2.0
+  alpha.6 (§6).
 - Dados sensíveis (saúde, ciclo, exames) com acesso auditado e nunca
   enviados a terceiros sem consentimento explícito.
 - Encarregado de dados (DPO) e plano de resposta a incidentes antes do

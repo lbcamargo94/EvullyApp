@@ -17,6 +17,20 @@ export const accountDeletionSchema = z.strictObject({
 });
 export type AccountDeletion = z.infer<typeof accountDeletionSchema>;
 
+/** `POST /v1/account/consents`: accepts the terms of use and the privacy policy. */
+export const consentInputSchema = z.strictObject({
+  version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type ConsentInput = z.infer<typeof consentInputSchema>;
+
+export const consentRecordSchema = z.strictObject({
+  document: z.enum(['terms', 'privacy']),
+  version: z.string(),
+  /** ISO 8601 UTC. */
+  acceptedAt: z.string(),
+});
+export type ConsentRecord = z.infer<typeof consentRecordSchema>;
+
 export const ACCOUNT_EXPORT_FORMAT = 'evully-account-export';
 
 /**
@@ -38,6 +52,7 @@ export const accountExportSchema = z.strictObject({
     deletionDueAt: z.string().nullable(),
   }),
   households: z.array(householdSchema),
+  consents: z.array(consentRecordSchema),
   profiles: z.array(
     z.strictObject({
       profileId: z.uuid(),

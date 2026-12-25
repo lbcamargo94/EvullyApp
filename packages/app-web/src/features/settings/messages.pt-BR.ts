@@ -490,6 +490,20 @@ export const accountMessages = {
   deletionPendingBody:
     'A sincronização fica pausada até lá. Se mudou de ideia, cancele a exclusão: a conta e os dados continuam como estavam.',
   cancelDeletion: 'Cancelar exclusão',
+  termsAgree:
+    'Li e aceito os Termos de uso e a Política de privacidade, e autorizo o tratamento dos dados de saúde dos perfis que eu conectar.',
+  termsRead: 'Ler:',
+  termsOfUse: 'Termos de uso',
+  privacyPolicy: 'Política de privacidade',
+  termsRequired: 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.',
+  legalVersion: (date: string) => `Versão de ${date}`,
+  close: 'Fechar',
+  consentTitle: 'Aceite os termos para sincronizar',
+  consentBody:
+    'A sincronização está pausada até você aceitar a versão atual dos Termos de uso e da Política de privacidade. Seus dados continuam neste computador.',
+  acceptTerms: 'Aceitar e sincronizar',
+  acceptingTerms: 'Aceitando…',
+  consentRequired: 'Marque a caixa para aceitar.',
   cancellingDeletion: 'Cancelando…',
   errors: {
     'account.invalid_credentials': 'E-mail ou senha incorretos.',
@@ -524,6 +538,9 @@ export const accountMessages = {
     'account.deletion_code_wait': 'Espere um minuto para pedir outro código.',
     'account.deletion_code_invalid': 'Código incorreto ou expirado. Confira, ou peça outro código.',
     'account.deletion_not_found': 'Não há exclusão para cancelar.',
+    'account.consent_pending':
+      'A sincronização está pausada até você aceitar os Termos de uso e a Política de privacidade.',
+    'account.consent_outdated': 'Os termos mudaram. Feche e abra o Evully para ver a versão atual.',
   } as Record<string, string>,
   genericError: 'Não foi possível concluir agora. Tente de novo.',
 };

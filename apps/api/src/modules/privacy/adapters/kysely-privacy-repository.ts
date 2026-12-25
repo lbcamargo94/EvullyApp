@@ -2,6 +2,7 @@ import type { Kysely } from 'kysely';
 import type { Database } from '../../../database/schema';
 import type {
   AccountRecord,
+  ConsentEntry,
   DeletionCodeRecord,
   PrivacyRepository,
 } from '../ports/privacy-repository';
@@ -30,6 +31,45 @@ export class KyselyPrivacyRepository implements PrivacyRepository {
       createdAt: iso(row.created_at),
       deletionDueAt: row.deletion_due_at === null ? null : iso(row.deletion_due_at),
     };
+  }
+
+  async consents(userId: string): Promise<ConsentEntry[]> {
+    const rows = await this.db
+      .selectFrom('consent_records')
+      .select(['id', 'document', 'version', 'accepted_at'])
+      .where('user_id', '=', userId)
+      .orderBy('accepted_at')
+      .orderBy('document')
+      .execute();
+    return rows.map((row) => ({
+      id: row.id,
+      document: row.document,
+      version: row.version,
+      acceptedAt: iso(row.accepted_at),
+    }));
+  }
+
+  async acceptConsent(userId: string, version: string, entries: ConsentEntry[]): Promise<void> {
+    await this.db.transaction().execute(async (trx) => {
+      await trx
+        .insertInto('consent_records')
+        .values(
+          entries.map((entry) => ({
+            id: entry.id,
+            user_id: userId,
+            document: entry.document,
+            version: entry.version,
+            accepted_at: entry.acceptedAt,
+          })),
+        )
+        .onConflict((oc) => oc.columns(['user_id', 'document', 'version']).doNothing())
+        .execute();
+      await trx
+        .updateTable('users')
+        .set({ consent_version: version })
+        .where('id', '=', userId)
+        .execute();
+    });
   }
 
   async findCode(userId: string): Promise<DeletionCodeRecord | null> {

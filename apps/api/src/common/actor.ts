@@ -6,4 +6,6 @@ export interface Actor {
   emailVerified: boolean;
   /** ISO 8601 UTC while the account waits for deletion; null otherwise (BACKEND.md §6). */
   deletionDueAt: string | null;
+  /** The terms version the account accepted; null when none (BACKEND.md §14). */
+  consentVersion: string | null;
 }

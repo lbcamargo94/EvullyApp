@@ -1,4 +1,5 @@
 import type { Me } from '@evully/contracts';
+import { isConsentPending } from '@evully/domain';
 import type { Actor } from '../../../common/actor';
 import type { HouseholdRepository } from '../ports/household-repository';
 import type { EnsureHousehold } from './ensure-household';
@@ -21,6 +22,7 @@ export class GetMe {
       emailVerified: actor.emailVerified,
       households,
       deletionDueAt: actor.deletionDueAt,
+      consentPending: isConsentPending(actor.consentVersion),
     };
   }
 }

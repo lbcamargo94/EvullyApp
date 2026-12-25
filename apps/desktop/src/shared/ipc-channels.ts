@@ -526,6 +526,8 @@ export const ipcChannels = {
   /** The account's profiles on this computer go back to local only. */
   'account:delete': { input: accountDeleteInputSchema, output: accountDeletionSchema },
   'account:cancel-deletion': { input: profileScopedInputSchema, output: accountStatusSchema },
+  /** Terms of use and privacy policy in force (BACKEND.md §14). */
+  'account:accept-terms': { input: profileScopedInputSchema, output: accountStatusSchema },
 } as const;
 
 export type IpcChannel = keyof typeof ipcChannels;
