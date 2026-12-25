@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '@evully/domain';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 
@@ -16,6 +17,8 @@ export const ALLOWED = [
   'carla@example.com',
   'dora@example.com',
   'eva@example.com',
+  'fabi@example.com',
+  'gil@example.com',
 ];
 
 export const GOOGLE_CLIENT_ID = 'evully-test.apps.googleusercontent.com';
@@ -139,4 +142,15 @@ export async function startApp(
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return app;
+}
+
+/** Accepts the terms in force, which the sync requires (BACKEND.md §14). */
+export async function acceptTerms(app: NestFastifyApplication, token: string): Promise<void> {
+  const response = await app.inject({
+    method: 'POST',
+    url: '/v1/account/consents',
+    payload: { version: LEGAL_VERSION },
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (response.statusCode !== 204) throw new Error(`Consent failed: ${response.statusCode}`);
 }

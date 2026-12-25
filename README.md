@@ -2947,6 +2947,12 @@ incidentes.
 A Fase 1 não implementa essa infraestrutura, mas não toma decisões que a
 impeçam.
 
+Na V2.0 alpha.6 entram os termos de uso e a política de privacidade (rascunho
+ainda sem revisão jurídica), com o aceite registrado por versão
+([BACKEND.md](BACKEND.md), §6). O controlador é Lucas Bueno de Camargo,
+pessoa física, até a empresa existir; com ela, uma versão nova dos textos
+pede o aceite de novo.
+
 ---
 
 ## 28. Histórico e rastreabilidade

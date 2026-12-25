@@ -59,3 +59,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run api:test
+      # Static legal pages (FRONTEND.md §4); built here, published in alpha.7.
+      - run: npm run site:build

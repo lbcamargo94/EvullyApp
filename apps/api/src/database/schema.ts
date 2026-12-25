@@ -12,6 +12,8 @@ export interface UsersTable {
   /** Migration 0005: set while a deletion waits for its grace period (BACKEND.md §6). */
   deletion_requested_at: Timestamp | null;
   deletion_due_at: Timestamp | null;
+  /** Migration 0006: the terms version the account accepted (BACKEND.md §14). */
+  consent_version: string | null;
 }
 
 export interface HouseholdsTable {
@@ -88,6 +90,15 @@ export interface AccountDeletionCodesTable {
   attempts: Generated<number>;
 }
 
+/** Accepted terms and privacy policy versions (migration 0006); never updated. */
+export interface ConsentRecordsTable {
+  id: string;
+  user_id: string;
+  document: 'terms' | 'privacy';
+  version: string;
+  accepted_at: Timestamp;
+}
+
 /** Better Auth's sessions; only deleted here, when a deletion is confirmed. */
 export interface SessionsTable {
   user_id: string;
@@ -108,6 +119,7 @@ export interface Database {
   sync_conflicts: SyncConflictsTable;
   sync_receipts: SyncReceiptsTable;
   account_deletion_codes: AccountDeletionCodesTable;
+  consent_records: ConsentRecordsTable;
   sessions: SessionsTable;
   verifications: VerificationsTable;
 }

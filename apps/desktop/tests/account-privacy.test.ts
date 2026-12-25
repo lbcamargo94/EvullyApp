@@ -1,4 +1,5 @@
 import type { AccountExport } from '@evully/contracts';
+import { LEGAL_VERSION } from '@evully/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ExportFiles } from '../src/modules/exports/ports/export-ports';
 import { ipcChannels } from '../src/shared/ipc-channels';
@@ -17,7 +18,7 @@ import {
   sequentialIds,
 } from './helpers';
 
-// Export and deletion of the account from the desktop (BACKEND.md §6, §14).
+// Export, deletion and consent of the account from the desktop (BACKEND.md §6, §14).
 
 const person = { birthDate: null, sex: null, heightCm: null } as const;
 const EMAIL = 'ana@example.com';
@@ -181,6 +182,32 @@ describe('account deletion', () => {
   });
 });
 
+describe('terms of use and privacy policy', () => {
+  it('pauses the sync until the account accepts, then syncs', async () => {
+    const server = memoryAccount();
+    server.state.consents.delete('0190a000-0000-7000-8000-00000000a001');
+    const app = await computer(server, 1);
+    const profileId = await connected(app, 'Ana');
+    const paused = await app.handlers['account:status']({ profileId });
+    expect(paused.connection?.syncError).toBe('account.consent_pending');
+
+    const status = await app.handlers['account:accept-terms']({ profileId });
+    expect(server.state.consents.get('0190a000-0000-7000-8000-00000000a001')).toBe(LEGAL_VERSION);
+    expect(status.connection).toBeDefined();
+    await app.sync.whenIdle();
+    const after = await app.handlers['account:status']({ profileId });
+    expect(after.connection).toMatchObject({ syncError: null, pendingChanges: 0 });
+  });
+
+  it('needs a connected profile', async () => {
+    const app = await computer(memoryAccount(), 1);
+    const profile = await app.handlers['profiles:create']({ name: 'Ana', ...person });
+    await expect(
+      app.handlers['account:accept-terms']({ profileId: profile.id }),
+    ).rejects.toMatchObject({ code: 'account.not_connected' });
+  });
+});
+
 describe('deletion over HTTP', () => {
   const BASE = 'http://127.0.0.1:3000';
 
@@ -211,6 +238,22 @@ describe('deletion over HTTP', () => {
   it('refuses an export in another format', async () => {
     const api = new HttpAccountApi(BASE, fakeFetch(200, { format: 'other' }).fetch);
     await expect(api.exportAccount('tok')).rejects.toMatchObject({ code: 'account.server_error' });
+  });
+
+  it('accepts the terms version with a POST', async () => {
+    const ok = fakeFetch(200, {});
+    await new HttpAccountApi(BASE, ok.fetch).acceptConsent('tok', LEGAL_VERSION);
+    expect(ok.requests[0]?.url).toBe(`${BASE}/v1/account/consents`);
+    expect(ok.requests[0]?.init.method).toBe('POST');
+    expect(JSON.parse(String(ok.requests[0]?.init.body))).toEqual({ version: LEGAL_VERSION });
+  });
+
+  it.each([
+    [409, { code: 'account.consent_pending' }, 'account.consent_pending'],
+    [422, { code: 'account.consent_outdated' }, 'account.consent_outdated'],
+  ])('maps consent %i %o to %s', async (status, body, code) => {
+    const api = new HttpAccountApi(BASE, fakeFetch(status, body).fetch);
+    await expect(api.acceptConsent('tok', LEGAL_VERSION)).rejects.toMatchObject({ code });
   });
 
   it.each([

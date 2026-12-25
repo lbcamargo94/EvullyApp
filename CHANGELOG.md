@@ -8,7 +8,7 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ### 2.0.0-alpha.6
 
-Login com Google, exportação e exclusão da conta. Como as alphas anteriores, só aparece em desenvolvimento
+Login com Google, exportação e exclusão da conta, termos de uso e política de privacidade. Como as alphas anteriores, só aparece em desenvolvimento
 com `EVULLY_API_URL` (e o cliente do Google em `EVULLY_GOOGLE_CLIENT_ID` e
 `EVULLY_GOOGLE_CLIENT_SECRET`).
 
@@ -32,6 +32,16 @@ com `EVULLY_API_URL` (e o cliente do Google em `EVULLY_GOOGLE_CLIENT_ID` e
 - API: `GET /v1/account/export`, `POST /v1/account/deletion/code`,
   `POST`/`DELETE /v1/account/deletion` e a tarefa diária que apaga as
   contas vencidas (pg-boss, `JOBS_ENABLED`); migration `0005`.
+- **Termos de uso e Política de privacidade**: para criar a conta, é
+  preciso marcar a caixa de aceite, e os textos abrem no próprio app. Uma
+  conta que ainda não aceitou (como a criada pelo Google) vê o aviso
+  **Aceitar e sincronizar**, e a sincronização fica pausada até lá. Os
+  textos são um rascunho ainda não revisado por um advogado;
+- site (`apps/site`, Next.js estático) com `/termos` e `/privacidade`,
+  ainda não publicado;
+- API: `POST /v1/account/consents`, `consentPending` em `GET /v1/me`,
+  `409 account.consent_pending` na sincronização e os consentimentos na
+  exportação; migration `0006`.
 
 ### 2.0.0-alpha.5
 

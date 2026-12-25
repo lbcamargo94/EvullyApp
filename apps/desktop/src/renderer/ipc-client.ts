@@ -306,6 +306,7 @@ export const ipcEvullyClient: EvullyClient = {
     sendDeletionCode: (profileId) => call('account:deletion-code', { profileId }),
     deleteAccount: (input) => call('account:delete', input),
     cancelDeletion: (profileId) => call('account:cancel-deletion', { profileId }),
+    acceptTerms: (profileId) => call('account:accept-terms', { profileId }),
   },
   backup: {
     status: () => call('backup:status', undefined),

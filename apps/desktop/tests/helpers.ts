@@ -6,6 +6,7 @@ import {
 } from '@evully/contracts';
 import {
   ConflictError,
+  LEGAL_VERSION,
   parseLocalDate,
   resolveSyncChange,
   SYNC_HISTORY_TABLES,
@@ -187,6 +188,11 @@ export function memoryAccount(available = true) {
     deletions: new Map<string, string>(),
     /** The code the deletion e-mail carries. */
     deletionCode: '123456',
+    /** Account id → terms version accepted; both accounts start with the one in force. */
+    consents: new Map<string, string>([
+      ['0190a000-0000-7000-8000-00000000a001', LEGAL_VERSION],
+      ['0190a000-0000-7000-8000-00000000b001', LEGAL_VERSION],
+    ]),
   };
   const call = (name: keyof AccountApi) => {
     state.calls.push(name);
@@ -208,6 +214,9 @@ export function memoryAccount(available = true) {
   const ownProfile = (token: string, profileId: string) => {
     if (state.deletions.has(accountOf(token).id)) {
       throw new ConflictError('account.deletion_pending', 'Waiting for deletion');
+    }
+    if (state.consents.get(accountOf(token).id) !== LEGAL_VERSION) {
+      throw new ConflictError('account.consent_pending', 'Terms not accepted');
     }
     if (state.profiles.get(profileId) !== accountOf(token).id) {
       throw new ValidationError('account.profile_not_found', 'Profile not found');
@@ -248,6 +257,7 @@ export function memoryAccount(available = true) {
         emailVerified: true,
         households: [{ id: household(account.id), name: 'Casa', role: 'owner' }],
         deletionDueAt: state.deletions.get(account.id) ?? null,
+        consentPending: state.consents.get(account.id) !== LEGAL_VERSION,
       };
     },
     registerDevice: async (token, deviceId) => {
@@ -374,6 +384,7 @@ export function memoryAccount(available = true) {
           deletionDueAt: state.deletions.get(account.id) ?? null,
         },
         households: [{ id: household(account.id), name: 'Casa', role: 'owner' }],
+        consents: [],
         profiles: [...state.profiles.entries()]
           .filter(([, owner]) => owner === account.id)
           .map(([profileId]) => ({
@@ -411,6 +422,13 @@ export function memoryAccount(available = true) {
       if (!state.deletions.delete(accountOf(token).id)) {
         throw new ValidationError('account.deletion_not_found', 'No deletion');
       }
+    },
+    acceptConsent: async (token, version) => {
+      call('acceptConsent');
+      if (version !== LEGAL_VERSION) {
+        throw new ValidationError('account.consent_outdated', 'Outdated terms');
+      }
+      state.consents.set(accountOf(token).id, version);
     },
   };
   const store: SessionTokenStore = {

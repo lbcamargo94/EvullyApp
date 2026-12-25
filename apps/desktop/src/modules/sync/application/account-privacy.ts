@@ -5,7 +5,7 @@ import type {
   AccountStatus,
   ExportResult,
 } from '@evully/contracts';
-import { NotFoundError, ValidationError } from '@evully/domain';
+import { LEGAL_VERSION, NotFoundError, ValidationError } from '@evully/domain';
 import { GetProfile } from '../../profiles/application/get-profile';
 import type { ExportFiles } from '../../exports/ports/export-ports';
 import { availableGuard, GetAccountStatus, type AccountDeps } from './manage-account';
@@ -101,6 +101,20 @@ export class CancelAccountDeletion {
   async execute({ profileId }: { profileId: string }): Promise<AccountStatus> {
     const { token } = await sessionOf(this.deps, profileId);
     await this.deps.api.cancelDeletion(token);
+    return new GetAccountStatus(this.deps).execute({ profileId });
+  }
+}
+
+/**
+ * Accepts the terms of use and privacy policy in force on the account
+ * (BACKEND.md §14); the sync is refused until then.
+ */
+export class AcceptTerms {
+  constructor(private readonly deps: AccountDeps) {}
+
+  async execute({ profileId }: { profileId: string }): Promise<AccountStatus> {
+    const { token } = await sessionOf(this.deps, profileId);
+    await this.deps.api.acceptConsent(token, LEGAL_VERSION);
     return new GetAccountStatus(this.deps).execute({ profileId });
   }
 }

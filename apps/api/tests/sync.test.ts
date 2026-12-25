@@ -12,7 +12,7 @@ import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidV7Generator } from '../src/common/system-adapters';
 import { createDatabase } from '../src/database/connection';
-import { FakeEmail, startApp } from './support/app';
+import { acceptTerms, FakeEmail, startApp } from './support/app';
 import { startDatabase, type TestDatabase } from './support/database';
 
 // Several devices on one account (BACKEND.md §7.3–§7.5).
@@ -92,6 +92,7 @@ async function createAccount(address: string, name: string): Promise<Account> {
     remoteAddress: ip,
   });
   const a = await device(await signIn(address));
+  await acceptTerms(app, a.token);
   const b = await device(await signIn(address));
   const me = await app.inject({ method: 'GET', url: '/v1/me', headers: bearer(a.token) });
   const householdId = meSchema.parse(me.json()).households[0]?.id;

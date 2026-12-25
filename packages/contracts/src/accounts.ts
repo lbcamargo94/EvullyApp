@@ -18,5 +18,7 @@ export const meSchema = z.strictObject({
   households: z.array(householdSchema),
   /** When the account will be deleted for good, ISO 8601 UTC; null when not asked (BACKEND.md §6). */
   deletionDueAt: z.string().nullable(),
+  /** The terms and privacy policy in force are not accepted yet (BACKEND.md §14). */
+  consentPending: z.boolean(),
 });
 export type Me = z.infer<typeof meSchema>;

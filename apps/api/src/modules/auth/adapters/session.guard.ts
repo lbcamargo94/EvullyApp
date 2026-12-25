@@ -22,13 +22,14 @@ export class SessionGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<RequestWithActor>();
     const session = await this.auth.api.getSession({ headers: headersOf(request) });
     if (!session) throw new UnauthorizedException();
-    const { id, name, email, emailVerified, deletionDueAt } = session.user;
+    const { id, name, email, emailVerified, deletionDueAt, consentVersion } = session.user;
     request.actor = {
       id,
       name,
       email,
       emailVerified,
       deletionDueAt: deletionDueAt ? new Date(deletionDueAt).toISOString() : null,
+      consentVersion: consentVersion ?? null,
     };
     return true;
   }

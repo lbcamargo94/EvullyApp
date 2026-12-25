@@ -465,6 +465,8 @@ export interface EvullyClient {
     /** Confirms with the e-mailed code; the account's profiles here go back to local only. */
     deleteAccount(input: AccountDeleteInput): Promise<AccountDeletion>;
     cancelDeletion(profileId: string): Promise<AccountStatus>;
+    /** Accepts the terms of use and privacy policy in force, then syncs. */
+    acceptTerms(profileId: string): Promise<AccountStatus>;
   };
   /** Absent on platforms without local data (web, mobile). */
   backup?: {

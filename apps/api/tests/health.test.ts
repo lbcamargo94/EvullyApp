@@ -80,6 +80,7 @@ describe('API with PostgreSQL', () => {
         'body_weights',
         'cardio_sessions',
         'cardio_targets',
+        'consent_records',
         'devices',
         'exercise_performances',
         'exercise_sets',

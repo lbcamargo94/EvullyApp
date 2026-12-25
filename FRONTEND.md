@@ -148,6 +148,11 @@ web ficam parecidas no código, o que facilita manter as duas.
 - Métricas de acesso **sem cookies** (ex.: Plausible ou Umami), sem
   banner de consentimento e sem rastrear dados de saúde.
 - Textos sem promessas médicas ou de resultado ("perca X kg em Y dias").
+- V2.0 (alpha.6): só `/`, `/termos` e `/privacidade`, exportadas como HTML
+  estático (`output: 'export'`, `npm run site:build`) e publicadas no
+  alpha.7. Os textos ficam em `packages/legal`, como dados, e o desktop
+  mostra os mesmos textos sem internet; o controlador, o contato e a versão
+  (`LEGAL_VERSION`) ficam num só lugar.
 - Domínios planejados: `evully.com.br` (site), `app.evully.com.br`
   (app web), `api.evully.com.br` (API). Registrar o domínio junto com a
   marca no INPI (README §35.2).

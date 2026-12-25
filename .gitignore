@@ -21,3 +21,7 @@ graphify-out/
 
 # electron-vite temporary bundled config (left behind by an interrupted build)
 *.config.[0-9]*.mjs
+
+# Next.js (apps/site)
+.next/
+next-env.d.ts

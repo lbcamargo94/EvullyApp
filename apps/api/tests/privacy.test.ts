@@ -17,7 +17,7 @@ import {
   startAccountPurge,
 } from '../src/modules/privacy/adapters/account-purge-job';
 import { PurgeDueAccounts } from '../src/modules/privacy/application/purge-accounts';
-import { FakeEmail, MovingClock, startApp } from './support/app';
+import { acceptTerms, FakeEmail, MovingClock, startApp } from './support/app';
 import { startDatabase, type TestDatabase } from './support/database';
 
 // Data export and account deletion with a grace period (BACKEND.md §6, §14).
@@ -130,6 +130,7 @@ async function createAccount(address: string, name: string): Promise<Account> {
     remoteAddress: ip,
   });
   const token = await signIn(address);
+  await acceptTerms(app, token);
   const deviceId = newId();
   await app.inject({
     method: 'PUT',
@@ -215,6 +216,7 @@ describe('account export', () => {
       deletionDueAt: null,
     });
     expect(data.households).toEqual([expect.objectContaining({ name: 'Casa de Ana' })]);
+    expect(data.consents.map((c) => c.document)).toEqual(['privacy', 'terms']);
     expect(data.profiles.map((p) => p.profileId)).toEqual([ana.profileId]);
     expect(data.profiles[0]?.records.map((r) => r.table).sort()).toEqual([
       'body_weights',

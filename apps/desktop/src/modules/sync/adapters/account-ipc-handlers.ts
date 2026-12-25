@@ -11,6 +11,7 @@ import {
   VerifyAccountEmail,
 } from '../application/manage-account';
 import {
+  AcceptTerms,
   CancelAccountDeletion,
   DeleteAccount,
   ExportAccountData,
@@ -52,7 +53,8 @@ type AccountChannels =
   | 'account:deletion'
   | 'account:deletion-code'
   | 'account:delete'
-  | 'account:cancel-deletion';
+  | 'account:cancel-deletion'
+  | 'account:accept-terms';
 
 /**
  * `sync` is the one instance main also runs on a timer, so a manual sync
@@ -105,5 +107,8 @@ export function accountIpcHandlers(
     // Sync was refused while the deletion waited; it runs again now.
     'account:cancel-deletion': (input) =>
       connected(input.profileId, new CancelAccountDeletion(deps).execute(input)),
+    // Sync was refused until the terms were accepted; it runs now.
+    'account:accept-terms': (input) =>
+      connected(input.profileId, new AcceptTerms(deps).execute(input)),
   };
 }

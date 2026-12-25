@@ -1,7 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import type { Kysely } from 'kysely';
 import type { ApiConfig } from '../../common/config';
-import { CLOCK, type Clock } from '../../common/ports';
+import { CLOCK, ID_GENERATOR, type Clock, type IdGenerator } from '../../common/ports';
 import { API_CONFIG } from '../../common/tokens';
 import { DATABASE } from '../../database/database.module';
 import type { Database } from '../../database/schema';
@@ -19,6 +19,7 @@ import {
   SendDeletionCode,
   type DeletionDeps,
 } from './application/account-deletion';
+import { AcceptConsent } from './application/accept-consent';
 import { ExportAccount } from './application/export-account';
 import { PurgeDueAccounts } from './application/purge-accounts';
 import { PRIVACY_REPOSITORY, type PrivacyRepository } from './ports/privacy-repository';
@@ -26,7 +27,7 @@ import { PRIVACY_REPOSITORY, type PrivacyRepository } from './ports/privacy-repo
 const DELETION_DEPS = Symbol('DeletionDeps');
 const logger = new Logger('Privacy');
 
-/** Data subject rights: export and account deletion (BACKEND.md §6, §14). */
+/** Data subject rights: export, consents and account deletion (BACKEND.md §6, §14). */
 @Module({
   controllers: [PrivacyController],
   providers: [
@@ -67,6 +68,12 @@ const logger = new Logger('Privacy');
       provide: CancelAccountDeletion,
       useFactory: (deps: DeletionDeps) => new CancelAccountDeletion(deps),
       inject: [DELETION_DEPS],
+    },
+    {
+      provide: AcceptConsent,
+      useFactory: (repository: PrivacyRepository, clock: Clock, ids: IdGenerator) =>
+        new AcceptConsent({ repository, clock, ids }),
+      inject: [PRIVACY_REPOSITORY, CLOCK, ID_GENERATOR],
     },
     {
       provide: ExportAccount,
