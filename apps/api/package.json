@@ -8,15 +8,19 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/main.ts",
     "start": "tsx src/main.ts",
+    "build": "node scripts/build.mjs",
     "migrate": "tsx --env-file=.env src/database/migrate.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test:api": "vitest run"
   },
   "devDependencies": {
+    "@evully/contracts": "*",
+    "@evully/domain": "*",
     "@nestjs/testing": "^12.6.3",
     "@testcontainers/postgresql": "^12.2.2",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "esbuild": "0.25.12",
     "tsx": "^4.23.15"
   },
   "dependencies": {

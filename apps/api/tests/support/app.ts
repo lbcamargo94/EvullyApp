@@ -34,6 +34,7 @@ export function testConfig(databaseUrl: string): ApiConfig {
     SMTP_URL: 'smtp://127.0.0.1:1025',
     MAIL_FROM: 'Evully <no-reply@example.com>',
     SIGNUP_ALLOWLIST: ALLOWED,
+    TRUST_PROXY: [],
     JOBS_ENABLED: false,
     GOOGLE_CLIENT_ID,
   };
@@ -127,6 +128,7 @@ export async function startApp(
   email: EmailSender = new FakeEmail(),
   google?: FakeGoogle,
   clock?: Clock,
+  config: Partial<ApiConfig> = {},
 ): Promise<NestFastifyApplication> {
   const db = createDatabase(databaseUrl);
   try {
@@ -134,11 +136,14 @@ export async function startApp(
   } finally {
     await db.destroy();
   }
-  const app = await createApp(testConfig(databaseUrl), {
-    emailSender: email,
-    googleIdToken: (google ?? (await FakeGoogle.create())).verifier(),
-    ...(clock ? { clock } : {}),
-  });
+  const app = await createApp(
+    { ...testConfig(databaseUrl), ...config },
+    {
+      emailSender: email,
+      googleIdToken: (google ?? (await FakeGoogle.create())).verifier(),
+      ...(clock ? { clock } : {}),
+    },
+  );
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return app;

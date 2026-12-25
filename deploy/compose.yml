@@ -1,0 +1,94 @@
+# Evully on the VPS (BACKEND.md §12): its own containers, network and volumes,
+# apart from anything else on the host. Run from /opt/evully:
+#   docker compose up -d                      production
+#   docker compose --profile hml up -d        production and staging (homologação)
+# Secrets live in *.env files next to this one (mode 600), never in the repository;
+# see *.env.example.
+
+name: evully
+
+x-api: &api
+  image: evully-api:${EVULLY_TAG:-latest}
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  mem_limit: 512m
+  cpus: 1.0
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: '5' }
+
+x-postgres: &postgres
+  image: postgres:17-alpine
+  restart: unless-stopped
+  shm_size: 128m
+  mem_limit: 768m
+  cpus: 1.0
+  security_opt: ['no-new-privileges:true']
+  logging: *logging
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+    interval: 10s
+    timeout: 5s
+    retries: 10
+
+services:
+  postgres:
+    <<: *postgres
+    env_file: postgres.env
+    volumes: [postgres:/var/lib/postgresql/data]
+    # No published port: only the API reaches the database.
+
+  migrate:
+    <<: *api
+    restart: 'no'
+    env_file: api.env
+    command: ['node', 'apps/api/dist/migrate.js']
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api
+    env_file: api.env
+    # Only Nginx on the host reaches it (never 0.0.0.0, which Docker opens past ufw).
+    ports: ['127.0.0.1:3100:3000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  postgres-hml:
+    <<: *postgres
+    profiles: [hml]
+    env_file: postgres-hml.env
+    volumes: [postgres-hml:/var/lib/postgresql/data]
+
+  migrate-hml:
+    <<: *api
+    profiles: [hml]
+    restart: 'no'
+    env_file: api-hml.env
+    command: ['node', 'apps/api/dist/migrate.js']
+    depends_on:
+      postgres-hml: { condition: service_healthy }
+
+  api-hml:
+    <<: *api
+    profiles: [hml]
+    env_file: api-hml.env
+    mem_limit: 384m
+    cpus: 0.5
+    ports: ['127.0.0.1:3101:3000']
+    depends_on:
+      migrate-hml: { condition: service_completed_successfully }
+
+networks:
+  default:
+    # Fixed, so the API can trust the gateway as its proxy (TRUST_PROXY in api.env):
+    # connections from Nginx on the host arrive from 172.30.0.1.
+    ipam:
+      config: [{ subnet: 172.30.0.0/24, gateway: 172.30.0.1 }]
+
+volumes:
+  postgres:
+  postgres-hml:

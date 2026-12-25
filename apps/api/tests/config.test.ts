@@ -18,8 +18,16 @@ describe('loadConfig', () => {
       API_HOST: '127.0.0.1',
       API_PORT: 3000,
       SIGNUP_ALLOWLIST: [],
+      TRUST_PROXY: [],
       JOBS_ENABLED: true,
     });
+  });
+
+  it('reads the trusted proxies as a list', () => {
+    expect(loadConfig({ ...valid, TRUST_PROXY: '127.0.0.1, 172.30.0.1' }).TRUST_PROXY).toEqual([
+      '127.0.0.1',
+      '172.30.0.1',
+    ]);
   });
 
   it('turns the background jobs off with JOBS_ENABLED=false', () => {

@@ -6,6 +6,19 @@ Todas as mudanças relevantes do Evully. Formato baseado em
 
 ## [Unreleased]
 
+### 2.0.0-alpha.7 (em andamento)
+
+Preparação para publicar a API na VPS própria, em Campinas (SP), separada de
+tudo o mais no servidor. Nada muda para quem usa o app.
+
+- API: imagem Docker (Node 22, sem root, só leitura) e pilha
+  `deploy/compose.yml` com PostgreSQL próprio, migrations antes da API e
+  homologação opcional;
+- limite de tentativas por conta: 10 a cada 15 minutos por e-mail no login,
+  no cadastro e nos códigos, além do limite por IP;
+- IP do cliente atrás do Nginx (`TRUST_PROXY`) e logs em JSON em produção;
+- o CI constrói a imagem e sobe a pilha para conferir `/health/ready`.
+
 ### 2.0.0-alpha.6
 
 Login com Google, exportação e exclusão da conta, termos de uso e política de privacidade. Como as alphas anteriores, só aparece em desenvolvimento

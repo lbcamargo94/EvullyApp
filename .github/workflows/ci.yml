@@ -61,3 +61,26 @@ jobs:
       - run: npm run api:test
       # Static legal pages (FRONTEND.md §4); built here, published in alpha.7.
       - run: npm run site:build
+      # API image and the production compose (BACKEND.md §12), with throwaway secrets.
+      - run: docker build -f apps/api/Dockerfile -t evully-api:ci .
+      - name: Compose smoke test
+        working-directory: deploy
+        env:
+          EVULLY_TAG: ci
+        run: |
+          pass=$(openssl rand -hex 16)
+          printf 'POSTGRES_USER=evully\nPOSTGRES_DB=evully\nPOSTGRES_PASSWORD=%s\n' "$pass" > postgres.env
+          {
+            echo "NODE_ENV=production"
+            echo "API_PUBLIC_URL=http://127.0.0.1:3100"
+            echo "DATABASE_URL=postgres://evully:$pass@postgres:5432/evully"
+            echo "AUTH_SECRET=$(openssl rand -hex 32)"
+            echo "SMTP_URL=smtp://127.0.0.1:1025"
+            echo "MAIL_FROM=Evully <no-reply@example.com>"
+            echo "TRUST_PROXY=172.30.0.1"
+            echo "JOBS_ENABLED=true"
+          } > api.env
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3100/health/ready
+          docker compose logs api | tail -n 20
+          docker compose down -v
