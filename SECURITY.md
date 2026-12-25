@@ -326,7 +326,11 @@ Além do checklist do §3:
 - [x] Senhas com o hash do Better Auth, limite de tentativas e resposta
       igual para e-mail existente ou não (alpha.2).
 - [x] Rate limiting por IP, com `429` e `Retry-After` (alpha.2).
-- [ ] Rate limiting por conta, além do IP (antes da produção, alpha.7).
+- [x] Rate limiting por conta, além do IP: 10 tentativas a cada 15 minutos
+      por e-mail no login, no cadastro e nos códigos, guardadas com HMAC do
+      e-mail (alpha.7).
+- [x] Contêiner da API sem root, só leitura, sem capacidades e com porta só
+      em `127.0.0.1`; IP do cliente confiado só do proxy (alpha.7).
 - [x] Token do desktop guardado com `safeStorage`, nunca no SQLite em
       texto puro nem no renderer (alpha.3).
 - [ ] Testes de isolamento entre contas e entre perfis em toda rota e na

@@ -27,14 +27,14 @@ sincronizados. Ele atende:
 | Runtime | Node.js LTS | Mesma linguagem de todo o monorepo |
 | Framework | **NestJS** com adaptador **Fastify** | Monólito modular ([ARCHITECTURE.md](ARCHITECTURE.md), §4.2 e §4.3) |
 | Validação | **zod** (`nestjs-zod`) com schemas de `packages/contracts` | Sem `class-validator` |
-| Banco | **PostgreSQL** gerenciado | Região São Paulo |
+| Banco | **PostgreSQL** 17 em contêiner próprio | VPS em Campinas (SP), §12 |
 | Acesso a dados | **Kysely** (`pg`) | Migrations próprias para PostgreSQL |
 | Autenticação | **Better Auth** (confirmado em 11/12/2026) | Dados de login no nosso banco |
 | Filas e agendamento | **pg-boss** | Sem Redis até a escala exigir |
 | Arquivos | Armazenamento compatível com S3 | URLs assinadas |
 | E-mail | Provedor transacional (ex.: Resend ou Amazon SES) | — |
 | Push | Expo Push (mobile) e Web Push (PWA) | — |
-| Logs e métricas | pino + OpenTelemetry | Sem dados pessoais |
+| Logs e métricas | Logger do NestJS em JSON (produção); OpenTelemetry depois | Sem dados pessoais |
 | Testes | Vitest, Testcontainers, supertest, k6 | §13 |
 | Documentação | OpenAPI gerado dos schemas zod | Publicado apenas em ambientes internos |
 
@@ -317,7 +317,7 @@ processo (os testes fazem isso).
 
 ## 11. Observabilidade
 
-- Logs estruturados (pino) **sem dados pessoais ou de saúde**: apenas
+- Logs estruturados (JSON, uma linha por evento, rotação do Docker) **sem dados pessoais ou de saúde**: apenas
   IDs técnicos, códigos de erro e tempos.
 - Rastreamento (OpenTelemetry) das requisições e tarefas.
 - Alertas: taxa de erro, latência p95, fila acumulada, falhas de
@@ -330,17 +330,25 @@ processo (os testes fazem isso).
 | Ambiente | Uso |
 |---|---|
 | Local | `docker-compose.yml` na raiz: PostgreSQL desde a 2.0.0-alpha.1; caixa de e-mail de teste (Mailpit) com as contas e armazenamento S3 local quando os arquivos chegarem. Comandos: `docker compose up -d`, `npm run api:migrate`, `npm run api:dev` e `npm run api:test` |
-| Homologação | Cópia da produção sem dados reais; usada pelos builds de teste dos apps |
-| Produção | Região São Paulo |
+| Homologação | Cópia da produção sem dados reais (`api-hml`, `postgres-hml`, perfil `hml` do compose); usada pelos builds de teste dos apps |
+| Produção | VPS própria (Hostinger, Campinas, SP), a mesma do PZ Rank, mas **separada dele**: pilha Docker Compose `evully` em `/opt/evully` ([deploy/compose.yml](deploy/compose.yml)) com rede, volumes, PostgreSQL e Node próprios; o Nginx do servidor só encaminha `api.evully.com.br` para `127.0.0.1:3100` |
 
 - Configuração por variáveis de ambiente **validadas com zod** na
-  inicialização; segredos em cofre do provedor, nunca no repositório.
-- Imagem Docker única; API **sem estado**, escalável horizontalmente.
+  inicialização; segredos em arquivos `*.env` no servidor (modo 600), nunca no
+  repositório ([deploy/api.env.example](deploy/api.env.example)).
+- Imagem Docker única ([apps/api/Dockerfile](apps/api/Dockerfile)): a API e os
+  pacotes do monorepo num arquivo só (esbuild, `npm run build -w @evully/api`),
+  Node 22, usuário sem privilégios, sistema de arquivos só de leitura, sem
+  capacidades, limites de CPU e memória e porta só em `127.0.0.1`. As migrations
+  rodam no serviço `migrate` antes da API subir. API **sem estado**.
+- Atrás do Nginx, o IP do cliente vem do `X-Forwarded-For` só quando a conexão
+  chega do gateway da rede do compose (`TRUST_PROXY`); sem isso, todos os
+  clientes teriam o mesmo IP e o limite por IP não valeria.
 - Pipeline: lint → typecheck → testes → build da imagem → migrations →
   deploy gradual → verificação de saúde.
 - Metas iniciais: disponibilidade de 99,5%, latência p95 abaixo de
-  300 ms, perda máxima de dados de 5 minutos (PITR), recuperação em até
-  4 horas.
+  300 ms, perda máxima de dados de 24 horas (backup diário; 5 minutos com o
+  arquivamento contínuo do WAL, depois), recuperação em até 4 horas.
 
 ## 13. Testes
 
@@ -386,7 +394,7 @@ As regras da API e o checklist da V2.0 estão no [SECURITY.md](SECURITY.md),
 
 | Questão | Quando |
 |---|---|
-| Provedores: hospedagem, PostgreSQL, armazenamento, e-mail | V2.0 alpha.7 |
+| E-mail (Resend por SMTP, proposto) e armazenamento de arquivos; hospedagem decidida em 25/12/2026 (VPS, §12) | V2.0 alpha.7 |
 | Provedor de pagamento web (Stripe, Asaas ou Mercado Pago) | Antes da V3.0 |
 | Row Level Security no PostgreSQL | Antes da Fase 3 |
 | Política de conflitos por campo (em vez de por registro) | Se os conflitos forem frequentes no uso real |

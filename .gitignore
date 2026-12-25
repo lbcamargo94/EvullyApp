@@ -25,3 +25,6 @@ graphify-out/
 # Next.js (apps/site)
 .next/
 next-env.d.ts
+
+# Server secrets of deploy/compose.yml (BACKEND.md §12)
+deploy/*.env

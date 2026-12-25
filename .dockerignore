@@ -1,0 +1,19 @@
+# Build context of apps/api/Dockerfile: sources and manifests only.
+**/node_modules
+**/dist
+**/out
+**/.next
+**/release
+**/coverage
+**/test-results
+**/playwright-report
+.git
+.github
+.claude
+graphify-out
+docs
+**/*.db
+**/*.db-*
+**/.env
+**/.env.*
+deploy/*.env

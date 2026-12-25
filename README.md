@@ -3032,8 +3032,9 @@ desenvolvimento, sem serviço externo.
 - 2.0.0-alpha.5: sincronização de nutrição, treino, cardio, hábitos e sono;
 - 2.0.0-alpha.6: login com Google; exportação e exclusão da conta (30 dias
   de carência); páginas de termos e privacidade;
-- 2.0.0-alpha.7: homologação e produção em São Paulo, provedor de e-mail,
-  observabilidade e backup;
+- 2.0.0-alpha.7: homologação e produção na VPS própria em Campinas (SP),
+  em contêineres separados de tudo o mais no servidor; provedor de e-mail,
+  observabilidade e backup ([BACKEND.md](BACKEND.md), §12);
 - 2.0.0.
 
 Ficam fora da V2.0: **exames** (Evully Health) e **Coach** continuam só
