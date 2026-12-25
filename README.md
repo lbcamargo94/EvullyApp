@@ -3034,7 +3034,9 @@ desenvolvimento, sem serviço externo.
   de carência); páginas de termos e privacidade;
 - 2.0.0-alpha.7: homologação e produção na VPS própria em Campinas (SP),
   em contêineres separados de tudo o mais no servidor; provedor de e-mail,
-  observabilidade e backup ([BACKEND.md](BACKEND.md), §12);
+  observabilidade e backup diário com restauração segura para a
+  sincronização ([BACKEND.md](BACKEND.md), §12);
+- antes da 2.0.0: arquivamento contínuo do WAL (perda máxima de 5 minutos);
 - 2.0.0.
 
 Ficam fora da V2.0: **exames** (Evully Health) e **Coach** continuam só

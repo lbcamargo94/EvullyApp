@@ -349,6 +349,13 @@ processo (os testes fazem isso).
 - Metas iniciais: disponibilidade de 99,5%, latência p95 abaixo de
   300 ms, perda máxima de dados de 24 horas (backup diário; 5 minutos com o
   arquivamento contínuo do WAL, depois), recuperação em até 4 horas.
+- Backup (decidido em 25/12/2026): no alpha.7, `pg_dump` diário criptografado
+  com cópia fora da VPS, teste de restauração e um **número de geração** do
+  servidor na sincronização. Uma restauração muda o número, e os aparelhos
+  reenviam tudo o que têm e leem de novo do zero, porque o servidor restaurado
+  não conhece o que foi sincronizado depois do backup. Antes da 2.0.0, quando
+  o cadastro abre para todos, entra o arquivamento contínuo do WAL (perda
+  máxima de 5 minutos).
 
 ## 13. Testes
 
