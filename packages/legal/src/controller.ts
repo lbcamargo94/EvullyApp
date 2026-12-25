@@ -7,7 +7,7 @@ export const CONTROLLER = {
   name: 'Lucas Bueno de Camargo',
   kind: 'pessoa física',
   /** Also the channel of the person in charge of the data (encarregado, art. 41). */
-  email: 'privacidade@evully.com.br',
+  email: 'evullyapp@gmail.com',
 } as const;
 
 /** Shown on every text until a lawyer reviews it (before the public release). */

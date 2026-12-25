@@ -335,11 +335,12 @@ Além do checklist do §3:
       agendada (alpha.6).
 - [x] Termos de uso e política de privacidade com aceite registrado por
       versão (alpha.6).
-- [ ] Revisão dos termos e da política por um advogado, e e-mail
-      `privacidade@evully.com.br` funcionando (antes da produção, alpha.7).
+- [ ] Revisão dos termos e da política por um advogado (antes da
+      produção, alpha.7). Contato de privacidade e segurança:
+      `evullyapp@gmail.com`, até existir o domínio `evully.com.br`.
 - [ ] TLS, segredos no cofre do provedor, backups com PITR e teste de
       restauração (alpha.7).
 
 ## 5. Como reportar uma vulnerabilidade
 
-Não abra issue pública. Envie os detalhes para **lb.camargo94@gmail.com**.
+Não abra issue pública. Envie os detalhes para **evullyapp@gmail.com**.
