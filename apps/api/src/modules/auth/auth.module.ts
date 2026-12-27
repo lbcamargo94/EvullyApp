@@ -1,13 +1,14 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import type { Kysely } from 'kysely';
 import type { ApiConfig } from '../../common/config';
-import { ID_GENERATOR, type IdGenerator } from '../../common/ports';
+import { CLOCK, ID_GENERATOR, type Clock, type IdGenerator } from '../../common/ports';
 import { API_CONFIG } from '../../common/tokens';
 import { DATABASE } from '../../database/database.module';
 import type { Database } from '../../database/schema';
 import { AccountsModule } from '../accounts/accounts.module';
 import { EnsureHousehold } from '../accounts/application/ensure-household';
 import { EMAIL_SENDER, type EmailSender } from '../notifications/ports/email-sender';
+import { AccountThrottle } from './adapters/account-throttle';
 import { AuthController } from './adapters/auth.controller';
 import { AUTH, createAuth, GOOGLE_ID_TOKEN } from './adapters/better-auth';
 import type { GoogleIdTokenVerifier } from './adapters/google-id-token';
@@ -43,6 +44,12 @@ const logger = new Logger('Auth');
           ...(googleIdToken ? { googleIdToken } : {}),
         }),
       inject: [API_CONFIG, DATABASE, ID_GENERATOR, EMAIL_SENDER, EnsureHousehold, GOOGLE_ID_TOKEN],
+    },
+    {
+      provide: AccountThrottle,
+      useFactory: (config: ApiConfig, db: Kysely<Database>, clock: Clock, ids: IdGenerator) =>
+        new AccountThrottle(db, config.AUTH_SECRET, clock, ids),
+      inject: [API_CONFIG, DATABASE, CLOCK, ID_GENERATOR],
     },
     SessionGuard,
   ],

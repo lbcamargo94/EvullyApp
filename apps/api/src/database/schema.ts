@@ -99,6 +99,15 @@ export interface ConsentRecordsTable {
   accepted_at: Timestamp;
 }
 
+/** Better Auth's rate limits; also the per-account attempts (`account:` keys). */
+export interface RateLimitsTable {
+  id: string;
+  key: string;
+  count: number;
+  /** Milliseconds since epoch; `bigint` comes back as a string. */
+  last_request: ColumnType<string, number, number>;
+}
+
 /** Better Auth's sessions; only deleted here, when a deletion is confirmed. */
 export interface SessionsTable {
   user_id: string;
@@ -120,6 +129,7 @@ export interface Database {
   sync_receipts: SyncReceiptsTable;
   account_deletion_codes: AccountDeletionCodesTable;
   consent_records: ConsentRecordsTable;
+  rate_limits: RateLimitsTable;
   sessions: SessionsTable;
   verifications: VerificationsTable;
 }

@@ -319,7 +319,8 @@ describe('sessions and password (BACKEND.md §6)', () => {
         (
           await post(
             '/v1/auth/sign-in/email',
-            { email: 'ana@example.com', password: `wrong password ${i}` },
+            // An address no other test uses: this one counts per IP, not per account.
+            { email: 'per-ip@example.com', password: `wrong password ${i}` },
             {},
             ip,
           )

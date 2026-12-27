@@ -2,6 +2,7 @@ export * from './errors';
 export * from './accounts/account';
 export * from './accounts/account-deletion';
 export * from './accounts/consent';
+export * from './accounts/account-throttle';
 export * from './sync/sync';
 export * from './local-date';
 export * from './profiles/profile';
