@@ -153,9 +153,11 @@ web ficam parecidas no código, o que facilita manter as duas.
   alpha.7. Os textos ficam em `packages/legal`, como dados, e o desktop
   mostra os mesmos textos sem internet; o controlador, o contato e a versão
   (`LEGAL_VERSION`) ficam num só lugar.
-- Domínios planejados: `evully.com.br` (site), `app.evully.com.br`
-  (app web), `api.evully.com.br` (API). Registrar o domínio junto com a
-  marca no INPI (README §35.2).
+- Domínios: o site fica em `www.evully.com.br`, e `evully.com.br`
+  redireciona para ele (301); a API fica em `api.evully.com.br` e a
+  homologação em `api-hml.evully.com.br` ([BACKEND.md](BACKEND.md), §12).
+  Planejado: `app.evully.com.br` (app web, Fase 2). O domínio foi
+  registrado em 25/12/2026; a marca no INPI continua pendente (README §35.2).
 
 ## 5. App web e PWA (`apps/web`, Fase 2)
 
@@ -264,5 +266,5 @@ web ficam parecidas no código, o que facilita manter as duas.
 | Bibliotecas de Apple Health / Health Connect e quais dados importar | Fase 3 |
 | Plano do EAS (gratuito ou pago) conforme o volume de builds | V2.1 |
 | Ferramentas de monitoramento e métricas (Sentry, PostHog ou alternativas) | Início da Fase 2 |
-| Hospedagem do site e do app web | Início da Fase 2 |
-| Disponibilidade dos domínios `evully.com.br` / `evully.app` | Antes da Fase 2 (junto com o registro de marca) |
+| Hospedagem do app web (o site fica na VPS desde a V2.0 alpha.7) | Início da Fase 2 |
+| Domínio `evully.app` (o `evully.com.br` foi registrado em 25/12/2026) | Antes da Fase 2 (junto com o registro de marca) |

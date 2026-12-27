@@ -65,9 +65,16 @@ export const PRIVACY_POLICY: LegalText = {
         'Não vendemos nem alugamos dados pessoais. Usamos apenas prestadores necessários para o serviço funcionar, que tratam os dados em nosso nome e segundo nossas instruções:',
       ],
       items: [
-        'hospedagem do servidor e do banco de dados, no Brasil;',
-        'envio dos e-mails da conta;',
+        'hospedagem do servidor e do banco de dados: um servidor contratado na Hostinger, em Campinas (SP), no Brasil;',
+        'envio dos e-mails da conta: Resend, que recebe só o seu e-mail e o texto da mensagem; o envio sai de servidores em São Paulo, mas a empresa fica nos Estados Unidos;',
+        'guarda das cópias de segurança: Google Drive; as cópias são criptografadas antes de sair do servidor, e o Google não consegue lê-las;',
         'o Google, só se você escolher entrar com o Google.',
+      ],
+    },
+    {
+      title: 'Transferência internacional',
+      paragraphs: [
+        'O Resend e o Google ficam fora do Brasil. Os dados que passam por eles são só os necessários (o seu e-mail e o texto da mensagem, no caso do Resend; cópias criptografadas, no caso do Google Drive), protegidos pelas garantias contratuais desses prestadores, conforme o art. 33 da LGPD.',
       ],
     },
     {
@@ -80,6 +87,7 @@ export const PRIVACY_POLICY: LegalText = {
       title: 'Por quanto tempo guardamos',
       paragraphs: [
         `Os dados da conta ficam guardados enquanto ela existir. Ao pedir a exclusão, a conta fica bloqueada por ${ACCOUNT_DELETION_GRACE_DAYS} dias, período em que você pode desistir. Depois disso, a conta, os perfis conectados e tudo o que foi sincronizado são apagados de forma definitiva.`,
+        'O banco de dados do servidor tem uma cópia de segurança criptografada por dia, guardada por até 30 dias. Dados excluídos somem dessas cópias quando elas vencem e só seriam usados para recuperar o serviço depois de uma falha.',
         'O que estiver no seu computador continua lá: a exclusão da conta não apaga os perfis locais.',
       ],
     },

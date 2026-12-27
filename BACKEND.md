@@ -331,7 +331,7 @@ processo (os testes fazem isso).
 |---|---|
 | Local | `docker-compose.yml` na raiz: PostgreSQL desde a 2.0.0-alpha.1; caixa de e-mail de teste (Mailpit) com as contas e armazenamento S3 local quando os arquivos chegarem. Comandos: `docker compose up -d`, `npm run api:migrate`, `npm run api:dev` e `npm run api:test` |
 | Homologação | Cópia da produção sem dados reais (`api-hml`, `postgres-hml`, perfil `hml` do compose); usada pelos builds de teste dos apps |
-| Produção | VPS própria (Hostinger, Campinas, SP), a mesma do PZ Rank, mas **separada dele**: pilha Docker Compose `evully` em `/opt/evully` ([deploy/compose.yml](deploy/compose.yml)) com rede, volumes, PostgreSQL e Node próprios; o Nginx do servidor só encaminha `api.evully.com.br` para `127.0.0.1:3100` |
+| Produção | VPS própria (Hostinger, Campinas, SP), a mesma do PZ Rank, mas **separada dele**: pilha Docker Compose `evully` em `/opt/evully` ([deploy/compose.yml](deploy/compose.yml)) com rede, volumes, PostgreSQL e Node próprios; o Nginx do servidor só encaminha `api.evully.com.br` para `127.0.0.1:3100` e `api-hml.evully.com.br` para `:3101`, e serve o site em `www.evully.com.br` ([deploy/nginx/evully.conf](deploy/nginx/evully.conf)) |
 
 - Configuração por variáveis de ambiente **validadas com zod** na
   inicialização; segredos em arquivos `*.env` no servidor (modo 600), nunca no
@@ -356,6 +356,32 @@ processo (os testes fazem isso).
   não conhece o que foi sincronizado depois do backup. Antes da 2.0.0, quando
   o cadastro abre para todos, entra o arquivamento contínuo do WAL (perda
   máxima de 5 minutos).
+- Destino do backup (27/12/2026): o Google Drive que o servidor já usa pelo
+  rclone, numa pasta só do Evully, com os arquivos criptografados na VPS por
+  uma chave própria antes de sair; uma cópia por dia, guardada por 30 dias
+  (prazo citado na política de privacidade). Ao restaurar, as exclusões de
+  conta feitas depois do backup são aplicadas de novo.
+- Operação pelo [deploy/evully-vps.sh](deploy/evully-vps.sh), rodado no Git
+  Bash a partir da raiz do repositório. Os passos no servidor ficam em
+  `deploy/server/`; cada um confere o que fez, volta ao estado anterior se
+  algo falhar e confere se o PZ Rank continua no ar:
+  1. `setup` (uma vez): instala o Docker pelo repositório oficial e cria
+     `/opt/evully` com `api.env`, `api-hml.env`, `postgres.env` e
+     `postgres-hml.env` (senhas geradas no servidor, modo 600); falta só
+     preencher `SMTP_URL` (Resend) e `SIGNUP_ALLOWLIST` à mão, no servidor;
+  2. `nginx`, depois que os registros A de `evully.com.br`, `www`, `api` e
+     `api-hml` apontarem para a VPS: certificado Let's Encrypt `evully`
+     (renovação pelo `certbot.timer`) e o site do Nginx, com backup e
+     `nginx -t`;
+  3. `api hml` ou `api prod`: envia o commit atual por git bundle (o
+     repositório é privado), monta `evully-api:<commit>` na VPS, roda as
+     migrations e sobe a API; se ela não ficar saudável, volta a imagem
+     anterior. Produção só aceita o commit de `origin/main`. As migrations
+     não voltam, por isso precisam ser compatíveis com a versão anterior;
+  4. `site` e `site-rollback`: o build estático vai para
+     `/opt/evully/site/releases/<data>`, e `site/current` troca de uma vez
+     (ficam as 5 últimas versões);
+  5. `status`: contêineres, versões no ar e site atual, só leitura.
 
 ## 13. Testes
 
