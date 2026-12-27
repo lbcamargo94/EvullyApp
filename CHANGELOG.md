@@ -17,7 +17,15 @@ tudo o mais no servidor. Nada muda para quem usa o app.
 - limite de tentativas por conta: 10 a cada 15 minutos por e-mail no login,
   no cadastro e nos códigos, além do limite por IP;
 - IP do cliente atrás do Nginx (`TRUST_PROXY`) e logs em JSON em produção;
-- o CI constrói a imagem e sobe a pilha para conferir `/health/ready`.
+- o CI constrói a imagem e sobe a pilha para conferir `/health/ready`;
+- operação da VPS por `deploy/evully-vps.sh`: preparação do servidor
+  (Docker e segredos gerados lá), Nginx com Let's Encrypt (site em
+  `www.evully.com.br`, `evully.com.br` redirecionando para ele, `api` e
+  `api-hml`), deploy da API por commit com volta automática e publicação do
+  site com troca instantânea e volta para a versão anterior;
+- política de privacidade (ainda rascunho): hospedagem em Campinas, Resend
+  para os e-mails, cópias de segurança criptografadas no Google Drive por
+  até 30 dias e transferência internacional.
 
 ### 2.0.0-alpha.6
 

@@ -341,9 +341,11 @@ Além do checklist do §3:
       versão (alpha.6).
 - [ ] Revisão dos termos e da política por um advogado (antes da
       produção, alpha.7). Contato de privacidade e segurança:
-      `evullyapp@gmail.com`, até existir o domínio `evully.com.br`.
-- [ ] TLS, segredos no cofre do provedor, backups com PITR e teste de
-      restauração (alpha.7).
+      `evullyapp@gmail.com`, até existir um e-mail no domínio `evully.com.br`.
+- [x] TLS (Let's Encrypt no Nginx do servidor, HSTS) e segredos só em
+      arquivos modo 600 no servidor, gerados lá (alpha.7).
+- [ ] Backup diário criptografado fora da VPS, teste de restauração
+      (alpha.7) e arquivamento contínuo do WAL (antes da 2.0.0).
 
 ## 5. Como reportar uma vulnerabilidade
 
